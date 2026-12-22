@@ -1,0 +1,212 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lab 03 — OpenSSL, Hashing &amp; Certificates | Cybersecurity 101</title><meta name="description" content="Session 03: Cryptography &amp; PKI"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/03-cryptography-pki/lab.md">View on GitHub</a></div></div><main><p class="ses">Session 03: Cryptography &amp; PKI</p><h1>Lab 03 — OpenSSL, Hashing &amp; Certificates</h1><div class="files"><h2>Files for this practice</h2><ul><li><a href="../sessions/03-cryptography-pki/files/lab03_files.json" download>Lab 3 file-integrity evidence pack (synthetic, SHA-256)</a></li><li><a href="../sessions/03-cryptography-pki/worksheet.txt" download>Worksheet to fill in</a></li></ul></div><h2 id="objectives">Objectives</h2>
+<p>Perform the core cryptographic operations by hand: hash and verify a
+file's integrity, encrypt and decrypt data with AES, generate an RSA key
+pair, create and verify a digital signature, and inspect a real
+website's certificate chain. This makes objectives 3.2, 3.3, 3.4 and 3.5
+concrete.</p>
+<ul>
+<li>Hash a file and verify integrity with <code>sha256sum</code>.</li>
+<li>Encrypt and decrypt data with AES-256
+(<code>openssl enc</code>).</li>
+<li>Generate an RSA key pair, sign a file and verify the signature.</li>
+<li>Inspect a live certificate chain and read its issuer and validity
+dates.</li>
+</ul>
+<p><strong>Time:</strong> 75 minutes. <strong>Prerequisites:</strong>
+completed Lab 1 (working Ubuntu 24.04 LTS VM, basic CLI).
+<strong>Environment:</strong> Ubuntu Desktop 24.04 LTS VM with OpenSSL
+(pre-installed) and <code>sha256sum</code> / <code>coreutils</code>.
+Confirm with <code>openssl version</code> and
+<code>sha256sum --version</code>. Reference build for this lab: OpenSSL
+3.0.13 on Ubuntu 24.04. Internet access is only needed for Part E.</p>
+<h2 id="safety">Safety</h2>
+<p>You work <strong>only on your own isolated lab VM</strong> and your
+own files. Inspecting a public website's certificate is a normal,
+read-only client action. Do not use these tools against systems you do
+not own or lack written authorisation to test. Unauthorised access to
+systems and data is a criminal offence in the UAE under Federal
+Decree-Law No. 34 of 2021 on combatting rumours and cybercrimes. Never
+upload confidential files to online services. Take a VM snapshot before
+you start so you can roll back cleanly.</p>
+<h2 id="real-tool-procedure">Real-tool procedure</h2>
+<h3 id="part-a--hashing-and-integrity-12-min">Part A — Hashing and
+integrity (12 min)</h3>
+<p><strong>A1.</strong> Create a working directory and a test file:</p>
+<pre class="text"><code>mkdir -p ~/lab3 &amp;&amp; cd ~/lab3
+echo &quot;ESLabs Academy - Cybersecurity 101&quot; &gt; message.txt</code></pre>
+<p><strong>A2.</strong> Produce a SHA-256 digest:</p>
+<pre class="text"><code>sha256sum message.txt</code></pre>
+<p>Expected output is one 64-hex-character digest followed by the
+filename. Using <code>echo</code> exactly as above (which appends a
+trailing newline) on Ubuntu 24.04, the digest is:</p>
+<pre class="text"><code>4223a973cc216dcdecff6f1be0d23bb4117f72a7d40b8f7ec956e144721bd040  message.txt</code></pre>
+<p>If your digest differs, your file's bytes differ (e.g. a different
+trailing newline or editor) — which is itself the integrity lesson.</p>
+<p><strong>A3.</strong> Save the digest to a file, then verify
+integrity:</p>
+<pre class="text"><code>sha256sum message.txt &gt; message.sha256
+sha256sum -c message.sha256</code></pre>
+<p>Expected: <code>message.txt: OK</code>.</p>
+<p><strong>A4.</strong> Now tamper with the file and re-check:</p>
+<pre class="text"><code>echo &quot;tampered&quot; &gt;&gt; message.txt
+sha256sum -c message.sha256</code></pre>
+<p>Expected: <code>message.txt: FAILED</code> and a warning that 1
+computed checksum did NOT match.</p>
+<p><strong>A5.</strong> Restore the file so later parts work:</p>
+<pre class="text"><code>echo &quot;ESLabs Academy - Cybersecurity 101&quot; &gt; message.txt</code></pre>
+<blockquote>
+<p><strong>Checkpoint Q1:</strong> Why did one extra line change the
+entire digest, and what security property does this demonstrate?</p>
+</blockquote>
+<h3 id="part-b--symmetric-encryption-with-aes-14-min">Part B — Symmetric
+encryption with AES (14 min)</h3>
+<p><strong>B1.</strong> Encrypt the file with AES-256 in CBC mode, using
+a password-derived key (PBKDF2):</p>
+<pre class="text"><code>openssl enc -aes-256-cbc -pbkdf2 -salt -in message.txt -out message.enc</code></pre>
+<p>Enter a passphrase when prompted. Inspect that the output is not
+readable with <code>cat message.enc</code> (expected: binary/garbled
+ciphertext).</p>
+<p><strong>B2.</strong> Decrypt it back:</p>
+<pre class="text"><code>openssl enc -d -aes-256-cbc -pbkdf2 -in message.enc -out message.dec
+cat message.dec</code></pre>
+<p>Expected: the original text,
+<code>ESLabs Academy - Cybersecurity 101</code>.</p>
+<p><strong>B3.</strong> Try decrypting with the wrong passphrase and
+observe the failure (a "bad decrypt" error).</p>
+<blockquote>
+<p><strong>Checkpoint Q2:</strong> What are the roles of
+<code>-salt</code> and <code>-pbkdf2</code> here, and why is a wrong
+passphrase unable to recover any readable data?</p>
+</blockquote>
+<h3 id="part-c--rsa-key-pair-signing-and-verification-20-min">Part C —
+RSA key pair, signing and verification (20 min)</h3>
+<p><strong>C1.</strong> Generate a 2048-bit RSA private key and extract
+its public key:</p>
+<pre class="text"><code>openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out private.pem
+openssl pkey -in private.pem -pubout -out public.pem</code></pre>
+<p><strong>C2.</strong> Inspect the public key (safe to share) and keep
+the private key protected (never share it):</p>
+<pre class="text"><code>cat public.pem</code></pre>
+<p>Expected: a <code>-----BEGIN PUBLIC KEY-----</code> block.</p>
+<p><strong>C3.</strong> Create a digital signature of the message with
+the <strong>private</strong> key:</p>
+<pre class="text"><code>openssl dgst -sha256 -sign private.pem -out message.sig message.txt</code></pre>
+<p><strong>C4.</strong> Verify the signature with the
+<strong>public</strong> key:</p>
+<pre class="text"><code>openssl dgst -sha256 -verify public.pem -signature message.sig message.txt</code></pre>
+<p>Expected output: <code>Verified OK</code>.</p>
+<p><strong>C5.</strong> Simulate tampering: change
+<code>message.txt</code> (e.g. <code>echo x &gt;&gt; message.txt</code>)
+and re-run the verify command. Expected output:
+<code>Verification failure</code>. Then restore the original line.</p>
+<blockquote>
+<p><strong>Checkpoint Q3:</strong> Which key signed and which key
+verified? Name the three security properties a successful verification
+demonstrates.</p>
+</blockquote>
+<h3 id="part-d--hybrid-intuition-6-min">Part D — Hybrid intuition (6
+min)</h3>
+<p>Discuss, with your instructor, why real systems do not RSA-encrypt
+large files directly. Time a thought experiment: AES handles gigabytes
+per second; RSA handles only small inputs and is far slower.</p>
+<blockquote>
+<p><strong>Checkpoint Q4:</strong> In one sentence, describe how TLS
+uses asymmetric cryptography <em>once</em> and symmetric cryptography
+for the <em>rest</em> of the session.</p>
+</blockquote>
+<h3 id="part-e--inspect-a-real-certificate-chain-18-min">Part E —
+Inspect a real certificate chain (18 min)</h3>
+<p><strong>E1.</strong> Connect to a public HTTPS site and view the
+presented certificates (read-only client action):</p>
+<pre class="text"><code>openssl s_client -connect www.tdra.gov.ae:443 -servername www.tdra.gov.ae -showcerts &lt; /dev/null</code></pre>
+<p>If that host is unreachable from your lab network, use
+<code>www.comptia.org:443</code>.</p>
+<p><strong>E2.</strong> Extract and read the leaf certificate's key
+fields. Use the host you chose in E1 (the example below shows the
+fallback host; substitute <code>www.tdra.gov.ae</code> in both places if
+that one worked):</p>
+<pre class="text"><code>echo | openssl s_client -connect www.comptia.org:443 -servername www.comptia.org 2&gt;/dev/null | openssl x509 -noout -subject -issuer -dates</code></pre>
+<p>Expected: lines showing <code>subject=</code>, <code>issuer=</code>
+(the CA), and <code>notBefore</code> / <code>notAfter</code> validity
+dates.</p>
+<p><strong>E3.</strong> Identify in the <code>-showcerts</code> output
+where the <strong>leaf</strong>, <strong>intermediate</strong> and chain
+to the <strong>root</strong> appear, and note the <code>issuer</code> of
+each.</p>
+<blockquote>
+<p><strong>Checkpoint Q5:</strong> From your output, what is the issuing
+CA, when does the certificate expire, and how many certificates were in
+the presented chain?</p>
+</blockquote>
+<p><strong>Stretch task.</strong> Generate a self-signed certificate and
+explain why a browser would warn about it:</p>
+<pre class="text"><code>openssl req -x509 -newkey rsa:2048 -keyout selfkey.pem -out selfcert.pem -days 365 -nodes -subj &quot;/CN=lab.local&quot;
+openssl x509 -in selfcert.pem -noout -issuer -subject</code></pre>
+<p>Observe that <code>issuer</code> and <code>subject</code> are
+identical — there is no external CA, so no chain of trust exists.</p>
+<p><strong>Cleanup.</strong> Remove sensitive key material and lab
+files:</p>
+<pre class="text"><code>cd ~ &amp;&amp; rm -rf ~/lab3</code></pre>
+<p>Confirm removal with <code>ls ~/lab3</code> (expected: "No such file
+or directory"). Take a VM snapshot named <code>after-lab3</code> if your
+instructor directs.</p>
+<h2 id="no-lab-vm-use-the-evidence-pack">No lab VM? Use the evidence
+pack</h2>
+<p>If you cannot run the VM, you can still complete the integrity
+objective (3.2) offline with the provided synthetic evidence pack
+<code>lab03_files.json</code>. The pack covers Part A only: Parts B
+(AES), C (RSA signing), D (hybrid discussion) and E (live certificate
+chain) need OpenSSL on a VM, and there is no offline equivalent for
+them. If you take the pack route, submit Part A from the pack and
+complete Parts B–E when you have VM access; the practical is scored
+accordingly (see the deliverable checklist). It is fully synthetic and
+safe to open. It contains four small files — <code>message.txt</code>,
+<code>policy.txt</code>, <code>invoice.txt</code> and
+<code>tampered.txt</code> — each with its literal <code>content</code>.
+Your task is to hash each file's content with SHA-256, confirm the
+digests, and identify the tampered file by comparing against the clean
+baseline.</p>
+<p><strong>P1.</strong> Hash every file's content and print the digest
+beside its name (any machine with Node.js, no VM needed):</p>
+<pre class="text"><code>node -e &quot;const d=require(&#39;./lab03_files.json&#39;);const c=require(&#39;crypto&#39;);for(const f of d.files)console.log(c.createHash(&#39;sha256&#39;).update(f.content).digest(&#39;hex&#39;), f.name)&quot;</code></pre>
+<p><strong>P2.</strong> Compare <code>message.txt</code> and
+<code>tampered.txt</code>. They start from the same baseline line, but
+<code>tampered.txt</code> has an extra line appended, so its digest is
+completely different — the same avalanche effect you would see with
+<code>sha256sum</code> in Part A.</p>
+<p><strong>P3.</strong> Answer the offline checkpoints in your
+worksheet:</p>
+<ul>
+<li>Why does appending one line to <code>tampered.txt</code> change its
+entire digest, and what property does this demonstrate? (This is the
+offline form of Checkpoint Q1.)</li>
+<li>Record the SHA-256 digest of <code>message.txt</code> and confirm it
+matches the real-tool value
+<code>4223a973cc216dcdecff6f1be0d23bb4117f72a7d40b8f7ec956e144721bd040</code>.</li>
+<li>State how a published digest lets a downloader detect tampering
+before trusting a file.</li>
+</ul>
+<p>The recovered digests are the instructor key; your four values must
+match the key exactly, byte for byte.</p>
+<h2 id="deliverable-checklist">Deliverable checklist</h2>
+<p>Submit the Lab 3 worksheet (<code>Lab 03 deliverable</code> in the
+practical). Parts B–E can only be done on a VM. A submission that uses
+the evidence pack instead of the VM is marked on Part A only (20 of the
+100 points) until Parts B–E are completed on a VM and added.
+Include:</p>
+<ul>
+<li>The SHA-256 digest of <code>message.txt</code> and a one-line
+explanation of the integrity property (Part A on the VM, or the offline
+pack — the only part the pack covers).</li>
+<li>Evidence of a successful AES encrypt/decrypt round trip, and what
+<code>-salt</code> and <code>-pbkdf2</code> do (Part B).</li>
+<li>The <code>Verified OK</code> result and a statement of which key
+signed and which verified, naming the three signature properties (Part
+C).</li>
+<li>One sentence describing the hybrid asymmetric-then-symmetric design
+of TLS (Part D).</li>
+<li>For Part E (VM only, needs outbound HTTPS): the issuing CA, the
+certificate expiry, and the number of certificates in the chain.</li>
+<li>Confirmation that cleanup was run and all key material removed.</li>
+</ul>
+<nav class="pn" aria-label="Lessons"><a href="S03-notes.html">← Session 03 notes</a><a href="S04-notes.html">Session 04 notes →</a></nav></main></body></html>

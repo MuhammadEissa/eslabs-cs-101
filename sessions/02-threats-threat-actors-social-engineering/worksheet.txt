@@ -1,0 +1,38 @@
+Lab 02 worksheet — Phishing email analysis
+
+Complete Lab 02 (see the Lab 02 lesson in this session) on your Ubuntu VM, or with the evidence pack if you have no VM yet. Copy this template into your answer and fill in every section. Paste terminal output as text; this practical does not accept images. Write IOCs (URLs, domains, IP addresses) in defanged form, for example hxxp://bad[.]example.
+
+0. Method
+- I used: my Ubuntu VM / the evidence pack without a VM (say which)
+
+1. Evidence
+- sha256sum line for lab02_invoice_phish.eml (step 2):
+- Authentication-Results output (step 7):
+- Attachment SHA256 and MD5 lines (step 11):
+- Defanged IOC list (step 13):
+- EICAR hash search: what you saw, in one or two sentences (step 15):
+
+2. Checkpoint questions
+Q1. List the three sender-related domains. Which one is a typosquat of which, and what character trick is used?
+Q2. What are the SPF, DKIM and DMARC results? Explain in one sentence each what they mean for this email.
+Q3. Why is the Reply-To header important in a BEC attempt?
+Q4. What is the IP address of the originating mail server, and how did you identify it?
+Q5. Give the SHA256 hash of the attachment and the URL the fake login form posts to (defanged).
+Q6. List three social-engineering levers (e.g. urgency) used in the email body, quoting the words.
+Q7. Your VirusTotal search of the attachment hash returned "No matches found". Does this prove the file is safe? Explain.
+Q8. Map at least three observed steps to ATT&CK tactics and techniques.
+Q9. Name one technical, one managerial and one operational control that would have stopped or reduced this attack.
+
+3. Triage report
+Title: Phishing / BEC attempt - INV-2026-0418
+Analyst: <name>      Date/time: <now>
+Verdict:
+Summary (2-3 sentences):
+Evidence: (headers, auth results, red flags)
+IOCs (defanged): sender domains, IPs, URLs, attachment SHA256
+ATT&CK mapping:
+Recommended actions: (block, search mailboxes, notify finance, verify supplier by phone, user awareness)
+
+4. Stretch task (optional)
+- DMARC TXT record for gulffreightlogistics.example:
+- Why it would not stop the typosquatted domain, and what control would:

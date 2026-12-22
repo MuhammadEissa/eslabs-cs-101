@@ -1,0 +1,57 @@
+2026-10-05T07:58:01.112233+04:00 lab-web01 CRON[1101]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
+2026-10-05T07:58:01.118904+04:00 lab-web01 CRON[1101]: pam_unix(cron:session): session closed for user root
+2026-10-05T08:02:14.401220+04:00 lab-web01 sshd[1120]: Accepted publickey for analyst from 192.0.2.10 port 50514 ssh2: ED25519 SHA256:q3Vb8kLx0pT2mNw7yR4cF9hJ1sA6dE5gU8iO0zX2vB4
+2026-10-05T08:02:14.409871+04:00 lab-web01 sshd[1120]: pam_unix(sshd:session): session opened for user analyst(uid=1000) by analyst(uid=0)
+2026-10-05T08:14:10.101201+04:00 lab-web01 sshd[1201]: Invalid user admin from 203.0.113.45 port 51022
+2026-10-05T08:14:10.601201+04:00 lab-web01 sshd[1201]: Failed password for invalid user admin from 203.0.113.45 port 51022 ssh2
+2026-10-05T08:14:13.101202+04:00 lab-web01 sshd[1202]: Invalid user admin from 203.0.113.45 port 51024
+2026-10-05T08:14:13.601202+04:00 lab-web01 sshd[1202]: Failed password for invalid user admin from 203.0.113.45 port 51024 ssh2
+2026-10-05T08:14:16.101203+04:00 lab-web01 sshd[1203]: Invalid user admin from 203.0.113.45 port 51026
+2026-10-05T08:14:16.601203+04:00 lab-web01 sshd[1203]: Failed password for invalid user admin from 203.0.113.45 port 51026 ssh2
+2026-10-05T08:14:19.101204+04:00 lab-web01 sshd[1204]: Invalid user test from 203.0.113.45 port 51028
+2026-10-05T08:14:19.601204+04:00 lab-web01 sshd[1204]: Failed password for invalid user test from 203.0.113.45 port 51028 ssh2
+2026-10-05T08:14:22.101205+04:00 lab-web01 sshd[1205]: Invalid user test from 203.0.113.45 port 51030
+2026-10-05T08:14:22.601205+04:00 lab-web01 sshd[1205]: Failed password for invalid user test from 203.0.113.45 port 51030 ssh2
+2026-10-05T08:14:25.601206+04:00 lab-web01 sshd[1206]: Failed password for root from 203.0.113.45 port 51032 ssh2
+2026-10-05T08:14:28.601207+04:00 lab-web01 sshd[1207]: Failed password for root from 203.0.113.45 port 51034 ssh2
+2026-10-05T08:14:31.101208+04:00 lab-web01 sshd[1208]: Invalid user oracle from 203.0.113.45 port 51036
+2026-10-05T08:14:31.601208+04:00 lab-web01 sshd[1208]: Failed password for invalid user oracle from 203.0.113.45 port 51036 ssh2
+2026-10-05T08:14:34.101209+04:00 lab-web01 sshd[1209]: Invalid user oracle from 203.0.113.45 port 51038
+2026-10-05T08:14:34.601209+04:00 lab-web01 sshd[1209]: Failed password for invalid user oracle from 203.0.113.45 port 51038 ssh2
+2026-10-05T08:14:37.601210+04:00 lab-web01 sshd[1210]: Failed password for root from 203.0.113.45 port 51040 ssh2
+2026-10-05T08:14:40.101211+04:00 lab-web01 sshd[1211]: Invalid user ubuntu from 203.0.113.45 port 51042
+2026-10-05T08:14:40.601211+04:00 lab-web01 sshd[1211]: Failed password for invalid user ubuntu from 203.0.113.45 port 51042 ssh2
+2026-10-05T08:14:43.101212+04:00 lab-web01 sshd[1212]: Invalid user ubuntu from 203.0.113.45 port 51044
+2026-10-05T08:14:43.601212+04:00 lab-web01 sshd[1212]: Failed password for invalid user ubuntu from 203.0.113.45 port 51044 ssh2
+2026-10-05T08:14:46.601213+04:00 lab-web01 sshd[1213]: Failed password for root from 203.0.113.45 port 51046 ssh2
+2026-10-05T08:14:49.601214+04:00 lab-web01 sshd[1214]: Failed password for root from 203.0.113.45 port 51048 ssh2
+2026-10-05T08:14:52.601215+04:00 lab-web01 sshd[1215]: Failed password for root from 203.0.113.45 port 51050 ssh2
+2026-10-05T08:14:56.200511+04:00 lab-web01 sshd[1216]: Connection closed by authenticating user root 203.0.113.45 port 51052 [preauth]
+2026-10-05T08:20:33.310045+04:00 lab-web01 sshd[1240]: Failed password for invalid user guest from 203.0.113.99 port 40112 ssh2
+2026-10-05T08:20:37.522310+04:00 lab-web01 sshd[1241]: Failed password for root from 203.0.113.99 port 40118 ssh2
+2026-10-05T08:30:01.201114+04:00 lab-web01 CRON[1250]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
+2026-10-05T08:30:01.209987+04:00 lab-web01 CRON[1250]: pam_unix(cron:session): session closed for user root
+2026-10-05T09:41:02.301301+04:00 lab-web01 sshd[1301]: Failed password for deploy from 198.51.100.77 port 53310 ssh2
+2026-10-05T09:41:06.301302+04:00 lab-web01 sshd[1302]: Failed password for deploy from 198.51.100.77 port 53312 ssh2
+2026-10-05T09:41:10.301303+04:00 lab-web01 sshd[1303]: Failed password for deploy from 198.51.100.77 port 53314 ssh2
+2026-10-05T09:41:14.301304+04:00 lab-web01 sshd[1304]: Failed password for deploy from 198.51.100.77 port 53316 ssh2
+2026-10-05T09:41:18.301305+04:00 lab-web01 sshd[1305]: Failed password for deploy from 198.51.100.77 port 53318 ssh2
+2026-10-05T09:41:22.301306+04:00 lab-web01 sshd[1306]: Failed password for deploy from 198.51.100.77 port 53320 ssh2
+2026-10-05T09:41:26.301307+04:00 lab-web01 sshd[1307]: Failed password for deploy from 198.51.100.77 port 53322 ssh2
+2026-10-05T09:41:30.301308+04:00 lab-web01 sshd[1308]: Failed password for deploy from 198.51.100.77 port 53324 ssh2
+2026-10-05T09:41:37.118220+04:00 lab-web01 sshd[1309]: Accepted password for deploy from 198.51.100.77 port 53328 ssh2
+2026-10-05T09:41:37.126044+04:00 lab-web01 sshd[1309]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by deploy(uid=0)
+2026-10-05T09:43:05.772018+04:00 lab-web01 sudo:    deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+2026-10-05T09:43:05.775310+04:00 lab-web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by deploy(uid=1001)
+2026-10-05T09:43:05.781902+04:00 lab-web01 sudo: pam_unix(sudo:session): session closed for user root
+2026-10-05T09:44:12.030551+04:00 lab-web01 sudo:    deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/sbin/useradd -m -s /bin/bash svc-backup
+2026-10-05T09:44:12.036120+04:00 lab-web01 useradd[1342]: new group: name=svc-backup, GID=1002
+2026-10-05T09:44:12.040877+04:00 lab-web01 useradd[1342]: new user: name=svc-backup, UID=1002, GID=1002, home=/home/svc-backup, shell=/bin/bash, from=/dev/pts/1
+2026-10-05T09:46:50.501233+04:00 lab-web01 sshd[1309]: Received disconnect from 198.51.100.77 port 53328:11: disconnected by user
+2026-10-05T09:46:50.503919+04:00 lab-web01 sshd[1309]: pam_unix(sshd:session): session closed for user deploy
+2026-10-05T10:05:44.661020+04:00 lab-web01 sshd[1120]: pam_unix(sshd:session): session closed for user analyst
+2026-10-05T10:15:02.884410+04:00 lab-web01 sshd[1402]: Accepted publickey for analyst from 192.0.2.10 port 50720 ssh2: ED25519 SHA256:q3Vb8kLx0pT2mNw7yR4cF9hJ1sA6dE5gU8iO0zX2vB4
+2026-10-05T10:15:02.891007+04:00 lab-web01 sshd[1402]: pam_unix(sshd:session): session opened for user analyst(uid=1000) by analyst(uid=0)
+2026-10-05T10:15:48.120938+04:00 lab-web01 sudo:   analyst : TTY=pts/0 ; PWD=/home/analyst ; USER=root ; COMMAND=/usr/bin/apt update
+2026-10-05T10:15:48.124551+04:00 lab-web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by analyst(uid=1000)
+2026-10-05T10:16:20.009917+04:00 lab-web01 sudo: pam_unix(sudo:session): session closed for user root

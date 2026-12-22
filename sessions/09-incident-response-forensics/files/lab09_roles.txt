@@ -1,0 +1,7 @@
+Lab 9 — Incident response team roles
+
+Incident Commander      - runs the response, owns decisions and comms cadence
+Technical Lead          - directs containment and evidence collection
+Communications Lead     - internal/external updates, regulator notification
+Scribe                  - maintains the timeline and decision log
+Legal/Compliance        - breach-notification obligations (UAE PDPL)

@@ -1,0 +1,94 @@
+Lab 07 — Vulnerability Management in Practice: worksheet
+
+Follow the Lab 07 lesson (real-tool procedure or the evidence-pack route), then copy this template into your answer and fill every field. Keep the step numbers so your instructor can find each answer. Paste command output as text; describe in words anything you can only see on screen.
+
+Route used: [real tool / evidence pack]
+
+PART A — Juice Shop categories, Top 10 and controls
+A-evidence (steps 3–4): paste your `docker ps` and `ss -tlnp | grep 3000` output (or "no VM").
+
+Mapping table (step 8):
+| Juice Shop category | Example challenge (name only) | OWASP Top 10:2025 | Root cause (one sentence) | Preventive control |
+| Injection | | | | |
+| Cross Site Scripting (XSS) | | | | |
+| Broken Access Control | | | | |
+| Security Misconfiguration | | | | |
+| Vulnerable Components | | | | |
+
+Defender's view (step 9), two sentences — category chosen; testing method that finds it before release; log or alert that shows an attempt in production:
+
+PART B — CVSS vectors, KEV and EPSS
+Vector decoding (step 11), each metric in words:
+| CVE | AV | AC | PR | UI | S | C | I | A |
+| CVE-2021-44228 Log4Shell | | | | | | | | |
+| CVE-2014-0160 Heartbleed | | | | | | | | |
+| CVE-2017-0144 EternalBlue | | | | | | | | |
+| CVE-2023-34362 MOVEit | | | | | | | | |
+| CVE-2024-3400 PAN-OS | | | | | | | | |
+| CVE-2023-4966 Citrix Bleed (NVD vector) | | | | | | | | |
+
+Step 12 a. Metric that differs between Log4Shell and MOVEit, and what it means:
+Step 12 b. Metric that lowers EternalBlue to 8.8:
+Step 12 c. Why Heartbleed scores only 7.5:
+Step 13. CVE-2023-4966: NVD score and vector; CNA (Citrix) score and vector; metrics that differ; why; which you would use for prioritisation:
+
+KEV lookup (step 14):
+| CVE | Listed (yes/no) | Date added | Required action |
+| CVE-2021-44228 | | | |
+| CVE-2014-0160 | | | |
+| CVE-2017-0144 | | | |
+| CVE-2023-34362 | | | |
+| CVE-2024-3400 | | | |
+| CVE-2023-4966 | | | |
+
+EPSS lookup (step 15), today's values from the API:
+| CVE | epss | percentile | date |
+| CVE-2021-44228 | | | |
+| CVE-2014-0160 | | | |
+| CVE-2017-0144 | | | |
+| CVE-2023-34362 | | | |
+| CVE-2024-3400 | | | |
+| CVE-2023-4966 | | | |
+
+Step 16. Ranking by CVSS only:
+Ranking by KEV plus EPSS:
+Two sentences on what each input adds:
+
+Step 17. LAB-TLS-DEV (CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N): each metric in words; base score; severity; why an analyst's score can differ from the scanner's 5.3 for F10:
+
+PART C — Prioritised remediation plan (pairs)
+Partner's name:
+| Order | Finding | Tier (P1–P4) | Reasoning (note where CVSS alone would differ) | Remediation action | Owner role |
+| 1 | | | | | |
+| 2 | | | | | |
+| 3 | | | | | |
+| 4 | | | | | |
+| 5 | | | | | |
+| 6 | | | | | |
+| 7 | | | | | |
+| 8 | | | | | |
+| 9 | | | | | |
+| 10 | | | | | |
+
+Step 20. Extra steps beyond patching for each P1 item:
+
+Step 21. Exception request (5–7 lines):
+- Finding:
+- Business reason:
+- Risk owner:
+- Compensating controls (at least three):
+- Expiry date (90 days or less):
+- Long-term fix:
+
+CHECKPOINT QUESTIONS
+1. Paste your docker ps and ss output. Why does binding to 127.0.0.1 matter for a deliberately vulnerable application?
+2. Give your completed Part A mapping table (or refer to it above).
+3. Which Juice Shop category maps to OWASP Top 10:2025 A03, and what is the preventive control?
+4. Explain every metric in the Log4Shell vector. What does S:C mean?
+5. Why does CVE-2023-4966 have two different scores on NVD, and which would you use?
+6. Record the KEV date added and today's EPSS value and percentile for CVE-2023-34362. What does the EPSS value mean in words?
+7. In Part C, which finding has the highest CVSS score but is not P1 or P2, and why?
+8. Give your P1 list in order, and the extra step for F1 and F3.
+9. Paste your exception request (or refer to it above).
+
+Cleanup: confirm you stopped and removed the juice-shop container or restored the Before-Lab7 snapshot:

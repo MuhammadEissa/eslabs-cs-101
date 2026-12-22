@@ -1,0 +1,377 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lab 05 — Packet Analysis, Port Scanning and Host Firewall | Cybersecurity 101</title><meta name="description" content="Session 05: Network Security"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/05-network-security/lab.md">View on GitHub</a></div></div><main><p class="ses">Session 05: Network Security</p><h1>Lab 05 — Packet Analysis, Port Scanning and Host Firewall</h1><div class="files"><h2>Files for this practice</h2><ul><li><a href="../sessions/05-network-security/files/lab05_packets.json" download>Lab 05 evidence pack: decoded packet capture (synthetic)</a></li><li><a href="../sessions/05-network-security/files/lab05_scan.txt" download>Lab 05 evidence pack: nmap scan output (synthetic)</a></li><li><a href="../sessions/05-network-security/worksheet.txt" download>Worksheet to fill in</a></li></ul></div><h2 id="objectives">Objectives</h2>
+<p>Analyse a public sample packet capture in Wireshark to identify a TCP
+handshake, DNS resolution and cleartext credentials; scan your own
+Ubuntu lab VM with nmap; configure ufw firewall rules; and verify the
+change by re-scanning.</p>
+<ul>
+<li><strong>5.4</strong> Analyse a packet capture in Wireshark to
+identify a TCP three-way handshake, DNS resolution and cleartext
+credentials.</li>
+<li><strong>5.5</strong> Configure host firewall rules with ufw and
+verify their effect using an nmap scan of your own lab VM.</li>
+<li>Course learning outcomes: CLO4 (configure basic network security
+controls), CLO5 (analyse network traffic).</li>
+</ul>
+<h2 id="safety">Safety</h2>
+<ul>
+<li>You may scan <strong>only</strong> your own Ubuntu Desktop 24.04 LTS
+lab VM on the VirtualBox <strong>host-only</strong> network. Do not scan
+the classroom network, your home router, your employer's systems or any
+internet host, not even "just to test".</li>
+<li>The packet captures used are public educational samples published by
+the Wireshark project. Do not capture traffic on any network you do not
+own.</li>
+<li>In the UAE, Federal Decree-Law No. 34 of 2021 on Combatting Rumours
+and Cybercrimes criminalises unauthorised access to information systems.
+Authorisation must be explicit and in writing in a real job; in this
+course, the lab scope above is your authorisation.</li>
+<li>Take the <code>Before-Lab5</code> snapshot before you change
+anything, so you can always roll back.</li>
+</ul>
+<h2 id="real-tool-procedure">Real-tool procedure</h2>
+<p><strong>Time:</strong> 75 minutes (Part A 30 min, Part B 35 min,
+worksheet 10 min).</p>
+<p><strong>Prerequisites:</strong> Lab 1 completed (Kali Linux and
+Ubuntu VMs built, snapshots taken). Basic Linux CLI.</p>
+<p><strong>Environment</strong></p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Kali Linux VM</td>
+<td>Analyst machine; Wireshark and nmap are preinstalled</td>
+</tr>
+<tr class="even">
+<td>Ubuntu Desktop 24.04 LTS VM</td>
+<td>Target/defender machine</td>
+</tr>
+<tr class="odd">
+<td>Network</td>
+<td>Both VMs have Adapter 2 on VirtualBox <strong>Host-only
+Adapter</strong> (default network 192.168.56.0/24). Your IP addresses
+may differ; use the ones you find in step B1</td>
+</tr>
+<tr class="even">
+<td>Sample captures</td>
+<td><code>telnet-cooked.pcap</code> and <code>http.cap</code> from the
+Wireshark SampleCaptures wiki (URLs below)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Sample capture files (public, from the Wireshark
+project)</strong></p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>URL</th>
+<th>Size</th>
+<th>SHA-256 (as downloaded 10 Oct 2026)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>telnet-cooked.pcap</td>
+<td><code>https://wiki.wireshark.org/uploads/__moin_import__/attachments/SampleCaptures/telnet-cooked.pcap</code></td>
+<td>9,244 bytes</td>
+<td><code>ae870805f1e5f6a2621b1f6e1e0229b47cc96d917f42c215acbcfcd46f9d72fc</code></td>
+</tr>
+<tr class="even">
+<td>http.cap</td>
+<td><code>https://wiki.wireshark.org/uploads/27707187aeb30df68e70c8fb9d614981/http.cap</code></td>
+<td>25,803 bytes</td>
+<td><code>25a72bdf10339f2c29916920c8b9501d294923108de8f29b19aba7cc001ab60d</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Both files are listed on the Wireshark SampleCaptures wiki page
+(Wireshark Foundation, n.d.-a): <a
+href="https://wiki.wireshark.org/SampleCaptures"><span>https://wiki.wireshark.org/SampleCaptures</span></a>.
+The instructor also provides them on the course USB/LMS in case the wiki
+is unreachable.</p>
+<h3 id="part-a--wireshark-analysis-kali-vm">Part A — Wireshark analysis
+(Kali VM)</h3>
+<p><strong>A1. Take a snapshot.</strong> In VirtualBox, snapshot both
+VMs: <code>Before-Lab5</code>.</p>
+<p><strong>A2. Download and verify the captures.</strong></p>
+<pre class="bash"><code>mkdir -p ~/lab5 &amp;&amp; cd ~/lab5
+wget https://wiki.wireshark.org/uploads/__moin_import__/attachments/SampleCaptures/telnet-cooked.pcap
+wget https://wiki.wireshark.org/uploads/27707187aeb30df68e70c8fb9d614981/http.cap
+sha256sum telnet-cooked.pcap http.cap</code></pre>
+<p>Expected output (hash values must match the table above):</p>
+<pre class="text"><code>ae870805f1e5f6a2621b1f6e1e0229b47cc96d917f42c215acbcfcd46f9d72fc  telnet-cooked.pcap
+25a72bdf10339f2c29916920c8b9501d294923108de8f29b19aba7cc001ab60d  http.cap</code></pre>
+<p>(If your Kali VM has no internet access, copy the files from the
+instructor share instead and still verify the hashes. You practised this
+integrity check in Lab 3.)</p>
+<p><strong>A3. Open the Telnet capture.</strong></p>
+<pre class="bash"><code>wireshark ~/lab5/telnet-cooked.pcap &amp;</code></pre>
+<p>The status bar should show <strong>Packets: 92</strong>.</p>
+<p><strong>A4. Find the TCP three-way handshake.</strong> In the display
+filter bar type:</p>
+<pre class="text"><code>tcp.flags.syn == 1</code></pre>
+<p>Expected: two packets, shown in this format:</p>
+<ul>
+<li>Frame N: <code>&lt;client IP&gt; → &lt;server IP&gt;</code>,
+<code>&lt;client port&gt; → &lt;server port&gt; [SYN]</code></li>
+<li>Frame N+1: <code>&lt;server IP&gt; → &lt;client IP&gt;</code>,
+<code>&lt;server port&gt; → &lt;client port&gt; [SYN, ACK]</code></li>
+</ul>
+<p>Clear the filter and find the packet right after the
+<code>[SYN, ACK]</code>: it is the client's final <code>[ACK]</code>.
+Record on your worksheet: client IP, server IP, server port, the three
+frame numbers, and the protocol this port normally indicates.</p>
+<p><strong>A5. Read the cleartext login.</strong> Apply the filter
+<code>telnet</code>, right-click any packet in the list → <strong>Follow
+→ TCP Stream</strong>. Wireshark reassembles the session. You should see
+(client text shown in one colour, server in another):</p>
+<pre class="text"><code>OpenBSD/i386 (oof) (ttyp2)
+
+login: &lt;username&gt;
+Password:&lt;password&gt;
+
+Last login: Sat Nov 27 20:11:43 on ttyp2 from bam.zing.org
+Warning: no Kerberos tickets issued.
+OpenBSD 2.6-beta (OOF) ...
+$ /sbin/ping www.yahoo.com
+...
+$ ls
+$ ls -a
+.         ..        .cshrc    .login    .mailrc   .profile  .rhosts
+$ exit</code></pre>
+<p>(Some Telnet option-negotiation bytes may appear as dots. You can
+switch "Show data as" to ASCII.) Close the stream window. Filter
+<code>telnet.data</code> and note the frame numbers that carry the
+username and the password.</p>
+<p><strong>A6. Find the session teardown.</strong> Apply
+<code>tcp.flags.fin == 1</code>. Expected: two packets, one from each
+side. Note which side sent its <code>[FIN]</code> first. This is the
+graceful close of the session.</p>
+<p><strong>A7. Open the HTTP capture.</strong> File → Open →
+<code>~/lab5/http.cap</code>. Status bar: <strong>Packets:
+43</strong>.</p>
+<p><strong>A8. DNS resolution.</strong> Filter <code>dns</code>.
+Expected two packets:</p>
+<ul>
+<li>Frame 13: a standard query
+(<code>Standard query 0x.... A &lt;hostname&gt;</code>) from the client
+to its DNS server on UDP port 53.</li>
+<li>The response a few frames later. Expand <strong>Domain Name System
+(response) → Answers</strong>. You will see a chain of CNAME (alias)
+records, each in the form
+<code>&lt;name&gt;: type CNAME, class IN, cname &lt;alias&gt;</code>,
+then one or more A records in the form
+<code>&lt;name&gt;: type A, class IN, addr &lt;IPv4 address&gt;</code>.
+Record the queried name, the DNS server's IP and every returned
+address.</li>
+</ul>
+<p><strong>A9. HTTP request in cleartext.</strong> Filter
+<code>http.request</code>. Frame 4 is <code>GET /download.html</code>
+with <code>Host: www.ethereal.com</code>. Expand <strong>Hypertext
+Transfer Protocol</strong> and record the <code>User-Agent</code> value.
+Now find the second HTTP request: its destination IP is one of the
+addresses returned by DNS in step A8. Record its frame number. That link
+(DNS answer → next connection) is how analysts trace where a host really
+went.</p>
+<p><strong>A10. Overview statistics.</strong> Open <strong>Statistics →
+Protocol Hierarchy</strong> and <strong>Statistics → Conversations →
+TCP</strong> tab. Record how many TCP conversations exist (expected:
+2).</p>
+<h3 id="part-b--scan-and-harden-your-own-ubuntu-vm">Part B — Scan and
+harden your own Ubuntu VM</h3>
+<p><strong>B1. Find the Ubuntu VM's host-only IP.</strong> On the
+<strong>Ubuntu</strong> VM:</p>
+<pre class="bash"><code>ip -brief address</code></pre>
+<p>Example output (yours may differ):</p>
+<pre class="text"><code>lo        UNKNOWN  127.0.0.1/8 ::1/128
+enp0s3    UP       10.0.2.15/24 ...
+enp0s8    UP       192.168.56.101/24 ...</code></pre>
+<p>The host-only address is the one in 192.168.56.0/24. In the steps
+below, replace <code>UBUNTU_IP</code> with that address. Confirm from
+Kali that you can reach it: <code>ping -c 2 UBUNTU_IP</code>.</p>
+<p><strong>B2. Start two services on Ubuntu to create a realistic
+target.</strong> On the <strong>Ubuntu</strong> VM (the NAT adapter
+provides internet for package installation):</p>
+<pre class="bash"><code>sudo apt update
+sudo apt install -y openssh-server apache2
+sudo systemctl enable --now ssh apache2
+sudo ss -tlnp | grep -E &#39;:22|:80&#39;</code></pre>
+<p>Expected: lines showing <code>LISTEN</code> on port 22
+(<code>0.0.0.0:22</code> and <code>[::]:22</code>) and <code>*:80</code>
+(apache2). On Ubuntu 24.04, SSH uses systemd socket activation, so the
+process shown for port 22 may be <code>systemd</code> rather than
+<code>sshd</code> until the first connection; both are normal.</p>
+<p><strong>B3. Check the firewall state.</strong> On Ubuntu:</p>
+<pre class="bash"><code>sudo ufw status verbose</code></pre>
+<p>Expected on a fresh Ubuntu Desktop install:
+<code>Status: inactive</code>.</p>
+<p><strong>B4. Baseline scan from Kali (own VM only).</strong> On
+<strong>Kali</strong>:</p>
+<pre class="bash"><code>nmap -sT -sV UBUNTU_IP -oN ~/lab5/scan_before.txt</code></pre>
+<p>Expected output (version strings vary with patch level):</p>
+<pre class="text"><code>Nmap scan report for 192.168.56.101
+Host is up (0.00050s latency).
+Not shown: 998 closed tcp ports (conn-refused)
+PORT   STATE SERVICE VERSION
+22/tcp open  ssh     OpenSSH 9.6p1 Ubuntu 3ubuntu13.x (Ubuntu Linux; protocol 2.0)
+80/tcp open  http    Apache httpd 2.4.58 ((Ubuntu))
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel</code></pre>
+<p>Note the phrase <strong>closed</strong> for the other 998 ports: the
+host replied with a reset because nothing listens there.</p>
+<p><strong>B5. Configure ufw on Ubuntu.</strong> Policy: default deny
+incoming; allow SSH only from the host-only lab network; do
+<strong>not</strong> allow HTTP. On <strong>Ubuntu</strong>:</p>
+<pre class="bash"><code>sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow from 192.168.56.0/24 to any port 22 proto tcp comment &#39;SSH from lab net only&#39;
+sudo ufw logging on
+sudo ufw enable
+sudo ufw status numbered</code></pre>
+<p>Expected (abridged):</p>
+<pre class="text"><code>Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    192.168.56.0/24            # SSH from lab net only</code></pre>
+<p>Note: rules created with a specific IPv4 source apply to IPv4 only;
+the default deny incoming policy applies to IPv6 too.</p>
+<p><strong>B6. Re-scan from Kali.</strong></p>
+<pre class="bash"><code>nmap -sT -sV UBUNTU_IP -oN ~/lab5/scan_after.txt</code></pre>
+<p>Expected:</p>
+<pre class="text"><code>Not shown: 999 filtered tcp ports (no-response)
+PORT   STATE SERVICE VERSION
+22/tcp open  ssh     OpenSSH 9.6p1 Ubuntu 3ubuntu13.x (Ubuntu Linux; protocol 2.0)</code></pre>
+<p>Port 80 has disappeared and the other ports have changed from
+<strong>closed</strong> to <strong>filtered</strong>, because ufw now
+silently drops the probes. Apache is still running; it is simply
+unreachable.</p>
+<p><strong>B7. Compare scans.</strong></p>
+<pre class="bash"><code>diff ~/lab5/scan_before.txt ~/lab5/scan_after.txt</code></pre>
+<p><strong>B8. See the firewall's evidence.</strong> On
+<strong>Ubuntu</strong>:</p>
+<pre class="bash"><code>sudo grep &#39;UFW BLOCK&#39; /var/log/ufw.log | tail -5</code></pre>
+<p>Expected: lines such as
+<code>[UFW BLOCK] IN=enp0s8 ... SRC=192.168.56.102 DST=192.168.56.101 ... PROTO=TCP SPT=xxxxx DPT=80 ...</code>
+showing the Kali IP probing blocked ports. (If
+<code>/var/log/ufw.log</code> is empty, use
+<code>sudo journalctl -k | grep 'UFW BLOCK' | tail -5</code>.)</p>
+<p><strong>B9. Prove the rule works for a real client.</strong> From
+Kali: <code>ssh youruser@UBUNTU_IP</code> should still prompt for a
+password (type <code>exit</code> after logging in).
+<code>curl -m 5 http://UBUNTU_IP</code> should time out.</p>
+<h3 id="checkpoint-questions-answer-on-the-worksheet">Checkpoint
+questions (answer on the worksheet)</h3>
+<ol type="1">
+<li>In telnet-cooked.pcap, what are the client IP, server IP and server
+port? Which three flags/frames form the handshake?</li>
+<li>What username and password were sent, and in which frame numbers?
+Why could you read them?</li>
+<li>Name the secure protocol that should replace Telnet and its default
+port.</li>
+<li>In http.cap, which hostname was queried in frame 13, which DNS
+server answered, and which IP addresses were returned?</li>
+<li>Which later frame shows the client connecting to one of those IP
+addresses?</li>
+<li>In your baseline scan, which ports were open and which service
+versions were reported? Why is version information useful to an attacker
+and to a defender?</li>
+<li>After enabling ufw, what changed in the port states? Explain the
+difference between <strong>closed</strong> and
+<strong>filtered</strong>.</li>
+<li>Paste one <code>UFW BLOCK</code> log line and identify source IP,
+destination port and protocol.</li>
+<li>Is ufw a stateless or stateful firewall? How can you tell from the
+behaviour of your SSH session?</li>
+</ol>
+<p><strong>Stretch task (optional).</strong></p>
+<ul>
+<li>Rate-limit SSH:
+<code>sudo ufw limit from 192.168.56.0/24 to any port 22 proto tcp</code>
+(ufw's <code>limit</code> denies an address that attempts 6 or more
+connections within 30 seconds (Canonical, n.d.-b)). Then delete the
+original allow rule (<code>sudo ufw status numbered</code>,
+<code>sudo ufw delete N</code>) and test.</li>
+<li>Capture your own lab traffic: on Kali, start Wireshark on the
+host-only interface (e.g., <code>eth1</code>), run
+<code>curl http://UBUNTU_IP</code> <strong>before</strong> enabling ufw
+(restore the snapshot if needed) and follow the HTTP stream. Then
+<code>ssh</code> to Ubuntu and follow that stream: what can and cannot
+you read?</li>
+</ul>
+<p><strong>Cleanup.</strong></p>
+<pre class="bash"><code># Ubuntu VM
+sudo systemctl disable --now apache2
+# Optional: only if you want to remove the lab rules and disable ufw
+# sudo ufw --force reset</code></pre>
+<p>Recommended: keep the hardened state (ufw enabled, SSH allowed from
+the lab network only), or restore the <code>Before-Lab5</code> snapshot.
+Before you restore, paste the contents of <code>scan_before.txt</code>
+and <code>scan_after.txt</code> and the output of steps A5 (the Telnet
+stream), A8 (the DNS answers) and B8 (the <code>UFW BLOCK</code> lines)
+into your worksheet as text: copy the lines from Wireshark or the
+terminal, or type the values.</p>
+<h2 id="no-lab-vm-use-the-evidence-pack">No lab VM? Use the evidence
+pack</h2>
+<p>If you cannot run the Kali and Ubuntu VMs, complete the lab from the
+two synthetic evidence files attached to this lesson. They reproduce the
+same evidence as Parts A and B, but every address is a reserved
+documentation address (RFC 5737), so the IP addresses and some frame
+numbers differ from the real captures above. Do not scan or capture
+anything; just read the files.</p>
+<ul>
+<li><code>lab05_packets.json</code>: a decoded capture summary. Each
+packet has a frame number, source and destination IP, protocol, ports
+and, where relevant, TCP flags, a DNS query or answer, or the cleartext
+Telnet data.</li>
+<li><code>lab05_scan.txt</code>: synthetic <code>nmap -sV</code> output
+for the hosts in the capture.</li>
+</ul>
+<p>Open both files in any text editor (or
+<code>jq . lab05_packets.json</code> on Linux) and answer:</p>
+<ol type="1">
+<li>Which host is the client and which is the server, and on which
+server port? Which three frames form the TCP three-way handshake, and
+what flags does each carry?</li>
+<li>Which username and password were sent, in which frame numbers, and
+with which protocol? Why could you read them?</li>
+<li>Name the secure protocol that should replace this one and its
+default port.</li>
+<li>Which hostname was queried in frame 13, which host answered as the
+DNS server, and which IP address was returned? Which host in the capture
+does that answer point to?</li>
+<li>Which frames show the session being closed, and which side sent each
+one?</li>
+<li>How many distinct hosts (IP addresses) appear in the capture? List
+them.</li>
+<li>In <code>lab05_scan.txt</code>, which ports are open on each host,
+and which service versions are reported? Why is version information
+useful to an attacker and to a defender?</li>
+<li>Suppose you applied the Part B policy to host-web: default deny
+incoming, and allow SSH only from 198.51.100.0/24. Predict what a
+re-scan from host-analyst would show for each port you found open on
+host-web, and explain the difference between <strong>closed</strong> and
+<strong>filtered</strong>.</li>
+<li>Which two services in the scan would you remove or restrict first,
+and why?</li>
+</ol>
+<p>Record your answers on the worksheet and say that you used the
+evidence pack.</p>
+<h2 id="deliverable-checklist">Deliverable checklist</h2>
+<ul>
+<li>Worksheet with answers to checkpoint questions 1–9 (or evidence-pack
+questions 1–9 if you had no lab VM).</li>
+<li>The contents of <code>scan_before.txt</code> and
+<code>scan_after.txt</code> from Part B, pasted as text (VM route).</li>
+<li>The output of steps A5 (Telnet stream), A8 (DNS answers) and B8
+(<code>UFW BLOCK</code> lines), pasted as text (VM route).</li>
+<li>One <code>UFW BLOCK</code> log line annotated with source IP,
+destination port and protocol (VM route).</li>
+<li>A note confirming you restored the <code>Before-Lab5</code> snapshot
+or left Ubuntu in the hardened state.</li>
+</ul>
+<nav class="pn" aria-label="Lessons"><a href="S05-notes.html">← Session 05 notes</a><a href="S06-notes.html">Session 06 notes →</a></nav></main></body></html>

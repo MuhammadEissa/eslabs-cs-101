@@ -1,0 +1,621 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Session 04 notes | Cybersecurity 101</title><meta name="description" content="Session 04: Identity &amp; Access Management"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/04-identity-access-management/notes.md">View on GitHub</a></div></div><main><p class="ses">Session 04: Identity &amp; Access Management</p><h1>Session 04 notes</h1><h2 id="overview">Overview</h2>
+<p>This session covers how systems decide <em>who you are</em>, <em>what
+you may do</em>, and <em>what you did</em> — the discipline of identity
+and access management (IAM). Learners move from the four pillars of AAA
+(identification, authentication, authorisation, accounting) through
+multi-factor and passwordless authentication, single sign-on and
+federation, the major access-control models, and the principle of least
+privilege with privileged access management. The session then turns
+defensive: because weak and stolen credentials cause a large share of
+breaches, learners examine password attacks and see first-hand, on a
+safe lab hash file of deliberately weak test passwords, why strong
+password policy and slow, salted hashing matter. It covers CompTIA
+Security+ SY0-701 objectives 4.6 (identity and access management) and
+the password-attack elements of 2.4, supports NICE work roles PD-WRL-001
+Defensive Cybersecurity and OG-WRL-012 Security Control Assessment, and
+delivers course learning outcome CLO4 (configure basic identity and
+access controls on a lab system).</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this session the learner can:</p>
+<ul>
+<li><strong>4.1</strong> Differentiate the four components of AAA
+(identification, authentication, authorisation, accounting) with an
+example of each.</li>
+<li><strong>4.2</strong> Classify authentication factors and explain why
+multi-factor authentication (MFA) and passwordless (FIDO2/passkeys)
+resist common credential attacks.</li>
+<li><strong>4.3</strong> Compare the access-control models DAC, MAC,
+RBAC, ABAC and rule-based, and match each to a scenario.</li>
+<li><strong>4.4</strong> Explain least privilege, privileged access
+management (PAM) and just-in-time (JIT) access, and describe the account
+lifecycle.</li>
+<li><strong>4.5</strong> Describe how SSO and federation (SAML, OAuth
+2.0, OpenID Connect) separate authentication from authorisation across
+organisations.</li>
+<li><strong>4.6</strong> Configure Linux users, groups, file permissions
+and sudo, and apply a password policy on a lab system.</li>
+<li><strong>4.7</strong> Analyse why weak passwords fall to offline
+attack even when their hashes are salted, and justify length,
+blocklists, slow hashing and MFA as controls.</li>
+</ul>
+<h2 id="1-aaa-the-backbone-of-access">1. AAA: the backbone of
+access</h2>
+<p>Every access decision rests on four questions, together called
+<strong>AAA</strong>:</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Question answered</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Identification</td>
+<td>Who do you claim to be?</td>
+<td>Entering a username <code>m.eissa</code></td>
+</tr>
+<tr class="even">
+<td>Authentication</td>
+<td>Can you prove it?</td>
+<td>Supplying the correct password plus a one-time code</td>
+</tr>
+<tr class="odd">
+<td>Authorisation</td>
+<td>What are you allowed to do?</td>
+<td>Being granted read access to a shared folder but not delete</td>
+</tr>
+<tr class="even">
+<td>Accounting</td>
+<td>What did you actually do?</td>
+<td>A log entry recording the file you opened and when</td>
+</tr>
+</tbody>
+</table></div>
+<p>Identification is a <em>claim</em>; authentication is the
+<em>proof</em> of that claim; authorisation is the <em>permission</em>
+granted after proof; and accounting (also called auditing) is the
+<em>record</em> that supports detection and non-repudiation. A frequent
+beginner error is to blur authentication and authorisation — being
+<em>authenticated</em> (you proved who you are) does not mean you are
+<em>authorised</em> for a given action. A useful analogy: at an airport,
+showing your passport is <strong>authentication</strong> (you prove who
+you are), your boarding pass and visa decide
+<strong>authorisation</strong> (which flight and country you may enter),
+and the border-control stamp is <strong>accounting</strong> (a record
+that you crossed). You can be fully authenticated — a valid passport —
+and still be refused boarding because you lack authorisation for that
+particular flight.</p>
+<p>Networks often centralise AAA so that many devices consult one
+authority rather than each keeping its own user list. Two protocols
+dominate: <strong>RADIUS (Remote Authentication Dial-In User
+Service)</strong>, widely used for Wi-Fi, VPN and network-device logins,
+which encrypts only the password in its exchange; and <strong>TACACS+
+(Terminal Access Controller Access-Control System Plus)</strong>, a
+Cisco-originated protocol that encrypts the entire payload and separates
+authentication, authorisation and accounting into distinct functions,
+making it popular for administering network equipment. Cloud identity
+providers (Microsoft Entra ID, Okta, Google) extend the same AAA model
+to SaaS and web applications, which leads directly into federation later
+in this session.</p>
+<h2 id="2-authentication-factors">2. Authentication factors</h2>
+<p>Authentication evidence falls into <strong>factors</strong>:</p>
+<ul>
+<li><strong>Something you know</strong> — a password, PIN or passphrase
+(knowledge).</li>
+<li><strong>Something you have</strong> — a phone with an authenticator
+app, a hardware security key, a smart card (possession).</li>
+<li><strong>Something you are</strong> — a fingerprint, face or iris
+(inherence/biometric).</li>
+<li><strong>Somewhere you are</strong> — location/geofencing
+(contextual).</li>
+<li><strong>Something you do</strong> — behavioural patterns such as
+typing rhythm (contextual).</li>
+</ul>
+<p><strong>Multi-factor authentication (MFA)</strong> requires evidence
+from <strong>two or more different categories</strong>. Two passwords
+are <em>not</em> MFA — they are the same factor twice. MFA matters
+because it breaks the single point of failure of a stolen password: an
+attacker who buys a leaked password still lacks the second factor.
+Biometrics are measured by two error rates you should know: the
+<strong>False Acceptance Rate (FAR)</strong> — accepting an impostor (a
+security risk) — and the <strong>False Rejection Rate (FRR)</strong> —
+rejecting a legitimate user (a usability problem). The point where they
+balance is the <strong>Crossover Error Rate (CER)</strong>; a lower CER
+is a better sensor.</p>
+<p>Not all second factors are equal. <strong>SMS one-time codes</strong>
+are weak — vulnerable to SIM-swapping and interception — and
+<strong>push-approval</strong> MFA is vulnerable to <strong>MFA
+fatigue</strong>, where an attacker who already has the password sends
+repeated prompts until a tired user approves one.
+<strong>Phishing-resistant</strong> methods (hardware security keys,
+FIDO2) are strongly preferred.</p>
+<h2 id="3-passwords-and-passwordless">3. Passwords and passwordless</h2>
+<p>Passwords remain the most common and most attacked credential. Modern
+guidance has shifted sharply. <strong>NIST SP 800-63B-4 (2025)</strong>
+requires verifiers to:</p>
+<ul>
+<li>enforce a <strong>minimum of 15 characters</strong> for passwords
+used as a single factor (and at least 8 characters where the password is
+only one part of MFA);</li>
+<li><strong>support at least 64 characters</strong>, and accept spaces
+and Unicode;</li>
+<li><strong>not impose composition rules</strong> (no forced mixtures of
+character types);</li>
+<li><strong>not force periodic password changes</strong> — change only
+on evidence of compromise;</li>
+<li><strong>check new passwords against a blocklist</strong> of common,
+expected or breached values;</li>
+<li><strong>salt and hash</strong> stored passwords with a suitable
+scheme and a salt of at least 32 bits (NIST, 2025).</li>
+</ul>
+<p>This overturns the old "8 characters, one upper, one number, one
+symbol, change every 90 days" habit, which pushed users toward
+predictable patterns (<code>Password1!</code>, then
+<code>Password2!</code>). Length and blocklist checking beat forced
+complexity.</p>
+<p><strong>Passwordless</strong> authentication removes the shared
+secret entirely. <strong>FIDO2</strong> (comprising WebAuthn and CTAP)
+and <strong>passkeys</strong> use a cryptographic key pair: the private
+key stays on the user's device or security key, the service holds only
+the public key, and authentication is a signature challenge — so there
+is no password to phish, reuse or leak from a breached database (FIDO
+Alliance, n.d.). This directly reuses the asymmetric-signature concept
+from Session 3: the device signs a random challenge with its private
+key, the service verifies with the stored public key, and because the
+private key never leaves the device and is tied to the site's real
+domain, a phishing page cannot capture anything reusable. This is the
+single most effective defence against the credential attacks later in
+this session.</p>
+<p>A note on single sign-on's relationship to MFA: SSO reduces the
+<em>number</em> of times a user authenticates, which is good for
+usability but concentrates risk — if the one SSO login is compromised,
+many applications are exposed at once. That is precisely why strong,
+phishing-resistant MFA (or passkeys) on the identity provider is
+non-negotiable: the SSO account becomes the "keys to the kingdom," and
+its protection must match that value.</p>
+<h2 id="4-single-sign-on-and-federation">4. Single sign-on and
+federation</h2>
+<p><strong>Single sign-on (SSO)</strong> lets a user authenticate once
+and access many applications without re-entering credentials.
+<strong>Federation</strong> extends this <em>across organisational
+boundaries</em>, so an identity provider (IdP) in one domain can vouch
+for a user to a service provider (SP) in another. Three protocols
+dominate, and learners must not confuse authentication (login) with
+authorisation (delegated access):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Protocol</th>
+<th>Purpose</th>
+<th>Format</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SAML 2.0</td>
+<td>Federated authentication (and attributes)</td>
+<td>XML assertions</td>
+<td>Enterprise SSO to SaaS apps</td>
+</tr>
+<tr class="even">
+<td>OAuth 2.0</td>
+<td>Authorisation / delegated access (not login)</td>
+<td>Access tokens</td>
+<td>"Allow App X to access your calendar"</td>
+</tr>
+<tr class="odd">
+<td>OpenID Connect (OIDC)</td>
+<td>Authentication layer built on OAuth 2.0</td>
+<td>ID tokens (JWT)</td>
+<td>"Sign in with Google"</td>
+</tr>
+</tbody>
+</table></div>
+<p>The common mistake is calling OAuth 2.0 a login protocol. OAuth 2.0
+grants <em>authorisation</em> (a token to access a resource); OIDC adds
+the <em>authentication</em> (identity) layer on top. SAML is the
+long-standing enterprise choice for workforce SSO.</p>
+<p>A worked example clarifies the three roles. Suppose you use a
+photo-printing website and click "Sign in with Google," then allow it to
+import photos from Google Photos:</p>
+<ul>
+<li><strong>OpenID Connect</strong> handles the <em>sign-in</em>: Google
+(the identity provider) proves to the printing site <em>who you are</em>
+by returning an <strong>ID token</strong>, so the site knows your
+verified identity without ever seeing your Google password.</li>
+<li><strong>OAuth 2.0</strong> handles the <em>delegated access</em>:
+when you consent, Google issues the printing site an <strong>access
+token</strong> scoped only to read your photos — not your email, not
+your contacts. The site uses that limited token, and you can revoke it
+later without changing your password.</li>
+<li><strong>SAML</strong> would be used instead if this were a
+workplace: your employer's identity provider sends a signed XML
+<strong>assertion</strong> to a SaaS application (say, an HR portal)
+confirming you are an authenticated employee with certain
+attributes.</li>
+</ul>
+<p>Think of OAuth as a hotel <strong>valet key</strong> that starts the
+car but will not open the boot or the glovebox — limited, revocable,
+delegated access — while OIDC is the <strong>ID card</strong> that
+proves who is holding the key.</p>
+<h2 id="5-access-control-models">5. Access-control models</h2>
+<p>Once a user is authenticated, an <strong>access-control
+model</strong> governs authorisation decisions:</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>How access is decided</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DAC (Discretionary)</td>
+<td>The resource owner sets permissions at their discretion</td>
+<td>Linux/Windows file permissions; you share your folder</td>
+</tr>
+<tr class="even">
+<td>MAC (Mandatory)</td>
+<td>A central authority enforces labels/clearances; users cannot
+override</td>
+<td>Military "Top Secret" classification; SELinux</td>
+</tr>
+<tr class="odd">
+<td>RBAC (Role-Based)</td>
+<td>Permissions attach to roles, users get roles</td>
+<td>"Nurse" role in a hospital system grants chart access</td>
+</tr>
+<tr class="even">
+<td>ABAC (Attribute-Based)</td>
+<td>Decisions use attributes (user, resource, context) and policies</td>
+<td>"Allow if department = Finance AND time = business hours"</td>
+</tr>
+<tr class="odd">
+<td>Rule-based</td>
+<td>Global rules apply regardless of identity</td>
+<td>A firewall rule that blocks a port for everyone</td>
+</tr>
+</tbody>
+</table></div>
+<p>RBAC is the workhorse of most enterprises because it scales: you
+manage a few dozen roles rather than thousands of individual grants.
+ABAC is more flexible and context-aware but harder to reason about. MAC
+is used where classification is legally mandated.</p>
+<p>A worked scenario shows how the models differ for the <em>same</em>
+decision — "should Dr Khan open patient record 4821?":</p>
+<ul>
+<li><strong>DAC:</strong> whoever <em>owns</em> the record (perhaps the
+admitting doctor) decides and grants Dr Khan access at their
+discretion.</li>
+<li><strong>MAC:</strong> the record carries a sensitivity label (e.g.
+"Confidential – Cardiology") and Dr Khan's clearance must dominate that
+label; no one locally can override the central policy.</li>
+<li><strong>RBAC:</strong> Dr Khan holds the "Cardiologist" role, which
+is permitted to open cardiology records — access follows the role, not
+the individual.</li>
+<li><strong>ABAC:</strong> a policy evaluates attributes at request time
+— role = physician AND department = cardiology AND time = on-shift AND
+patient = assigned-to-Khan — granting access only when all conditions
+hold.</li>
+<li><strong>Rule-based:</strong> a blanket rule ("no record access from
+outside the hospital network") applies to everyone regardless of who
+they are.</li>
+</ul>
+<p>In healthcare specifically, the UAE's ADHICS standard and ISO/IEC
+27001 both expect role-based access with least privilege and regular
+review — the model Session 10 revisits under compliance. Most real
+systems combine models: RBAC for the baseline, ABAC-style conditions for
+context (time, location, device health), and rule-based network controls
+layered on top.</p>
+<h2 id="6-least-privilege-pam-and-jit">6. Least privilege, PAM and
+JIT</h2>
+<p>The <strong>principle of least privilege</strong> states that every
+identity should hold only the permissions needed to do its job, and no
+more. It limits the blast radius of a compromised account and of insider
+error. Related controls:</p>
+<ul>
+<li><strong>Separation of duties</strong> — splitting a sensitive task
+between two people so no single person can complete fraud alone (e.g.
+one requests a payment, another approves it).</li>
+<li><strong>Privileged Access Management (PAM)</strong> — controls
+specifically for powerful accounts (administrators, root): credential
+vaulting, session recording, and approval workflows.</li>
+<li><strong>Just-in-time (JIT) access</strong> — granting elevated
+rights only for a limited time window when needed, instead of standing
+admin rights that sit idle (and exposed) permanently.</li>
+</ul>
+<p><strong>Privilege creep</strong> is the slow accumulation of rights
+as people change roles without old access being removed; periodic
+<strong>access reviews (recertification)</strong> catch it. A common
+real-world pattern: an employee starts in finance, moves to procurement,
+then to management — and keeps <em>all three</em> sets of permissions
+because each move only <em>added</em> access. After a few years they can
+approve invoices, raise purchase orders <em>and</em> sign them off,
+quietly breaking separation of duties. A scheduled access review, in
+which each manager re-confirms (or revokes) their team's access, is the
+control that detects and reverses this. Regulators including ADHICS,
+ISO/IEC 27001 and PCI DSS all require periodic access recertification
+for this reason.</p>
+<p><strong>Zero trust</strong> is the architectural philosophy that ties
+these controls together. Its maxim is "never trust, always verify":
+instead of assuming that anything inside the corporate network is safe,
+every access request is authenticated, authorised and evaluated against
+context (user identity, device health, location, sensitivity of the
+resource) <em>each time</em>, and granted at least privilege (NIST,
+2020). Zero trust is why modern access decisions increasingly blend RBAC
+with ABAC-style context and continuous verification rather than a
+one-time login at a network perimeter. We introduce it here and return
+to architecture in later sessions.</p>
+<h2 id="7-account-lifecycle">7. Account lifecycle</h2>
+<p>Identities must be managed from creation to removal —
+<strong>provisioning, review and de-provisioning</strong>. Key
+practices:</p>
+<ul>
+<li><strong>Onboarding/provisioning</strong> — create accounts with
+least-privilege roles, ideally automated from the HR system.</li>
+<li><strong>Changes</strong> — adjust rights when a person changes role;
+remove the old rights (prevent privilege creep).</li>
+<li><strong>De-provisioning</strong> — disable accounts
+<em>promptly</em> on departure. Orphaned and stale accounts, especially
+of former staff and contractors, are a frequent breach entry point.</li>
+<li><strong>Account types</strong> — separate <strong>user</strong>,
+<strong>privileged/admin</strong>, <strong>service</strong> (for
+applications) and <strong>guest</strong> accounts; service accounts need
+special care because they often hold standing credentials.</li>
+</ul>
+<p><strong>Service accounts</strong> deserve a closer look because they
+are a frequent blind spot. They are non-human identities used by
+applications, scripts and scheduled jobs — a web app connecting to its
+database, a backup job, a monitoring agent. They often have broad
+standing privileges, passwords that are rarely rotated (because rotation
+might break the application), and no MFA (because no human is present to
+approve a prompt). Attackers love them for exactly these reasons. Good
+practice is to give each service account only the narrow permissions it
+needs, use managed identities or vaulted secrets rather than hard-coded
+passwords, monitor their use for anomalies, and inventory them so none
+are forgotten. The same discipline applies to <strong>API keys</strong>
+and <strong>tokens</strong>, which are credentials in their own right
+and must be stored securely (never in source code or shared chat),
+scoped narrowly, and revocable.</p>
+<p>Underpinning the whole lifecycle is <strong>identity
+governance</strong>: knowing <em>who has access to what, why, and since
+when</em>, and being able to prove it to an auditor. Joiner-mover-leaver
+(JML) processes, access reviews, and a clean inventory of human and
+non-human identities are what turn the principles above into something a
+regulator — CBUAE, ADHICS, PCI DSS — will accept as evidence of
+control.</p>
+<h2 id="8-password-attacks">8. Password attacks</h2>
+<p>Knowing how credentials are attacked explains why the controls above
+exist. Security+ expects you to recognise:</p>
+<ul>
+<li><strong>Brute-force</strong> — trying every possible combination;
+defeated by length and lockouts.</li>
+<li><strong>Dictionary attack</strong> — trying lists of likely words
+and known passwords.</li>
+<li><strong>Password spraying</strong> — trying a <em>few</em> common
+passwords across <em>many</em> accounts to avoid lockout
+thresholds.</li>
+<li><strong>Credential stuffing</strong> — replaying username/password
+pairs leaked from other breaches, exploiting password reuse.</li>
+<li><strong>Rainbow-table attack</strong> — using precomputed hash
+lookups; defeated by <strong>salting</strong>.</li>
+<li><strong>On-path / keylogger / phishing</strong> — capturing
+credentials in transit or at the keyboard; defeated by MFA, FIDO2 and
+encryption.</li>
+</ul>
+<p>A crucial distinction is <strong>online versus offline</strong>
+attacks. An <strong>online</strong> attack goes through the live login
+system, so it is slowed by lockouts, rate limiting and MFA — the
+attacker gets only a few tries. An <strong>offline</strong> attack
+happens <em>after</em> a password database has been stolen: the attacker
+now holds the hashes and can guess billions of candidates per second on
+their own hardware, with no lockout to stop them. This is why <em>how
+passwords are stored</em> matters so much: online defences do nothing
+once the database is exfiltrated, and the only protection left is that
+each password is long and unique, salted, and hashed slowly. Lab Part E
+demonstrates an offline attack against a safe test file precisely to
+make this visible.</p>
+<p>The defensive chain is layered: strong, unique passwords (or
+passwordless) resist guessing and reuse; <strong>salting</strong>
+defeats rainbow tables; <strong>slow hashing</strong>
+(bcrypt/scrypt/Argon2/PBKDF2) makes offline cracking of a stolen
+database expensive; <strong>MFA</strong> means a cracked or stolen
+password is not enough; and <strong>lockout/rate limiting</strong>
+blunts online guessing. No single layer is sufficient — a long password
+still leaks if stored as plain MD5, and perfect hashing does not help if
+the user reused the password on a breached site. Depth across the whole
+chain is what protects real systems.</p>
+<h2 id="9-why-weak-hashes-fall--the-defensive-point-of-the-lab">9. Why
+weak hashes fall — the defensive point of the lab</h2>
+<p>If an attacker steals a password database, their success depends
+entirely on how it was stored. A short password stored as an unsalted,
+fast hash (plain MD5 or SHA-256) can be reversed almost instantly
+against a dictionary or rainbow table — identical passwords even share
+the same hash, exposing reuse at a glance. Storing the same password
+<strong>salted</strong> defeats precomputed tables and hides reuse (each
+guess must be recomputed per user) — but salting does
+<strong>not</strong> stop a dictionary attack: the attacker simply
+hashes each candidate word with that user's salt, so a weak salted
+password still falls quickly. What stops that is a password long and
+unusual enough not to be in any wordlist (length plus blocklist checks),
+and a <strong>slow, cost-tuned</strong> function that makes each guess
+expensive (ideally memory-hard, e.g. Argon2 or scrypt; bcrypt is slow
+but not memory-hard). In Lab 4 you will see, using only a provided file
+of deliberately weak <em>test</em> passwords that are already salted per
+user, how quickly trivial choices still fall — and therefore why
+15-plus-character length, blocklists, slow hashing and MFA are not
+bureaucratic box-ticking but the difference between a contained and a
+catastrophic breach.</p>
+<h2 id="10-real-world-case-uber-2022-and-colonial-pipeline-2021">10.
+Real-world case: Uber (2022) and Colonial Pipeline (2021)</h2>
+<p><strong>Uber (September 2022) — MFA fatigue beats a second
+factor.</strong> An attacker obtained an Uber external contractor's
+corporate password — Uber assessed it was "likely... purchased... on the
+dark web" after the contractor's personal device was infected with
+malware. The account was protected by MFA, so the first login attempts
+were blocked. The attacker then repeatedly triggered push-approval
+prompts and, Uber states, "the contractor accepted one, and the attacker
+successfully logged in." From that foothold the attacker reached
+internal tools including G-Suite and Slack; Uber attributed the
+intrusion to the Lapsus$ group (Uber, 2022). The lesson is precise: MFA
+is essential but <em>not all second factors are equal</em> —
+push-approval is vulnerable to fatigue, which is why phishing-resistant
+FIDO2 keys and number-matching prompts are now recommended.</p>
+<p>A regionally relevant parallel is <strong>Colonial Pipeline
+(2021)</strong>: although US-based, its root cause is one every GCC
+organisation should heed. The company's CEO told a U.S. Senate committee
+that the attackers are believed to have exploited "the legacy VPN
+profile that was not intended to be in use," and that it "did only have
+single-factor authentication. It was a complicated password" (Blount,
+2021). A strong password was not enough on its own: one forgotten
+account without a second factor was the way in, and the ransomware
+attack that followed led the company to shut the pipeline down.
+Instructors who want a locally named incident for class discussion can
+draw on current TDRA/aeCERT advisories; the teaching point stands on the
+two documented cases above.</p>
+<h2 id="11-common-mistakes">11. Common mistakes</h2>
+<ul>
+<li>Treating <strong>authentication and authorisation as the same
+thing</strong> — proving identity is not the same as being
+permitted.</li>
+<li>Calling <strong>two passwords MFA</strong> — it is one factor used
+twice.</li>
+<li>Describing <strong>OAuth 2.0 as a login protocol</strong> — it is
+authorisation; OIDC adds authentication.</li>
+<li>Keeping <strong>forced 90-day password changes and complex
+composition rules</strong> — current NIST guidance drops both in favour
+of length and blocklists.</li>
+<li>Leaving <strong>standing admin rights</strong> everywhere instead of
+JIT, and never running <strong>access reviews</strong>, so privilege
+creep accumulates.</li>
+<li>Forgetting to <strong>de-provision leavers and contractors</strong>
+— orphaned accounts are a classic entry point.</li>
+<li>Trusting <strong>SMS/push MFA</strong> as if it were
+phishing-resistant.</li>
+</ul>
+<h2 id="key-terms">Key terms</h2>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AAA</td>
+<td>Identification, authentication, authorisation, accounting.</td>
+</tr>
+<tr class="even">
+<td>Authentication factor</td>
+<td>Something you know / have / are (plus context: where/what you
+do).</td>
+</tr>
+<tr class="odd">
+<td>MFA</td>
+<td>Authentication using two or more <em>different</em> factor
+categories.</td>
+</tr>
+<tr class="even">
+<td>FIDO2 / passkey</td>
+<td>Passwordless key-pair authentication; phishing-resistant.</td>
+</tr>
+<tr class="odd">
+<td>SSO</td>
+<td>Authenticate once, access many applications.</td>
+</tr>
+<tr class="even">
+<td>Federation</td>
+<td>Trust-based identity across organisational boundaries (IdP to
+SP).</td>
+</tr>
+<tr class="odd">
+<td>SAML / OAuth 2.0 / OIDC</td>
+<td>Federated auth / delegated authorisation /
+authentication-on-OAuth.</td>
+</tr>
+<tr class="even">
+<td>DAC/MAC/RBAC/ABAC</td>
+<td>Access-control models: owner-set / label-based / role-based /
+attribute-based.</td>
+</tr>
+<tr class="odd">
+<td>Least privilege</td>
+<td>Grant only the access an identity needs.</td>
+</tr>
+<tr class="even">
+<td>PAM</td>
+<td>Privileged Access Management for admin/root accounts.</td>
+</tr>
+<tr class="odd">
+<td>JIT access</td>
+<td>Time-limited elevation instead of standing privilege.</td>
+</tr>
+<tr class="even">
+<td>Salt / key stretching</td>
+<td>Per-password randomness / deliberately slow hashing.</td>
+</tr>
+<tr class="odd">
+<td>Credential stuffing</td>
+<td>Replaying leaked username/password pairs across sites.</td>
+</tr>
+<tr class="even">
+<td>Password spraying</td>
+<td>A few common passwords tried across many accounts.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>AAA answers who you claim to be, proof, permission and record;
+authentication is not authorisation.</li>
+<li>MFA combines different factor categories; passwordless
+(FIDO2/passkeys) is the strongest, phishing-resistant option.</li>
+<li>Current NIST password guidance favours length (15+), blocklists and
+salted slow hashing over forced complexity and rotation.</li>
+<li>SSO/federation separate concerns: SAML and OIDC authenticate, OAuth
+2.0 authorises.</li>
+<li>Choose an access model to fit the scenario (RBAC scales for
+enterprises); enforce least privilege with PAM, JIT and access
+reviews.</li>
+<li>Manage identities across the full lifecycle and de-provision leavers
+promptly.</li>
+<li>Password attacks (brute-force, dictionary, spraying, stuffing,
+rainbow tables) are defeated by a layered chain: strong/unique or
+passwordless credentials, salting, slow hashing, MFA and lockouts.</li>
+</ul>
+<h2 id="references">References</h2>
+<p>Blount, J. (2021, June 8). Testimony. In <em>Threats to critical
+infrastructure: Examining the Colonial Pipeline cyber attack</em> (S.
+Hrg. 117-429). U.S. Senate Committee on Homeland Security and
+Governmental Affairs. <a
+href="https://www.govinfo.gov/content/pkg/CHRG-117shrg46569/html/CHRG-117shrg46569.htm">https://www.govinfo.gov/content/pkg/CHRG-117shrg46569/html/CHRG-117shrg46569.htm</a></p>
+<p>CompTIA. (2023). <em>CompTIA Security+ certification exam objectives
+(SY0-701), v5.0.</em> <a
+href="https://www.comptia.org/certifications/security">https://www.comptia.org/certifications/security</a></p>
+<p>FIDO Alliance. (n.d.). <em>How FIDO works: Passwordless
+authentication (FIDO2/WebAuthn).</em> Retrieved October 2026, from <a
+href="https://fidoalliance.org/how-fido-works/">https://fidoalliance.org/how-fido-works/</a></p>
+<p>Internet Engineering Task Force. (2012). <em>The OAuth 2.0
+authorization framework</em> (RFC 6749). <a
+href="https://www.rfc-editor.org/rfc/rfc6749">https://www.rfc-editor.org/rfc/rfc6749</a></p>
+<p>National Institute of Standards and Technology. (2020). <em>Zero
+trust architecture</em> (SP 800-207). <a
+href="https://doi.org/10.6028/NIST.SP.800-207">https://doi.org/10.6028/NIST.SP.800-207</a></p>
+<p>National Institute of Standards and Technology. (2025). <em>Digital
+identity guidelines: Authentication and authenticator management</em>
+(SP 800-63B-4). <a
+href="https://pages.nist.gov/800-63-4/sp800-63b.html">https://pages.nist.gov/800-63-4/sp800-63b.html</a></p>
+<p>OASIS. (2005). <em>Security Assertion Markup Language (SAML)
+v2.0.</em> <a
+href="https://docs.oasis-open.org/security/saml/v2.0/">https://docs.oasis-open.org/security/saml/v2.0/</a></p>
+<p>OpenID Foundation. (2014). <em>OpenID Connect core 1.0.</em> <a
+href="https://openid.net/specs/openid-connect-core-1_0.html">https://openid.net/specs/openid-connect-core-1_0.html</a></p>
+<p>Uber Technologies. (2022, September 16; updated 2022, September 19).
+<em>Security update.</em> <a
+href="https://www.uber.com/newsroom/security-update/">https://www.uber.com/newsroom/security-update/</a></p>
+<nav class="pn" aria-label="Lessons"><a href="S03-lab.html">← Lab 03 — OpenSSL, Hashing &amp; Certificates</a><a href="S04-lab.html">Lab 04 — Linux Identity, Permissions &amp; Why Weak Hashes Fail →</a></nav></main></body></html>

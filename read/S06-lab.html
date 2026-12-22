@@ -1,0 +1,345 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lab 06 — Shared Responsibility, Classification and Backup &amp; Restore | Cybersecurity 101</title><meta name="description" content="Session 06: Secure Architecture: Cloud, Virtualisation &amp; Resilience"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/06-secure-architecture-cloud-virtualisation-resilience/lab.md">View on GitHub</a></div></div><main><p class="ses">Session 06: Secure Architecture: Cloud, Virtualisation &amp; Resilience</p><h1>Lab 06 — Shared Responsibility, Classification and Backup &amp; Restore</h1><div class="files"><h2>Files for this practice</h2><ul><li><a href="../sessions/06-secure-architecture-cloud-virtualisation-resilience/files/lab06_scenario.txt" download>Lab 06 architecture scenario: Al Noor Health (fictional)</a></li><li><a href="../sessions/06-secure-architecture-cloud-virtualisation-resilience/worksheet.txt" download>Worksheet to fill in</a></li></ul></div><h2 id="objectives">Objectives</h2>
+<p>Assign cloud security responsibilities and classifications for a
+fictional UAE clinic, check a backup design against RPO/RTO and
+residency rules, then perform a full backup, integrity check, mirror,
+simulated data loss and restore on the Ubuntu lab VM.</p>
+<ul>
+<li><strong>6.2</strong> Assign security responsibilities between a
+cloud provider and a customer for a given service model.</li>
+<li><strong>6.4</strong> Classify data by sensitivity and apply UAE
+data-sovereignty rules to a hosting decision.</li>
+<li><strong>6.5</strong> Calculate whether a backup and recovery design
+meets stated RPO/RTO targets and justify a backup strategy using the
+3-2-1 rule.</li>
+<li><strong>6.6</strong> Perform a file-level backup, integrity check
+and restore on a Linux VM using tar, sha256sum and rsync.</li>
+<li>Course learning outcomes: CLO1 (explain core security principles and
+controls), CLO7 (relate governance and compliance frameworks, including
+UAE regulation, to everyday work).</li>
+</ul>
+<h2 id="safety">Safety</h2>
+<ul>
+<li>Work <strong>only</strong> on your own Ubuntu Desktop 24.04 LTS lab
+VM and the fictional data created in this lab. The "patient" records are
+invented test data; never copy real personal or health data into a
+lab.</li>
+<li>Deletion commands in Part B are scoped to <code>~/lab6</code>. Read
+every <code>rm</code> command before pressing Enter.</li>
+<li>UAE Federal Decree-Law No. 34 of 2021 on Combatting Rumours and
+Cybercrimes criminalises unauthorised access to, and damage of,
+information systems and data. In this course, your own lab VM is your
+only authorised target.</li>
+<li>Take the <code>Before-Lab6</code> snapshot before Part B, so you can
+always roll back.</li>
+</ul>
+<h2 id="real-tool-procedure">Real-tool procedure</h2>
+<p><strong>Time:</strong> 75 minutes (Part A workshop 30 min, Part B
+hands-on 35 min, worksheet 10 min).</p>
+<p><strong>Prerequisites:</strong> Lab 1 (Ubuntu VM with a snapshot),
+Lab 3 (sha256sum and OpenSSL basics).</p>
+<p><strong>Environment</strong></p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ubuntu Desktop 24.04 LTS VM</td>
+<td>All Part B commands</td>
+</tr>
+<tr class="even">
+<td>Tools</td>
+<td><code>tar</code>, <code>sha256sum</code> (preinstalled),
+<code>rsync</code> (install in step B1 if missing), <code>openssl</code>
+(stretch task)</td>
+</tr>
+<tr class="odd">
+<td>Case files</td>
+<td>The Al Noor Family Clinic scenario below;
+<code>lab06_scenario.txt</code> (attached to this lesson) for the A5
+extension</td>
+</tr>
+<tr class="even">
+<td>Group size</td>
+<td>Part A in groups of 3; Part B individual</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="part-a--case-workshop-groups-30-min">Part A — Case workshop
+(groups, 30 min)</h3>
+<p><strong>Scenario: Al Noor Family Clinic (fictional), Abu Dhabi,
+UAE.</strong> A DoH-licensed outpatient clinic with 40 staff plans
+to:</p>
+<ol type="1">
+<li>Move email and documents to <strong>Microsoft 365
+(SaaS)</strong>.</li>
+<li>Move its <strong>EMR</strong> (electronic medical record) to a
+vendor-hosted <strong>PaaS</strong> application with a managed
+database.</li>
+<li>Run a <strong>patient-booking website</strong> on an
+<strong>IaaS</strong> virtual machine.</li>
+<li>Back up the EMR database nightly at 01:00 to a cloud storage bucket
+that the vendor's default template places in a <strong>European
+region</strong>.</li>
+</ol>
+<p>The clinic's business-impact analysis states: EMR RPO = <strong>1
+hour</strong>, RTO = <strong>4 hours</strong>. Booking website RPO = 24
+hours, RTO = 24 hours.</p>
+<p><strong>A1. Shared responsibility.</strong> Copy the table to your
+worksheet and write <strong>C</strong> (customer), <strong>P</strong>
+(provider) or <strong>S</strong> (shared) in each cell.</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>M365 (SaaS)</th>
+<th>EMR (PaaS)</th>
+<th>Booking site (IaaS)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Patch the operating system</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Enable MFA for staff accounts</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Physical data-centre security</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Configure who can export patient data</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Patch the web server software (e.g., Apache)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Configure network rules (security groups)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Classify and label data</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Choose the region where data and backups are stored</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A2. Classification.</strong> Using the four-level scheme in
+Section 6.6 (Public, Internal, Confidential, Restricted), classify: (a)
+clinic opening hours, (b) staff rota, (c) supplier contracts and
+invoices, (d) patient diagnoses and lab results, (e) staff national ID
+copies, (f) the booking website's admin password.</p>
+<p><strong>A3. Backup design review.</strong> For the EMR backup plan in
+point 4: Does it meet the RPO? Does it support the RTO (what else would
+you need to know)? Does it follow 3-2-1? Does it comply with UAE
+health-data residency rules? Propose a corrected design in three bullet
+points.</p>
+<p><strong>A4. Group report-back</strong> (2 minutes per group).</p>
+<p><strong>A5. Extension: architecture sketch</strong> (10 minutes if
+time allows, otherwise as homework). Open
+<code>lab06_scenario.txt</code> (attached to this lesson). It describes
+a different fictional organisation, Al Noor Health (not the Al Noor
+Family Clinic in this lab), a DoH-licensed healthcare provider in Abu
+Dhabi, UAE, so UAE health-data rules apply. Its patient portal spans an
+on-premises data centre and a public cloud tenant, with a DMZ reverse
+proxy, an application tier, a database tier and a management jump host
+(all on documentation IP addresses). On your worksheet:</p>
+<ol type="1">
+<li>Draw the trust zones and the allowed flows between them (who may
+talk to whom, on which service).</li>
+<li>Mark where TLS terminates, and say whether traffic is re-encrypted
+behind that point.</li>
+<li>Place the WAF (web application firewall) and justify the
+position.</li>
+<li>List two resilience controls for the database tier: one for backup
+and one for failover. Say where the copies live and why that location is
+permitted for health data.</li>
+</ol>
+<h3
+id="part-b--backup-damage-and-restore-on-ubuntu-individual-35-min">Part
+B — Backup, damage and restore on Ubuntu (individual, 35 min)</h3>
+<p><strong>B1. Snapshot and prepare.</strong> Take a VirtualBox snapshot
+of the Ubuntu VM named <code>Before-Lab6</code>. Then in a terminal:</p>
+<pre class="bash"><code>sudo apt update &amp;&amp; sudo apt install -y rsync
+rsync --version | head -1</code></pre>
+<p>Expected: <code>rsync  version 3.2.7  protocol version 31</code> (or
+similar).</p>
+<p><strong>B2. Create the fictional clinic data.</strong></p>
+<pre class="bash"><code>mkdir -p ~/lab6/clinic-data/{patients,finance} ~/lab6/backups
+cd ~/lab6/clinic-data
+printf &#39;PatientID,Name,Diagnosis\nP001,Test Patient A,Hypertension\nP002,Test Patient B,Diabetes\n&#39; &gt; patients/records.csv
+printf &#39;Invoice,Amount_AED\nINV-1001,450\nINV-1002,1200\n&#39; &gt; finance/invoices.csv
+echo &quot;Clinic opening hours: Sat-Thu 08:00-20:00&quot; &gt; public_notice.txt
+cd ~/lab6
+find clinic-data</code></pre>
+<p>Expected:</p>
+<pre class="text"><code>clinic-data
+clinic-data/patients
+clinic-data/patients/records.csv
+clinic-data/public_notice.txt
+clinic-data/finance
+clinic-data/finance/invoices.csv</code></pre>
+<p>(The order of lines may differ.) On your worksheet, write a
+classification label for each of the three files.</p>
+<p><strong>B3. Full backup with tar.</strong></p>
+<pre class="bash"><code>tar -czvf backups/clinic-full.tar.gz clinic-data
+ls -lh backups/</code></pre>
+<p>Expected: the six paths are listed as they are archived, then
+<code>clinic-full.tar.gz</code> of a few hundred bytes. Options:
+<code>-c</code> create, <code>-z</code> gzip compress, <code>-v</code>
+verbose, <code>-f</code> file name.</p>
+<p><strong>B4. Record and verify integrity.</strong></p>
+<pre class="bash"><code>sha256sum backups/clinic-full.tar.gz | tee backups/clinic-full.sha256
+sha256sum -c backups/clinic-full.sha256</code></pre>
+<p>Expected: a 64-character hash followed by the file name, then
+<code>backups/clinic-full.tar.gz: OK</code>. Your hash value will differ
+from your neighbour's because tar records file timestamps and
+ownership.</p>
+<p><strong>B5. List the archive without extracting.</strong></p>
+<pre class="bash"><code>tar -tzvf backups/clinic-full.tar.gz</code></pre>
+<p>Expected: six entries with permissions, owner, size and
+timestamp.</p>
+<p><strong>B6. Create a mirror copy with rsync.</strong></p>
+<pre class="bash"><code>rsync -av clinic-data/ backups/mirror/</code></pre>
+<p>Expected (abridged):</p>
+<pre class="text"><code>sending incremental file list
+created directory backups/mirror
+./
+public_notice.txt
+finance/
+finance/invoices.csv
+patients/
+patients/records.csv</code></pre>
+<p>Note the trailing slash on <code>clinic-data/</code>: it copies the
+<em>contents</em> of the folder into <code>mirror</code>.</p>
+<p><strong>B7. Make a change and run an incremental sync.</strong></p>
+<pre class="bash"><code>echo &quot;P003,Test Patient C,Asthma&quot; &gt;&gt; clinic-data/patients/records.csv
+rsync -av clinic-data/ backups/mirror/</code></pre>
+<p>Expected: only <code>patients/records.csv</code> is transferred. This
+is how rsync behaves like an incremental backup: it copies only what
+changed.</p>
+<p><strong>B8. Simulate data loss.</strong> (A user deletes the patient
+folder.)</p>
+<pre class="bash"><code>rm -rf ~/lab6/clinic-data/patients
+ls ~/lab6/clinic-data</code></pre>
+<p>Expected: only <code>finance</code> and
+<code>public_notice.txt</code> remain.</p>
+<p><strong>B9. Restore from the mirror.</strong></p>
+<pre class="bash"><code>rsync -av ~/lab6/backups/mirror/patients ~/lab6/clinic-data/
+cat ~/lab6/clinic-data/patients/records.csv</code></pre>
+<p>Expected: the file is back with <strong>four</strong> lines including
+<code>P003,Test Patient C,Asthma</code>.</p>
+<p><strong>B10. Restore from the tar archive into a test location and
+compare.</strong></p>
+<pre class="bash"><code>mkdir -p ~/lab6/restore-test
+tar -xzvf ~/lab6/backups/clinic-full.tar.gz -C ~/lab6/restore-test
+diff -r ~/lab6/restore-test/clinic-data ~/lab6/clinic-data</code></pre>
+<p>Expected:</p>
+<pre class="text"><code>diff -r /home/&lt;you&gt;/lab6/restore-test/clinic-data/patients/records.csv /home/&lt;you&gt;/lab6/clinic-data/patients/records.csv
+3a4
+&gt; P003,Test Patient C,Asthma</code></pre>
+<p>The tar archive was taken <strong>before</strong> P003 was added, so
+restoring from it loses that record. That gap is your data loss, and the
+time between the backup and the failure is what RPO measures.</p>
+<p><strong>B11. See how mirroring propagates mistakes.</strong> Delete a
+file and preview what a "true mirror" sync would do:</p>
+<pre class="bash"><code>rm ~/lab6/clinic-data/public_notice.txt
+rsync -av --delete --dry-run ~/lab6/clinic-data/ ~/lab6/backups/mirror/</code></pre>
+<p>Expected: <code>deleting public_notice.txt</code> and
+<code>(DRY RUN)</code>. With <code>--delete</code>, a mirror faithfully
+copies deletions (and ransomware encryption). This is why mirrors and
+replication are not enough on their own. Do <strong>not</strong> run it
+without <code>--dry-run</code>.</p>
+<p><strong>B12. Restore the whole VM from a snapshot.</strong> Shut down
+Ubuntu; in VirtualBox select the VM → <strong>Snapshots</strong> →
+<code>Before-Lab6</code> → <strong>Restore</strong> (untick "Create a
+snapshot of the current machine state" if asked, or keep it, your
+choice). Start the VM and run <code>ls ~/lab6</code>. Expected:
+<code>No such file or directory</code>, because the VM is back to the
+state before the lab. Record how long the snapshot restore took. Note:
+paste your worksheet evidence (the output of B4, B9, B10 and B11) into
+your worksheet as text <strong>before</strong> this step.</p>
+<h3 id="checkpoint-questions-answer-on-the-worksheet">Checkpoint
+questions (answer on the worksheet)</h3>
+<ol type="1">
+<li>Complete the Part A shared-responsibility table. Which three rows
+are <strong>customer</strong> responsibility in all three models?</li>
+<li>Give your classification for items (a)–(f) in A2 and for the three
+files in B2.</li>
+<li>Does the clinic's nightly EMR backup meet its 1-hour RPO? Explain
+with a failure at 16:00.</li>
+<li>Name two problems with storing the EMR backups in a European region,
+citing the relevant UAE law.</li>
+<li>Paste your <code>sha256sum -c</code> output. What would
+<code>FAILED</code> tell you?</li>
+<li>In B7, which file did rsync transfer, and why only that one?</li>
+<li>In B10, what data was missing from the tar restore, and how does
+this relate to RPO?</li>
+<li>In B11, why is a mirror with <code>--delete</code> not a sufficient
+backup against ransomware?</li>
+<li>How long did the snapshot restore (B12) take? Which recovery-site
+type is closest to restoring a snapshot on the same host, and why is a
+snapshot on the same disk not an off-site backup?</li>
+</ol>
+<p><strong>Stretch task (optional).</strong></p>
+<ul>
+<li>Encrypt the backup before sending it "off-site" (lab passphrase
+only):</li>
+</ul>
+<pre class="bash"><code>openssl enc -aes-256-cbc -pbkdf2 -salt -in ~/lab6/backups/clinic-full.tar.gz -out ~/lab6/backups/clinic-full.tar.gz.enc
+openssl enc -d -aes-256-cbc -pbkdf2 -in ~/lab6/backups/clinic-full.tar.gz.enc -out /tmp/check.tar.gz
+cmp /tmp/check.tar.gz ~/lab6/backups/clinic-full.tar.gz &amp;&amp; echo identical</code></pre>
+<p>Expected: two passphrase prompts on encryption, one on decryption,
+then <code>identical</code>.</p>
+<ul>
+<li>Write a one-line cron entry (<code>crontab -e</code>) that runs the
+tar backup every hour with a timestamp in the file name, and explain
+which RPO it supports. Do not leave it running after the lab.</li>
+</ul>
+<p><strong>Cleanup.</strong> If you did not restore the snapshot in B12:
+<code>rm -rf ~/lab6 /tmp/check.tar.gz</code> and remove any cron entry
+(<code>crontab -r</code> removes <strong>all</strong> your cron entries;
+use <code>crontab -e</code> to delete just the lab line). Keep the
+<code>Before-Lab6</code> snapshot or delete it to save disk space.</p>
+<h2 id="deliverable-checklist">Deliverable checklist</h2>
+<ul>
+<li>Worksheet with answers to checkpoint questions 1–9, including your
+completed A1 table and A2 classifications.</li>
+<li>Your group's corrected backup design from A3 (three bullet
+points).</li>
+<li>The output of steps B4 (<code>sha256sum -c</code> output), B9
+(restored CSV), B10 (<code>diff</code> output) and B11 (dry-run
+deletion), pasted as text <strong>before</strong> the B12 snapshot
+restore.</li>
+<li>The time your B12 snapshot restore took.</li>
+<li>Optional: your A5 architecture sketch and the stretch-task output
+(<code>identical</code>).</li>
+</ul>
+<nav class="pn" aria-label="Lessons"><a href="S06-notes.html">← Session 06 notes</a><a href="S07-notes.html">Session 07 notes →</a></nav></main></body></html>

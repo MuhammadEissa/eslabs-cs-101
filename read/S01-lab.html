@@ -1,0 +1,353 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lab 01 — Build Your Cybersecurity Lab | Cybersecurity 101</title><meta name="description" content="Session 01: Security Foundations &amp; Careers"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/01-security-foundations-careers/lab.md">View on GitHub</a></div></div><main><p class="ses">Session 01: Security Foundations &amp; Careers</p><h1>Lab 01 — Build Your Cybersecurity Lab</h1><div class="files"><h2>Files for this practice</h2><ul><li><a href="../sessions/01-security-foundations-careers/worksheet.txt" download>Worksheet to fill in</a></li></ul></div><h2 id="objectives">Objectives</h2>
+<p>Build an isolated virtual lab with an Ubuntu Desktop 24.04 LTS
+virtual machine (VM) (defender/target) and a Kali Linux VM (tools),
+connected on a private NAT network; verify download integrity with
+hashes; take baseline snapshots; and use basic Linux commands. This lab
+maps to session objectives 1.1, 1.4 and 1.6.</p>
+<p>By the end of the lab you will have:</p>
+<ul>
+<li>two working VMs, <code>kali-cs101</code> and
+<code>ubuntu-cs101</code>, on the NAT Network <code>cs101net</code>
+(<code>10.10.10.0/24</code>)</li>
+<li>verified SHA256 hashes for the images you downloaded</li>
+<li>a baseline snapshot named <code>S01-baseline</code> on each VM, and
+proof that you can restore it</li>
+<li>your first hands-on practice of confidentiality, integrity, least
+privilege and accounting on a Linux system</li>
+</ul>
+<p>You will use these VMs in every session, so take your time and get
+them right.</p>
+<h2 id="safety">Safety</h2>
+<blockquote>
+<p><strong>Ethics and authorisation</strong></p>
+<ul>
+<li>You may only scan, test or attack systems you own or have
+<strong>written permission</strong> to test. In this course, that means
+<strong>your own lab VMs</strong> and <strong>files supplied by the
+instructor</strong>.</li>
+<li>UAE Federal Decree-Law No. 34 of 2021 on Combatting Rumours and
+Cybercrimes criminalises unauthorised access to websites and information
+systems (UAE Government, 2021). "I was only learning" is not a
+defence.</li>
+<li>Never connect lab tools to your employer's network or to third-party
+systems.</li>
+<li>Change the default Kali password in this lab.</li>
+</ul>
+</blockquote>
+<p>If you plan to use a work laptop, get written approval from your
+employer's IT or security team first; some endpoint security tools flag
+the tools that ship with Kali. A personal laptop is simpler.</p>
+<h2 id="real-tool-procedure">Real-tool procedure</h2>
+<h3 id="time-and-prerequisites">Time and prerequisites</h3>
+<p><strong>Time:</strong> 75 minutes (plus a 10-minute break at the
+instructor's discretion).</p>
+<p><strong>Prerequisites</strong></p>
+<ul>
+<li>Laptop with 16 GB RAM (8 GB minimum), 60 GB free disk, hardware
+virtualisation (Intel VT-x or AMD-V) enabled in BIOS/UEFI.</li>
+<li>Administrator rights on your laptop to install software.</li>
+<li>Pre-downloaded files (the instructor will email links before the
+session; downloads are large):
+<ul>
+<li>Oracle VirtualBox 7.2.x for your host operating system (Oracle,
+2026).</li>
+<li>Kali Linux pre-built <strong>VirtualBox</strong> image (.7z) from
+kali.org and its SHA256 checksum (OffSec, n.d.-a).</li>
+<li>Ubuntu Desktop 24.04.x LTS ISO and the <code>SHA256SUMS</code> file
+from ubuntu.com (Canonical, n.d.).</li>
+<li>7-Zip (Windows) or another tool that can extract .7z files.</li>
+</ul></li>
+</ul>
+<h3 id="environment">Environment</h3>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Hypervisor</td>
+<td>VirtualBox 7.2.x</td>
+</tr>
+<tr class="even">
+<td>Lab network</td>
+<td>VirtualBox <strong>NAT Network</strong> named <code>cs101net</code>,
+subnet <code>10.10.10.0/24</code>, DHCP on</td>
+</tr>
+<tr class="odd">
+<td>VM 1</td>
+<td><code>kali-cs101</code>: Kali Linux (pre-built image), 2 vCPU, 4 GB
+RAM (2 GB if host has 8 GB)</td>
+</tr>
+<tr class="even">
+<td>VM 2</td>
+<td><code>ubuntu-cs101</code>: Ubuntu Desktop 24.04 LTS, 2 vCPU, 4 GB
+RAM, 25 GB disk</td>
+</tr>
+<tr class="odd">
+<td>Worksheet</td>
+<td>The <strong>Lab 01 deliverable</strong> practical in this session
+(answer there)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A NAT Network lets the VMs reach each other and the internet (for
+updates) while the outside world cannot connect in to them.</p>
+<h3 id="part-a--prepare-the-host-10-min">Part A — Prepare the host (10
+min)</h3>
+<p><strong>Step 1. Confirm virtualisation is enabled.</strong> On
+Windows, open Task Manager → Performance → CPU and check
+<strong>Virtualization: Enabled</strong>. On macOS with Apple silicon,
+note that the x86 images in this lab will not run; tell the instructor,
+who will give you an ARM alternative.</p>
+<p><strong>Step 2. Install VirtualBox 7.2.x</strong> with default
+options. Accept the network driver prompts. Open VirtualBox and confirm
+the version: <em>Help → About VirtualBox</em>.</p>
+<p><strong>Step 3. Create the lab network.</strong> In VirtualBox:
+<em>File → Tools → Network Manager → NAT Networks → Create</em>. Set
+<strong>Name</strong> <code>cs101net</code>, <strong>IPv4
+Prefix</strong> <code>10.10.10.0/24</code>, tick <strong>Enable
+DHCP</strong>, click <strong>Apply</strong>. The GUI is the default
+path; use it unless you prefer the command line.</p>
+<p>Command-line alternative, macOS/Linux host terminal:</p>
+<pre class="sh"><code>VBoxManage natnetwork add --netname cs101net --network &quot;10.10.10.0/24&quot; --enable --dhcp on
+VBoxManage natnetwork list</code></pre>
+<p>Command-line alternative, Windows PowerShell (VBoxManage is not on
+the PATH by default, so give its full path):</p>
+<pre class="text"><code>&amp; &quot;C:\Program Files\Oracle\VirtualBox\VBoxManage.exe&quot; natnetwork add --netname cs101net --network &quot;10.10.10.0/24&quot; --enable --dhcp on
+&amp; &quot;C:\Program Files\Oracle\VirtualBox\VBoxManage.exe&quot; natnetwork list</code></pre>
+<p>Expected: the list shows <code>Name: cs101net</code>,
+<code>Network: 10.10.10.0/24</code>, <code>DHCP Server: Yes</code>.</p>
+<h3
+id="part-b--verify-integrity-before-you-trust-a-download-10-min">Part B
+— Verify integrity before you trust a download (10 min)</h3>
+<p><strong>Step 4. Hash the Kali image</strong> in a host terminal, from
+the folder you downloaded it to. Windows PowerShell:</p>
+<pre class="text"><code>cd $HOME\Downloads
+Get-FileHash .\kali-linux-*-virtualbox-amd64.7z -Algorithm SHA256</code></pre>
+<p>macOS/Linux:</p>
+<pre class="sh"><code>cd ~/Downloads
+shasum -a 256 kali-linux-*-virtualbox-amd64.7z</code></pre>
+<p>Compare the result, character by character (or with a text editor's
+Find), to the SHA256 value published next to the download on
+kali.org.</p>
+<p><strong>Step 5. Hash the Ubuntu ISO</strong> the same way and compare
+with the matching line in <code>SHA256SUMS</code>. Expected: both values
+match exactly. If they do not, <strong>delete the file and download
+again</strong>. Record both hashes on the worksheet. <em>This is
+integrity (CIA) in practice.</em></p>
+<h3 id="part-c--build-the-kali-vm-15-min">Part C — Build the Kali VM (15
+min)</h3>
+<p><strong>Step 6.</strong> Extract the <code>.7z</code> file. Inside is
+a folder containing a <code>.vbox</code> file and a <code>.vdi</code>
+disk.</p>
+<p><strong>Step 7.</strong> In VirtualBox choose <em>Machine → Add…</em>
+and select the <code>.vbox</code> file. Rename the VM
+<code>kali-cs101</code> (<em>Settings → General</em>).</p>
+<p><strong>Step 8.</strong> <em>Settings → Network → Adapter 1</em>:
+<strong>Attached to: NAT Network</strong>, <strong>Name:
+cs101net</strong>. Click OK.</p>
+<p><strong>Step 9.</strong> Start the VM and log in with the documented
+default credentials <code>kali</code> / <code>kali</code> (OffSec,
+n.d.-b). Open a terminal and change the password immediately:</p>
+<pre class="sh"><code>passwd</code></pre>
+<p>Expected: <code>passwd: password updated successfully</code>.</p>
+<p><strong>Step 10.</strong> Update the system (this may take several
+minutes; continue with Part D while it runs):</p>
+<pre class="sh"><code>sudo apt update &amp;&amp; sudo apt full-upgrade -y</code></pre>
+<h3 id="part-d--build-the-ubuntu-vm-15-min">Part D — Build the Ubuntu VM
+(15 min)</h3>
+<p><strong>Step 11.</strong> <em>Machine → New</em>. Name
+<code>ubuntu-cs101</code>, ISO image = the Ubuntu 24.04.x ISO. Keep
+unattended installation enabled so VirtualBox installs Ubuntu for you.
+In VirtualBox 7.2 the option is labelled <strong>Install OS Using
+Unattended Installation</strong> and is selected by default; older 7.0
+builds show <strong>Skip Unattended Installation</strong>, which must
+stay unticked. Replace the default user name and password with your own
+username and a strong password, and set hostname
+<code>ubuntu-cs101</code> (Oracle, 2026). Hardware: 4096 MB RAM, 2 CPUs.
+Disk: 25 GB, dynamically allocated. Finish.</p>
+<p><strong>Step 12.</strong> Before first boot: <em>Settings → Network →
+Adapter 1 → NAT Network → cs101net</em>.</p>
+<p><strong>Step 13.</strong> Start the VM and let the installation
+complete. Log in and open <strong>Terminal</strong> (Ctrl+Alt+T). Check
+that your account can use <code>sudo</code>:</p>
+<pre class="sh"><code>groups</code></pre>
+<p>Expected: the list includes <code>sudo</code>. If it does not
+(unattended installs sometimes create the user without administrator
+rights), fix it once using the <code>root</code> account, which
+VirtualBox creates with the same password you set (Oracle, 2026):</p>
+<pre class="sh"><code>su -
+usermod -aG sudo &lt;your-username&gt;
+exit</code></pre>
+<p>Log out and back in, then run <code>groups</code> again.</p>
+<p><strong>Step 14.</strong> Update:</p>
+<pre class="sh"><code>sudo apt update &amp;&amp; sudo apt upgrade -y</code></pre>
+<h3 id="part-e--linux-command-line-basics-15-min">Part E — Linux
+command-line basics (15 min)</h3>
+<p>Run these in the Ubuntu VM unless stated otherwise.</p>
+<p><strong>Step 15. Who and where am I?</strong></p>
+<pre class="sh"><code>whoami
+id
+hostname
+pwd</code></pre>
+<p>Expected: your username;
+<code>uid=1000(&lt;you&gt;) gid=1000(&lt;you&gt;) groups=1000(&lt;you&gt;),...</code>
+with the list including <code>27(sudo)</code> (other groups such as
+<code>4(adm)</code> and <code>24(cdrom)</code> vary by install);
+<code>ubuntu-cs101</code> (or the hostname you set);
+<code>/home/&lt;you&gt;</code>.</p>
+<p><strong>Step 16. Find the VM's IP address.</strong></p>
+<pre class="sh"><code>ip -br a</code></pre>
+<p>Expected: a line similar to
+<code>enp0s3  UP  10.10.10.x/24 ...</code>. Record it. Repeat on Kali
+(the interface is usually <code>eth0</code>).</p>
+<p><strong>Step 17. Test lab connectivity from Kali to Ubuntu</strong>
+(your own VM only):</p>
+<pre class="sh"><code>ping -c 4 10.10.10.x</code></pre>
+<p>Expected:
+<code>4 packets transmitted, 4 received, 0% packet loss</code>.</p>
+<p><strong>Step 18. Create a working folder structure and a
+file</strong> (Ubuntu):</p>
+<pre class="sh"><code>mkdir -p ~/cs101/{notes,evidence}
+cd ~/cs101
+echo &quot;CIA = Confidentiality, Integrity, Availability&quot; &gt; notes/cia.txt
+cat notes/cia.txt
+ls -la
+ls -l notes</code></pre>
+<p>Expected (dates and owner will differ; the <code>total …</code> line
+at the top of each <code>ls</code> listing is omitted):</p>
+<pre class="text"><code>CIA = Confidentiality, Integrity, Availability
+drwxrwxr-x 4 &lt;you&gt; &lt;you&gt; 4096 ... .
+drwxr-x--- .. &lt;you&gt; &lt;you&gt; 4096 ... ..   (parent folder; details vary)
+drwxrwxr-x 2 &lt;you&gt; &lt;you&gt; 4096 ... evidence
+drwxrwxr-x 2 &lt;you&gt; &lt;you&gt; 4096 ... notes
+-rw-rw-r-- 1 &lt;you&gt; &lt;you&gt; 47 ... cia.txt</code></pre>
+<p><strong>Step 19. Integrity check with a hash.</strong></p>
+<pre class="sh"><code>sha256sum notes/cia.txt
+echo &quot;tampered&quot; &gt;&gt; notes/cia.txt
+sha256sum notes/cia.txt</code></pre>
+<p>Expected:</p>
+<pre class="text"><code>a64e900ca0bf355b62d9596a8df4d5e27baf16f3d3764ed5ef9326f254de2aa9  notes/cia.txt
+da8213de74cdbefaca33f05c3a8c14b728ae01f4ff746d09d0728cb693aba7e3  notes/cia.txt</code></pre>
+<p>One extra word changed the entire hash.</p>
+<p><strong>Step 20. Confidentiality through permissions.</strong></p>
+<pre class="sh"><code>ls -l /etc/shadow
+cat /etc/shadow
+sudo head -n 1 /etc/shadow</code></pre>
+<p>Expected: <code>-rw-r----- 1 root shadow ... /etc/shadow</code>;
+<code>cat: /etc/shadow: Permission denied</code>; after your password, a
+line beginning <code>root:</code>. The file holds password hashes; only
+root and the <code>shadow</code> group can read it. <code>sudo</code>
+gave you temporary, logged elevated rights (least privilege +
+accounting).</p>
+<p><strong>Step 21. Accounting.</strong> See that your <code>sudo</code>
+use was logged:</p>
+<pre class="sh"><code>sudo grep -i &quot;sudo&quot; /var/log/auth.log | tail -n 3</code></pre>
+<p>Expected: lines containing
+<code>COMMAND=/usr/bin/head -n 1 /etc/shadow</code> (and the grep
+itself). If your VM has no <code>/var/log/auth.log</code> (some systems
+log only to the systemd journal), run this instead:</p>
+<pre class="sh"><code>sudo journalctl _COMM=sudo -n 5</code></pre>
+<p><strong>Step 22. Get help and review history.</strong> Run
+<code>man ls</code> (press <code>q</code> to quit), then
+<code>history | tail -n 10</code>.</p>
+<h3 id="part-f--change-management-with-snapshots-10-min">Part F — Change
+management with snapshots (10 min)</h3>
+<p><strong>Step 23. Create a change log entry</strong> (Ubuntu):</p>
+<pre class="sh"><code>echo &quot;$(date -Iseconds) | CHG-001 | Baseline build complete | Owner: &lt;your name&gt; | Backout: snapshot S01-baseline&quot; &gt;&gt; ~/cs101/notes/change_log.txt
+cat ~/cs101/notes/change_log.txt</code></pre>
+<p><strong>Step 24. Take the baseline snapshots.</strong> Shut down both
+VMs cleanly (<code>sudo poweroff</code>). In VirtualBox select each VM →
+<strong>Snapshots</strong> → <strong>Take</strong>, name
+<code>S01-baseline</code>, description "Clean install, updated, Session
+1". The GUI is the default path. Command-line alternative, macOS/Linux
+host terminal (one line per VM):</p>
+<pre class="sh"><code>VBoxManage snapshot &quot;ubuntu-cs101&quot; take &quot;S01-baseline&quot; --description &quot;Clean install, Session 1&quot;
+VBoxManage snapshot &quot;kali-cs101&quot; take &quot;S01-baseline&quot; --description &quot;Clean install, Session 1&quot;</code></pre>
+<p>Windows PowerShell:</p>
+<pre class="text"><code>&amp; &quot;C:\Program Files\Oracle\VirtualBox\VBoxManage.exe&quot; snapshot &quot;ubuntu-cs101&quot; take &quot;S01-baseline&quot; --description &quot;Clean install, Session 1&quot;
+&amp; &quot;C:\Program Files\Oracle\VirtualBox\VBoxManage.exe&quot; snapshot &quot;kali-cs101&quot; take &quot;S01-baseline&quot; --description &quot;Clean install, Session 1&quot;</code></pre>
+<p><strong>Step 25. Test the backout plan.</strong> Start Ubuntu, delete
+your notes (<code>rm -r ~/cs101/notes</code>), confirm they are gone
+(<code>ls ~/cs101</code>), power off, then in <strong>Snapshots</strong>
+select <code>S01-baseline</code> → <strong>Restore</strong> (untick
+"Create a snapshot of the current machine state"). Start the VM and run
+<code>ls ~/cs101/notes</code>. Expected:
+<code>cia.txt  change_log.txt</code> are back.</p>
+<h3 id="checkpoint-questions">Checkpoint questions</h3>
+<p>Answer these in the <strong>Lab 01 deliverable</strong>
+practical.</p>
+<ol type="1">
+<li>Record the SHA256 hashes you calculated for the Kali image and
+Ubuntu ISO. Did they match the published values? Which CIA goal does
+this check protect?</li>
+<li>What IP addresses did your Ubuntu and Kali VMs receive? What is the
+network prefix?</li>
+<li>Why did <code>cat /etc/shadow</code> fail while
+<code>sudo head -n 1 /etc/shadow</code> worked? Name the security
+principle(s) shown.</li>
+<li>In step 19, how many characters of the hash changed after adding one
+word? What does this tell you about using hashes for integrity?</li>
+<li>Which entry in <code>/var/log/auth.log</code> (or the journal)
+proves you used <code>sudo</code>? Which "A" in AAA does this
+support?</li>
+<li>Classify a VM snapshot as a security control: category and type.
+Explain.</li>
+<li>Write a one-sentence backout plan for "upgrade Kali to the next
+release".</li>
+</ol>
+<h3 id="stretch-task">Stretch task</h3>
+<p>On Kali, list three tool categories in the Applications menu and, for
+each, name one NICE work role (from the Session 01 notes table) that
+would most likely use it. Then use <code>apropos hash</code> on Ubuntu
+and list two other hashing commands available.</p>
+<h3 id="cleanup">Cleanup</h3>
+<ul>
+<li>Leave both VMs <strong>powered off</strong> with the
+<code>S01-baseline</code> snapshot in place; you will use them every
+session.</li>
+<li>Do not delete the downloaded images until Session 2 confirms your
+VMs work.</li>
+</ul>
+<h2 id="deliverable-checklist">Deliverable checklist</h2>
+<p>Submit everything as text in the <strong>Lab 01 deliverable</strong>
+practical (copy and paste terminal output; the practical accepts text,
+not images).</p>
+<ul>
+<li>Both SHA256 hashes (Kali image and Ubuntu ISO) and whether each
+matched the published value</li>
+<li>Output of <code>ip -br a</code> from both VMs (step 16) and the
+<code>ping</code> summary line (step 17)</li>
+<li>Both <code>sha256sum</code> lines from step 19</li>
+<li>Output of the three commands in step 20 (the <code>root:</code> line
+may be shortened to <code>root:...</code> so you do not paste a
+hash)</li>
+<li>The <code>auth.log</code> or journal line from step 21 that shows
+your <code>sudo</code> command</li>
+<li>Your change log line (step 23) and the <code>ls ~/cs101/notes</code>
+output after the restore (step 25)</li>
+<li>Answers to checkpoint questions 1–7</li>
+<li>Optional: your stretch task answer</li>
+<li>Both VMs powered off with snapshot <code>S01-baseline</code></li>
+</ul>
+<h2 id="references">References</h2>
+<p>Canonical. (n.d.). <em>Download Ubuntu Desktop</em>. Retrieved
+October 10, 2026, from <a
+href="https://ubuntu.com/download/desktop">https://ubuntu.com/download/desktop</a></p>
+<p>OffSec. (n.d.-a). <em>Get Kali: Virtual machines</em>. Retrieved
+October 10, 2026, from <a
+href="https://www.kali.org/get-kali/#kali-virtual-machines">https://www.kali.org/get-kali/#kali-virtual-machines</a></p>
+<p>OffSec. (n.d.-b). <em>Default credentials</em>. Kali Linux
+documentation. Retrieved October 10, 2026, from <a
+href="https://www.kali.org/docs/introduction/default-credentials/">https://www.kali.org/docs/introduction/default-credentials/</a></p>
+<p>Oracle. (2026). <em>Oracle VirtualBox 7.2 user guide and release
+notes</em>. <a
+href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/">https://docs.oracle.com/en/virtualization/virtualbox/7.2/</a></p>
+<p>UAE Government. (2021). <em>Federal Decree-Law No. 34 of 2021 on
+combatting rumours and cybercrimes</em>. The Official Portal of the UAE
+Government. <a
+href="https://u.ae/en/information-and-services/justice-safety-and-the-law/cyber-safety-and-digital-security/law-on-combatting-rumours-and-cybercrimes">https://u.ae/en/information-and-services/justice-safety-and-the-law/cyber-safety-and-digital-security/law-on-combatting-rumours-and-cybercrimes</a></p>
+<nav class="pn" aria-label="Lessons"><a href="S01-notes.html">← Session 01 notes</a><a href="S02-notes.html">Session 02 notes →</a></nav></main></body></html>

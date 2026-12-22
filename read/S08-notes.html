@@ -1,0 +1,896 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Session 08 notes | Cybersecurity 101</title><meta name="description" content="Session 08: Security Operations: Hardening, Logging &amp; SIEM"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/08-security-operations-hardening-logging-siem/notes.md">View on GitHub</a></div></div><main><p class="ses">Session 08: Security Operations: Hardening, Logging &amp; SIEM</p><h1>Session 08 notes</h1><h2 id="overview">Overview</h2>
+<p>Prevention fails eventually, so security operations has two jobs:
+make systems hard to break (hardening) and make sure that when something
+does break, someone sees it quickly and acts (monitoring and response).
+This session starts with secure baselines and CIS Benchmarks, endpoint
+protection (antivirus, EDR/XDR, host firewalls and HIPS) and mobile
+device management. It then follows a log event from its source to a SIEM
+(security information and event management) platform, through
+normalisation, correlation, alerting and tuning, and on to SOAR
+(security orchestration, automation and response). Email security (SPF,
+DKIM and the newly standardised DMARC) and DLP (data loss prevention)
+are revisited as enterprise capabilities. The session closes with how a
+SOC (security operations centre) is organised and measured, illustrated
+by the 2013 Target breach, where security tools raised alerts that were
+not acted on. In the lab, learners investigate a synthetic Linux
+authentication log with grep and awk, repeat the investigation in Splunk
+with SPL (Search Processing Language), and write an alert triage note
+mapped to MITRE ATT&amp;CK.</p>
+<ul>
+<li><strong>SY0-701 objectives:</strong> 4.1 (apply common security
+techniques to computing resources), 4.4 (security alerting and
+monitoring concepts and tools), 4.5 (modify enterprise capabilities to
+enhance security), 4.7 (importance of automation and orchestration in
+secure operations), 4.9 (use data sources to support an investigation)
+(CompTIA, 2023).</li>
+<li><strong>NICE work roles (v2.2.0):</strong> PD-WRL-001 Defensive
+Cybersecurity; PD-WRL-003 Incident Response.</li>
+<li><strong>Course learning outcome:</strong> CLO5 (analyse logs,
+network traffic and vulnerability data to detect and prioritise security
+issues).</li>
+</ul>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this session, learners will be able to:</p>
+<ul>
+<li><strong>8.1</strong> <strong>Explain</strong> how secure baselines
+are established, deployed and maintained, and <strong>apply</strong>
+hardening techniques (including CIS Benchmarks) to servers, workstations
+and network devices.</li>
+<li><strong>8.2</strong> <strong>Compare</strong> endpoint security
+controls (antivirus, EDR, XDR, host firewall, HIPS) and mobile device
+management options, and <strong>select</strong> an appropriate control
+for a scenario.</li>
+<li><strong>8.3</strong> <strong>Identify</strong> key log and data
+sources and <strong>describe</strong> how a SIEM collects, normalises,
+correlates and alerts on events, including tuning to reduce false
+positives and false negatives.</li>
+<li><strong>8.4</strong> <strong>Explain</strong> the benefits and risks
+of SOAR, automation and orchestration in security operations.</li>
+<li><strong>8.5</strong> <strong>Interpret</strong> SPF, DKIM and DMARC
+records and <strong>describe</strong> how DLP protects data in use, in
+motion and at rest.</li>
+<li><strong>8.6</strong> <strong>Describe</strong> SOC tiers, the
+analyst triage workflow and monitoring metrics (MTTD, MTTR).</li>
+<li><strong>8.7</strong> <strong>Analyse</strong> a Linux authentication
+log with command-line tools and SPL to detect brute-force and
+post-compromise activity, and <strong>write</strong> an alert triage
+note mapped to MITRE ATT&amp;CK.</li>
+</ul>
+<h2 id="student-notes">Student Notes</h2>
+<h3 id="81-from-prevention-to-detection">8.1 From prevention to
+detection</h3>
+<p>Sessions 4 to 7 built preventive controls: strong authentication,
+firewalls, segmentation and patching. Security operations accepts that
+some attacks will still get through, so it adds two disciplines.
+<strong>Hardening</strong> reduces the number of ways in.
+<strong>Monitoring</strong> shortens the time an attacker can operate
+unseen. Both depend on knowing what "normal" looks like, which is why
+this session begins with baselines. In SY0-701 these topics sit in
+Domain 4.0 Security Operations, the largest domain on the exam at 28%
+(CompTIA, 2023).</p>
+<h3 id="82-secure-baselines-and-hardening">8.2 Secure baselines and
+hardening</h3>
+<p>A <strong>secure baseline</strong> is a documented, approved minimum
+configuration for a type of system (for example "Ubuntu 24.04 web
+server" or "Windows 11 finance laptop"). SY0-701 describes a three-stage
+lifecycle (CompTIA, 2023):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>What happens</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Establish</strong></td>
+<td>Choose a reference (vendor guide, CIS Benchmark, DISA STIG (US
+Defense Information Systems Agency Security Technical Implementation
+Guide)), adapt it to business needs, get it approved</td>
+<td>"All servers follow CIS Ubuntu 24.04 Level 1 – Server, with
+documented exceptions"</td>
+</tr>
+<tr class="even">
+<td><strong>Deploy</strong></td>
+<td>Apply it consistently, ideally automatically</td>
+<td>Group Policy (Windows), Ansible or other configuration management,
+golden images, infrastructure as code</td>
+</tr>
+<tr class="odd">
+<td><strong>Maintain</strong></td>
+<td>Detect and correct <strong>configuration drift</strong>; update the
+baseline when software or threats change</td>
+<td>Weekly compliance scans; review after each major OS release</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>CIS Benchmarks</strong> are consensus-developed configuration
+guides published free (as PDFs) by the Center for Internet Security
+(CIS) for operating systems, cloud platforms, databases, browsers and
+network devices (Center for Internet Security, n.d.). Most define
+<strong>Level 1</strong> (practical, low-impact settings) and
+<strong>Level 2</strong> (defence-in-depth settings that may affect
+functionality) profiles. The current benchmark for the course VM is
+<strong>CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0</strong>, announced
+in CIS's June 2026 update (Center for Internet Security, 2026).
+Benchmarks are versioned and revised regularly, so always record which
+version a baseline is built on. Benchmarks can be checked automatically
+with <strong>SCAP (Security Content Automation Protocol)</strong> tools
+such as OpenSCAP, with CIS-CAT, or on Ubuntu Pro with Canonical's Ubuntu
+Security Guide (Canonical, n.d.).</p>
+<p>Do not confuse Benchmarks with the <strong>CIS Critical Security
+Controls</strong>, a prioritised list of safeguards for a whole security
+programme. Version 8.1, published in June 2024, is an iterative update
+to v8 that adds a "Governance" security function and realigns its
+mappings to NIST CSF 2.0 (Center for Internet Security, 2024). Control 4
+(secure configuration) and Control 8 (audit log management) map directly
+to this session.</p>
+<p><strong>Common hardening techniques</strong> (CompTIA, 2023):</p>
+<ul>
+<li>Remove or disable unnecessary software, services and accounts;
+change all <strong>default passwords</strong>.</li>
+<li>Patch the OS, firmware and applications (Session 7).</li>
+<li>Apply <strong>least privilege</strong>: no daily use of
+administrator or root accounts; restrict <code>sudo</code>.</li>
+<li>Close unused ports and enable a <strong>host-based firewall</strong>
+(ufw in Lab 5).</li>
+<li>Harden remote access: for SSH, disable direct root login, prefer
+key-based authentication over passwords, and limit which users may log
+in.</li>
+<li>Enable <strong>logging</strong> and send logs off the host (Section
+8.5); enable <strong>FIM (file integrity monitoring)</strong> on
+critical files.</li>
+<li>Encrypt disks; enable <strong>Secure Boot</strong>; use mandatory
+access control such as <strong>SELinux</strong> or
+<strong>AppArmor</strong> (the default on Ubuntu).</li>
+<li>Disable unused physical ports and interfaces (USB storage,
+Bluetooth) where policy allows.</li>
+</ul>
+<p><strong>Hardening targets</strong> listed in SY0-701 include mobile
+devices, workstations, switches, routers, cloud infrastructure, servers,
+ICS/SCADA, embedded systems, RTOS (real-time operating systems) and IoT
+devices (CompTIA, 2023). The principle is the same everywhere; only the
+settings differ. For network devices, that means changing default
+credentials, disabling unused services (Telnet, HTTP management), using
+SSH and SNMPv3 (Simple Network Management Protocol version 3), and
+backing up configurations. For OT, Session 6 explained why changes must
+be tested with the vendor first.</p>
+<p><strong>Wireless</strong> hardening (also in objective 4.1): WPA3,
+RADIUS-backed 802.1X authentication for enterprises, and site
+surveys/heat maps to place access points so coverage does not leak far
+beyond the building.</p>
+<h3 id="83-endpoint-security">8.3 Endpoint security</h3>
+<p>An <strong>endpoint</strong> is any device that connects to the
+network: laptops, desktops, servers, phones, virtual machines. Endpoints
+are where users click links and where malware runs, so they need layered
+controls.</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Control</th>
+<th>What it does</th>
+<th>Strength</th>
+<th>Limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Antivirus / anti-malware (AV)</strong></td>
+<td>Blocks known malicious files using signatures, plus some
+heuristics</td>
+<td>Cheap, low noise, stops commodity malware</td>
+<td>Weak against new, fileless or "living off the land" attacks</td>
+</tr>
+<tr class="even">
+<td><strong>EDR (endpoint detection and response)</strong></td>
+<td>Continuously records process, file, registry and network activity;
+detects suspicious behaviour; lets responders isolate the host, kill
+processes and collect evidence remotely</td>
+<td>Behavioural detection, investigation history, remote response</td>
+<td>Needs skilled analysts; produces many alerts that must be tuned</td>
+</tr>
+<tr class="odd">
+<td><strong>XDR (extended detection and response)</strong></td>
+<td>Correlates EDR data with email, identity, network and cloud
+telemetry, usually within one vendor's ecosystem</td>
+<td>Cross-domain view of an attack</td>
+<td>Often tied to one vendor; overlaps with SIEM</td>
+</tr>
+<tr class="even">
+<td><strong>Host-based firewall</strong></td>
+<td>Filters traffic in and out of the individual host</td>
+<td>Protects even inside a "trusted" network; limits lateral
+movement</td>
+<td>Must be centrally managed or rules drift</td>
+</tr>
+<tr class="odd">
+<td><strong>HIDS / HIPS (host-based intrusion detection / prevention
+system)</strong></td>
+<td>Monitors host activity and logs for attack patterns; HIPS can
+block</td>
+<td>Sees decrypted, local activity that network IDS cannot</td>
+<td>Resource use; tuning</td>
+</tr>
+<tr class="even">
+<td><strong>FIM</strong></td>
+<td>Alerts when protected files (e.g., <code>/etc/passwd</code>, system
+binaries) change</td>
+<td>Detects tampering and persistence</td>
+<td>Noisy if patching is not excluded</td>
+</tr>
+</tbody>
+</table></div>
+<p>NIST's malware guidance stresses that no single tool is sufficient
+and that endpoint tools must be kept updated and centrally monitored
+(Souppaya &amp; Scarfone, 2013). <strong>Agent-based</strong> tools
+install software on the endpoint and see the most;
+<strong>agentless</strong> tools query devices remotely (for example
+over WMI (Windows Management Instrumentation) or SSH) and are easier to
+deploy but see less (CompTIA, 2023).</p>
+<p><strong>UBA/UEBA (user and entity behaviour analytics)</strong>, also
+in objective 4.5, builds a profile of normal behaviour for each user or
+device and flags anomalies, such as an account that normally logs in
+from Abu Dhabi during office hours suddenly logging in at 03:00 from
+another country.</p>
+<h3 id="84-mobile-device-management">8.4 Mobile device management</h3>
+<p>Phones and tablets hold corporate email, documents and MFA apps, so
+they need the same governance as laptops. <strong>MDM (mobile device
+management)</strong> lets an organisation enrol devices, push
+configuration, enforce passcodes and encryption, deploy or block apps,
+and remotely lock or wipe. Broader <strong>UEM (unified endpoint
+management)</strong> platforms manage phones, laptops and desktops from
+one console (Howell et al., 2023).</p>
+<p><strong>Deployment models</strong> (CompTIA, 2023):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Who owns the device</th>
+<th>Security trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>BYOD</strong> (bring your own device)</td>
+<td>Employee</td>
+<td>Lowest cost; least control; privacy concerns. Use containerisation
+(separate work profile) and selective wipe</td>
+</tr>
+<tr class="even">
+<td><strong>CYOD</strong> (choose your own device)</td>
+<td>Organisation, from an approved list</td>
+<td>Standardised hardware; full management</td>
+</tr>
+<tr class="odd">
+<td><strong>COPE</strong> (corporate-owned, personally enabled)</td>
+<td>Organisation, personal use allowed</td>
+<td>Strong control with user convenience</td>
+</tr>
+</tbody>
+</table></div>
+<p>Typical MDM policies: minimum OS version, screen lock and biometric
+unlock, device encryption, jailbreak/root detection, approved app stores
+only, <strong>geofencing</strong> (features that change when the device
+leaves an area), and remote wipe on loss. Connection methods also
+matter: disable Bluetooth discoverability and auto-joining of open
+Wi-Fi, and be aware that cellular connections bypass the corporate
+network's monitoring (CompTIA, 2023).</p>
+<h3 id="85-log-sources-and-centralisation">8.5 Log sources and
+centralisation</h3>
+<p>A <strong>log</strong> is a time-stamped record of an event. A
+<strong>security event</strong> is any observable occurrence; an
+<strong>alert</strong> is an event (or pattern of events) that a tool
+judges worth human attention; an <strong>incident</strong> is a
+confirmed violation of security policy. Logs are the raw evidence for
+all three.</p>
+<p><strong>Key data sources for investigations</strong> (SY0-701
+objective 4.9; CompTIA, 2023):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>Examples</th>
+<th>Answers questions like</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>OS security logs</td>
+<td>Linux <code>/var/log/auth.log</code>; Windows Security event log
+(e.g., Event ID 4625 failed logon)</td>
+<td>Who logged in, from where, with what privileges?</td>
+</tr>
+<tr class="even">
+<td>Application logs</td>
+<td>Web server access logs, database audit logs</td>
+<td>What was requested, by whom, with what result?</td>
+</tr>
+<tr class="odd">
+<td>Endpoint logs</td>
+<td>AV/EDR detections, process creation</td>
+<td>What ran on the host?</td>
+</tr>
+<tr class="even">
+<td>Firewall logs</td>
+<td>Allowed/denied connections</td>
+<td>Did the host talk to that IP address?</td>
+</tr>
+<tr class="odd">
+<td>IDS/IPS logs</td>
+<td>Signature matches</td>
+<td>Did known attack traffic cross the network?</td>
+</tr>
+<tr class="even">
+<td>Network logs and metadata</td>
+<td>NetFlow, DNS queries, proxy logs, email headers</td>
+<td>Who talked to whom, how much, when?</td>
+</tr>
+<tr class="odd">
+<td>Other data sources</td>
+<td>Vulnerability scans, automated reports, dashboards, packet
+captures</td>
+<td>Was the target vulnerable? What exactly was sent?</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Why centralise?</strong> Logs left on the host can be deleted
+by an attacker who gains root, are hard to search across hundreds of
+systems, and are lost if the disk fails. Central collection (Linux
+<code>rsyslog</code>/<code>syslog-ng</code>, Windows Event Forwarding,
+or SIEM agents) copies events to a protected platform in near real time.
+NIST log management guidance highlights the need to plan which events to
+log, protect log integrity, keep time synchronised and define retention
+(Kent &amp; Souppaya, 2006; Scarfone &amp; Souppaya, 2023).</p>
+<p>Good logging practice:</p>
+<ul>
+<li><strong>Synchronise clocks</strong> with NTP (network time protocol)
+and record time zones. The lab log uses <code>+04:00</code> (UAE time);
+mixing time zones is a classic source of wrong timelines.</li>
+<li><strong>Protect integrity</strong>: forward logs off-host, restrict
+who can delete them, consider write-once storage, and hash exported
+evidence (Lab 3).</li>
+<li><strong>Define retention</strong>: long enough for investigations
+and regulation; sector regulators may set minimum periods, so check the
+rules that apply to your organisation rather than assuming a
+number.</li>
+<li><strong>Log the right things</strong>: authentication success and
+failure, privilege use, account changes, configuration changes, and
+security tool events. Logging everything at maximum verbosity costs
+money and buries the signal.</li>
+</ul>
+<h3 id="86-siem-from-raw-events-to-alerts">8.6 SIEM: from raw events to
+alerts</h3>
+<p>A <strong>SIEM</strong> collects security data from many sources,
+makes it searchable and raises alerts. Examples include Splunk
+Enterprise Security, Microsoft Sentinel, IBM QRadar, Elastic Security
+and the open-source Wazuh. The pipeline is the same in all of them:</p>
+<ol type="1">
+<li><strong>Collection (aggregation):</strong> agents, syslog, APIs and
+cloud connectors bring data in.</li>
+<li><strong>Parsing and normalisation:</strong> each format is broken
+into fields and mapped to common names, so that "source IP" is
+<code>src</code> whether it came from a firewall, sshd or a VPN. Splunk
+calls its common schema the CIM (Common Information Model).</li>
+<li><strong>Enrichment:</strong> adding context such as asset owner,
+user department, geolocation or threat-intelligence reputation.</li>
+<li><strong>Correlation:</strong> rules that link events. A single
+failed login means little; 15 failures from one IP in a minute, followed
+by a success, means a lot.</li>
+<li><strong>Alerting:</strong> a correlation rule fires and creates an
+alert or ticket with a severity.</li>
+<li><strong>Dashboards, reporting and archiving:</strong> trends,
+compliance reports and long-term storage (CompTIA, 2023).</li>
+</ol>
+<p><strong>Alert quality</strong> is described with a confusion
+matrix:</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Malicious activity happened</th>
+<th>Nothing malicious happened</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Alert fired</strong></td>
+<td>True positive (TP)</td>
+<td><strong>False positive (FP)</strong>: wasted analyst time, alert
+fatigue</td>
+</tr>
+<tr class="even">
+<td><strong>No alert</strong></td>
+<td><strong>False negative (FN)</strong>: missed attack, the most
+dangerous outcome</td>
+<td>True negative (TN)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Tuning</strong> adjusts rules to raise TPs and cut FPs
+without creating FNs: adjust thresholds (5 failures in 1 minute instead
+of 3 in 1 hour), add exclusions for known-good behaviour (the
+vulnerability scanner's IP), add context (alert only on privileged
+accounts), and retire rules that never produce useful alerts. Every
+exclusion is a potential blind spot, so document why it exists and
+review it. SY0-701 lists <strong>alert tuning</strong>,
+<strong>quarantine</strong> and <strong>validation</strong> of
+remediation as part of alert response (CompTIA, 2023).</p>
+<p>Other monitoring tools named in objective 4.4: <strong>SNMP
+traps</strong> (devices push status alerts), <strong>NetFlow</strong>
+(traffic summaries), vulnerability scanners and SCAP-based compliance
+checks.</p>
+<h3 id="87-soar-automation-and-orchestration">8.7 SOAR, automation and
+orchestration</h3>
+<p><strong>SOAR</strong> platforms (and the automation features now
+built into most SIEM and XDR products) run <strong>playbooks</strong>:
+predefined workflows that carry out routine steps.
+<strong>Orchestration</strong> connects different tools through APIs
+(application programming interfaces); <strong>automation</strong>
+executes steps without a human.</p>
+<p>Example phishing playbook: a user reports an email → SOAR extracts
+URLs and attachment hashes → checks them against threat intelligence →
+searches all mailboxes for the same message → if malicious, deletes
+copies and blocks the sender domain → opens a ticket with the evidence →
+asks a Tier 1 analyst to approve user notification.</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Benefits (CompTIA, 2023)</th>
+<th>Considerations and risks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Faster reaction time; consistent enforcement of baselines; scaling
+without hiring at the same rate; reduces repetitive work that burns out
+analysts ("workforce multiplier"); standard ticket creation and
+escalation</td>
+<td>Complexity and cost; a broken playbook can cause an outage (e.g.,
+auto-blocking a partner's IP); single point of failure; technical debt;
+ongoing supportability when the author leaves</td>
+</tr>
+</tbody>
+</table></div>
+<p>Other automation use cases in objective 4.7: user and resource
+provisioning, guard rails, security group changes, enabling or disabling
+services, and continuous integration and testing. Rule of thumb for
+beginners: automate <strong>enrichment</strong> freely, automate
+<strong>containment</strong> only where the action is low-risk and
+reversible, and keep a human approval step for high-impact actions.</p>
+<h3 id="88-email-security-spf-dkim-and-dmarc">8.8 Email security: SPF,
+DKIM and DMARC</h3>
+<p>Lab 2 showed authentication results in phishing headers. Here we look
+at the records a defender configures (SY0-701 objective 4.5).</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Mechanism</th>
+<th>Standard</th>
+<th>What it checks</th>
+<th>DNS record example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>SPF</strong> (Sender Policy Framework)</td>
+<td>RFC 7208 (Kitterman, 2014)</td>
+<td>Is the sending server's IP authorised to send for the envelope
+sender (MAIL FROM) domain?</td>
+<td><code>example.com TXT "v=spf1 ip4:192.0.2.25 include:_spf.mailprovider.example -all"</code></td>
+</tr>
+<tr class="even">
+<td><strong>DKIM</strong> (DomainKeys Identified Mail)</td>
+<td>RFC 6376 (Crocker et al., 2011)</td>
+<td>Was the message signed by a key published by the signing domain, and
+is it unaltered?</td>
+<td><code>sel1._domainkey.example.com TXT "v=DKIM1; k=rsa; p=MIIB..."</code></td>
+</tr>
+<tr class="odd">
+<td><strong>DMARC</strong> (Domain-based Message Authentication,
+Reporting and Conformance)</td>
+<td>RFC 9989 (Herr &amp; Levine, 2026)</td>
+<td>Does SPF or DKIM pass <strong>and align</strong> with the visible
+From: domain? What should receivers do if not, and where should reports
+go?</td>
+<td><code>_dmarc.example.com TXT "v=DMARC1; p=reject; rua=mailto:dmarc@example.com"</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>DMARC policies: <code>p=none</code> (monitor only),
+<code>p=quarantine</code> (treat as suspicious, e.g., spam folder) and
+<code>p=reject</code>. Organisations normally start at
+<code>none</code>, read the aggregate reports to find all legitimate
+senders, then move to <code>quarantine</code> and
+<code>reject</code>.</p>
+<p><strong>Standards update.</strong> DMARC was originally published in
+2015 as RFC 7489, an Informational document. In May 2026 the IETF
+published <strong>RFC 9989</strong> as a Proposed Standard; it obsoletes
+RFC 7489 and RFC 9091, with aggregate and failure reporting moved to
+companion RFCs 9990 and 9991 (Herr &amp; Levine, 2026; RFC Editor,
+n.d.). Notable changes include removal of the <code>pct</code> tag (RFC
+9989, Appendix A.6), a new <code>t</code> (test mode) tag, the
+<code>np</code> tag for non-existent subdomains (previously experimental
+in RFC 9091) (both Section 4.7), and a DNS "tree walk" to find the
+organisational domain instead of relying on the Public Suffix List
+(Section 4.10) (Herr &amp; Levine, 2026). Security+ SY0-701 material
+predates RFC 9989, so expect exam questions to use the general concepts
+above, which have not changed.</p>
+<p>An <strong>email gateway</strong> (secure email gateway) adds
+attachment sandboxing, URL rewriting, impersonation detection and
+outbound DLP.</p>
+<h3 id="89-data-loss-prevention">8.9 Data loss prevention</h3>
+<p><strong>DLP</strong> tools identify sensitive data and stop it
+leaving through unapproved channels. They detect data using patterns
+(e.g., card number formats with checksum validation, Emirates ID
+formats), keywords, document fingerprints and classification labels
+(Session 6).</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>DLP type</th>
+<th>Data state</th>
+<th>Example action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Endpoint DLP</td>
+<td>In use</td>
+<td>Block copying a "Restricted" file to USB or a personal cloud
+drive</td>
+</tr>
+<tr class="even">
+<td>Network/email DLP</td>
+<td>In motion</td>
+<td>Quarantine an email with 50 card numbers sent to a Gmail
+address</td>
+</tr>
+<tr class="odd">
+<td>Storage/cloud DLP (often in a CASB, cloud access security
+broker)</td>
+<td>At rest</td>
+<td>Find patient files in a publicly shared SharePoint folder</td>
+</tr>
+</tbody>
+</table></div>
+<p>DLP depends on good classification and produces false positives (a
+test card number in a developer's email), so it needs the same tuning
+discipline as a SIEM. Start in monitor mode, then block.</p>
+<h3 id="810-the-soc-tiers-workflow-and-metrics">8.10 The SOC: tiers,
+workflow and metrics</h3>
+<p>A <strong>SOC</strong> is the team (in-house, outsourced to an MSSP
+(managed security service provider), or hybrid) that monitors and
+responds 24×7. A common tiered model:</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>Main tasks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Tier 1 – triage analyst</strong></td>
+<td>Watches the alert queue, validates alerts, gathers context, closes
+false positives, escalates true positives using playbooks</td>
+</tr>
+<tr class="even">
+<td><strong>Tier 2 – incident responder / investigator</strong></td>
+<td>Deep analysis, scoping, containment and eradication actions,
+coordination with IT</td>
+</tr>
+<tr class="odd">
+<td><strong>Tier 3 – threat hunter / senior analyst</strong></td>
+<td>Proactive hunting, malware analysis, forensics, writing and tuning
+detections</td>
+</tr>
+<tr class="even">
+<td><strong>Detection engineering / SOC engineering</strong></td>
+<td>Maintains SIEM, data sources, parsers, correlation rules and SOAR
+playbooks</td>
+</tr>
+<tr class="odd">
+<td><strong>SOC manager</strong></td>
+<td>Staffing, metrics, reporting, escalation to the CISO (chief
+information security officer) and incident management</td>
+</tr>
+</tbody>
+</table></div>
+<p>The NICE Framework places this work mainly in <strong>PD-WRL-001
+Defensive Cybersecurity</strong> and <strong>PD-WRL-003 Incident
+Response</strong>; knowledge statement K0724 covers incident response
+principles and practices.</p>
+<p><strong>Tier 1 triage workflow</strong> (the lab practises it):</p>
+<ol type="1">
+<li><strong>Acknowledge</strong> the alert and record the time.</li>
+<li><strong>Validate</strong>: read the raw events, not just the alert
+title. Is the rule logic satisfied?</li>
+<li><strong>Enrich and scope</strong>: Which host and user? Is the asset
+critical? Is the IP internal, a known scanner, or external? Did anything
+succeed? What happened before and after?</li>
+<li><strong>Decide</strong>: true positive, false positive, or benign
+true positive (real activity that is authorised, such as a penetration
+test).</li>
+<li><strong>Act</strong>: close with justification, or escalate with a
+severity, and recommend containment.</li>
+<li><strong>Document</strong> in a triage note so another analyst can
+follow the reasoning.</li>
+<li><strong>Feed back</strong>: suggest tuning if the rule was
+noisy.</li>
+</ol>
+<p>Mapping findings to <strong>MITRE ATT&amp;CK</strong> (Session 2)
+gives a shared vocabulary: "T1110.001 Password Guessing followed by
+T1078 Valid Accounts" tells a Tier 2 colleague in seconds what
+happened.</p>
+<p><strong>Monitoring metrics:</strong></p>
+<ul>
+<li><strong>MTTD (mean time to detect):</strong> average time from the
+start of malicious activity to its detection.</li>
+<li><strong>MTTR (mean time to respond):</strong> average time from
+detection to containment or resolution. In Session 6, MTTR meant mean
+time to <em>repair</em>; the acronym is used for repair, respond,
+recover and remediate, so always define it in a report.</li>
+<li>Others: alert volume per analyst, false-positive rate per rule,
+percentage of alerts closed within the service-level target, and
+log-source coverage (how many critical assets send logs).</li>
+</ul>
+<p>Measure trends inside your own organisation rather than comparing
+your numbers with published industry averages that use different
+definitions. A falling MTTD shows monitoring is improving; a rising
+false-positive rate shows tuning is overdue.</p>
+<blockquote>
+<p><strong>Real-world case: Target, 2013 — the alerts that nobody acted
+on</strong></p>
+<p>In March 2014, the majority staff of the US Senate Committee on
+Commerce, Science, and Transportation published <em>A "Kill Chain"
+Analysis of the 2013 Target Data Breach</em>. According to the report,
+attackers first gained access to Target's network using credentials
+stolen from an HVAC (heating, ventilation and air conditioning) vendor,
+Fazio Mechanical Services, then moved from less sensitive areas of the
+network to systems holding customer data, suggesting that Target had not
+properly isolated its most sensitive assets (Committee on Commerce,
+Science, and Transportation, 2014, pp. 1, 5–6).</p>
+<p>The attackers installed malware on point-of-sale systems. Target had
+deployed FireEye malware-detection technology, which, the report states
+(citing Bloomberg Businessweek), "triggered urgent alerts with each
+installation of the data exfiltration malware"; Symantec software also
+detected malicious behaviour around 28 November. The report states that
+Target's security team neither reacted to the alarms nor allowed FireEye
+to automatically delete the malware (Committee on Commerce, Science, and
+Transportation, 2014, p. 4). From 2 December the malware sent stolen
+data to an external FTP server, and about 11 GB of data was collected.
+Some 40 million card accounts were exposed, and Target later disclosed
+that non-financial data for up to 70 million customers was also stolen
+(Committee on Commerce, Science, and Transportation, 2014, pp. 2–5).</p>
+<p><strong>Lessons for security operations:</strong></p>
+<ol type="1">
+<li><strong>Detection is not response.</strong> The tools worked; the
+alert-handling process did not. A SIEM or EDR is only as good as the
+triage workflow behind it.</li>
+<li><strong>Alert fatigue is a real risk.</strong> If analysts are
+flooded with low-value alerts, high-value alerts look like noise. Tuning
+protects the alerts that matter.</li>
+<li><strong>Automation decisions matter.</strong> An automatic
+containment action that was available was not enabled; decide in advance
+which actions are safe to automate.</li>
+<li><strong>Hardening and segmentation reduce blast radius.</strong>
+Third-party access should reach only what the vendor needs.</li>
+</ol>
+<p><strong>Discussion:</strong> You are the Tier 1 analyst who sees a
+"malware.binary" alert on a point-of-sale server during the busiest
+shopping week of the year. What do you do in the first 15 minutes, and
+who do you call?</p>
+</blockquote>
+<h3 id="811-common-mistakes">8.11 Common mistakes</h3>
+<ul>
+<li>Building a baseline once and never checking for drift.</li>
+<li>Applying a CIS Level 2 profile to production without testing, then
+breaking an application and abandoning hardening altogether.</li>
+<li>Treating antivirus as enough endpoint protection, or buying EDR
+without staff to watch it.</li>
+<li>Leaving logs only on the host where an attacker with root can delete
+them.</li>
+<li>Ignoring time zones and clock drift when building a timeline.</li>
+<li>Collecting everything and alerting on everything, which produces
+alert fatigue and missed true positives.</li>
+<li>Closing alerts by reading only the alert title, without checking the
+raw events or whether anything succeeded.</li>
+<li>Adding broad SIEM exclusions (a whole subnet) to silence noise,
+creating permanent false negatives.</li>
+<li>Automating disruptive containment (blocking, disabling accounts)
+without testing or human approval.</li>
+<li>Publishing DMARC <code>p=reject</code> before identifying all
+legitimate senders, so real business email is rejected.</li>
+<li>Quoting MTTR without saying which "R" is meant.</li>
+</ul>
+<h3 id="812-key-terms">8.12 Key terms</h3>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Secure baseline</td>
+<td>Approved minimum security configuration for a system type</td>
+</tr>
+<tr class="even">
+<td>Configuration drift</td>
+<td>Gradual divergence of a system from its baseline</td>
+</tr>
+<tr class="odd">
+<td>CIS Benchmark</td>
+<td>Consensus configuration guide for a specific product, with Level 1
+and Level 2 profiles</td>
+</tr>
+<tr class="even">
+<td>SCAP</td>
+<td>Standards for automated configuration and vulnerability
+checking</td>
+</tr>
+<tr class="odd">
+<td>EDR / XDR</td>
+<td>Endpoint (or extended, cross-domain) detection and response</td>
+</tr>
+<tr class="even">
+<td>HIPS</td>
+<td>Host-based intrusion prevention system</td>
+</tr>
+<tr class="odd">
+<td>FIM</td>
+<td>File integrity monitoring</td>
+</tr>
+<tr class="even">
+<td>MDM / UEM</td>
+<td>Mobile (or unified) endpoint management</td>
+</tr>
+<tr class="odd">
+<td>BYOD / CYOD / COPE</td>
+<td>Mobile device ownership models</td>
+</tr>
+<tr class="even">
+<td>SIEM</td>
+<td>Platform that aggregates, normalises, correlates and alerts on
+security data</td>
+</tr>
+<tr class="odd">
+<td>Normalisation</td>
+<td>Mapping different log formats to common field names</td>
+</tr>
+<tr class="even">
+<td>Correlation rule</td>
+<td>Logic linking multiple events into one alert</td>
+</tr>
+<tr class="odd">
+<td>False positive / false negative</td>
+<td>Alert without an attack / attack without an alert</td>
+</tr>
+<tr class="even">
+<td>Alert tuning</td>
+<td>Adjusting detection rules to improve accuracy</td>
+</tr>
+<tr class="odd">
+<td>SOAR / playbook</td>
+<td>Automated, orchestrated response workflow</td>
+</tr>
+<tr class="even">
+<td>SPF / DKIM / DMARC</td>
+<td>Email sender authorisation, signing and policy/alignment
+standards</td>
+</tr>
+<tr class="odd">
+<td>DLP</td>
+<td>Controls that detect and block unauthorised movement of sensitive
+data</td>
+</tr>
+<tr class="even">
+<td>SOC tiers</td>
+<td>Triage (1), investigation/response (2), hunting/engineering (3)</td>
+</tr>
+<tr class="odd">
+<td>MTTD / MTTR</td>
+<td>Mean time to detect / mean time to respond (or repair, recover)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="813-summary">8.13 Summary</h3>
+<ul>
+<li>Baselines are established, deployed and maintained; CIS Benchmarks
+(Ubuntu 24.04: v2.0.0) are a practical starting point, and CIS Controls
+v8.1 frame the wider programme.</li>
+<li>Endpoint security is layered: AV, EDR/XDR, host firewall, HIPS and
+FIM; MDM extends control to mobile devices.</li>
+<li>Logs must be collected centrally, time-synchronised and
+integrity-protected.</li>
+<li>A SIEM collects, normalises, enriches, correlates and alerts; tuning
+balances false positives against false negatives.</li>
+<li>SOAR multiplies analyst capacity, but automated containment needs
+care.</li>
+<li>SPF, DKIM and DMARC (now RFC 9989) work together; DLP protects data
+in all three states.</li>
+<li>SOC analysts triage, enrich, decide, act and document; MTTD and MTTR
+measure how well that works.</li>
+<li>Target 2013 shows that alerts without response do not stop
+breaches.</li>
+</ul>
+<h2 id="references">References</h2>
+<p>Canonical. (n.d.). <em>CIS compliance with Ubuntu LTS</em>. Ubuntu.
+Retrieved October 10, 2026, from <a
+href="https://ubuntu.com/security/certifications/docs/cis">https://ubuntu.com/security/certifications/docs/cis</a></p>
+<p>Center for Internet Security. (n.d.). <em>Ubuntu Linux
+benchmarks</em>. Retrieved October 10, 2026, from <a
+href="https://www.cisecurity.org/benchmark/ubuntu_linux/">https://www.cisecurity.org/benchmark/ubuntu_linux/</a></p>
+<p>Center for Internet Security. (2024, June 24). <em>CIS Critical
+Security Controls v8.1</em>. <a
+href="https://www.cisecurity.org/insights/white-papers/cis-critical-security-controls-v8-1">https://www.cisecurity.org/insights/white-papers/cis-critical-security-controls-v8-1</a></p>
+<p>Center for Internet Security. (2026). <em>CIS Benchmarks June 2026
+update</em>. <a
+href="https://www.cisecurity.org/insights/blog/cis-benchmarks-june-2026-update">https://www.cisecurity.org/insights/blog/cis-benchmarks-june-2026-update</a></p>
+<p>Committee on Commerce, Science, and Transportation, U.S. Senate.
+(2014, March 26). <em>A "kill chain" analysis of the 2013 Target data
+breach</em> (Majority staff report for Chairman Rockefeller). <a
+href="https://www.commerce.senate.gov/services/files/24d3c229-4f2f-405d-b8db-a3a67f183883">https://www.commerce.senate.gov/services/files/24d3c229-4f2f-405d-b8db-a3a67f183883</a></p>
+<p>CompTIA. (2023). <em>CompTIA Security+ SY0-701 exam objectives</em>
+(Version 5.0). <a
+href="https://www.comptia.org/certifications/security">https://www.comptia.org/certifications/security</a></p>
+<p>Crocker, D., Hansen, T., &amp; Kucherawy, M. (Eds.). (2011).
+<em>DomainKeys Identified Mail (DKIM) signatures</em> (RFC 6376).
+Internet Engineering Task Force. <a
+href="https://doi.org/10.17487/RFC6376">https://doi.org/10.17487/RFC6376</a></p>
+<p>Herr, T., &amp; Levine, J. (Eds.). (2026). <em>Domain-based Message
+Authentication, Reporting, and Conformance (DMARC)</em> (RFC 9989).
+Internet Engineering Task Force. <a
+href="https://datatracker.ietf.org/doc/rfc9989/">https://datatracker.ietf.org/doc/rfc9989/</a></p>
+<p>Howell, G., Franklin, J., Sritapan, V., Souppaya, M., &amp; Scarfone,
+K. (2023). <em>Guidelines for managing the security of mobile devices in
+the enterprise</em> (NIST Special Publication 800-124 Rev. 2). National
+Institute of Standards and Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-124r2">https://doi.org/10.6028/NIST.SP.800-124r2</a></p>
+<p>Kent, K., &amp; Souppaya, M. (2006). <em>Guide to computer security
+log management</em> (NIST Special Publication 800-92). National
+Institute of Standards and Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-92">https://doi.org/10.6028/NIST.SP.800-92</a></p>
+<p>Kitterman, S. (2014). <em>Sender Policy Framework (SPF) for
+authorizing use of domains in email, version 1</em> (RFC 7208). Internet
+Engineering Task Force. <a
+href="https://doi.org/10.17487/RFC7208">https://doi.org/10.17487/RFC7208</a></p>
+<p>MITRE. (n.d.-a). <em>Brute force: Password guessing (T1110.001)</em>.
+MITRE ATT&amp;CK. Retrieved October 10, 2026, from <a
+href="https://attack.mitre.org/techniques/T1110/001/">https://attack.mitre.org/techniques/T1110/001/</a></p>
+<p>MITRE. (n.d.-b). <em>Create account: Local account (T1136.001)</em>.
+MITRE ATT&amp;CK. Retrieved October 10, 2026, from <a
+href="https://attack.mitre.org/techniques/T1136/001/">https://attack.mitre.org/techniques/T1136/001/</a></p>
+<p>MITRE. (n.d.-c). <em>OS credential dumping: /etc/passwd and
+/etc/shadow (T1003.008)</em>. MITRE ATT&amp;CK. Retrieved October 10,
+2026, from <a
+href="https://attack.mitre.org/techniques/T1003/008/">https://attack.mitre.org/techniques/T1003/008/</a></p>
+<p>MITRE. (n.d.-d). <em>Valid accounts (T1078)</em>. MITRE ATT&amp;CK.
+Retrieved October 10, 2026, from <a
+href="https://attack.mitre.org/techniques/T1078/">https://attack.mitre.org/techniques/T1078/</a></p>
+<p>RFC Editor. (n.d.). <em>RFCs on DMARC</em>. Retrieved October 10,
+2026, from <a
+href="https://www.rfc-editor.org/subjects/dmarc/">https://www.rfc-editor.org/subjects/dmarc/</a></p>
+<p>Scarfone, K., &amp; Souppaya, M. (2023). <em>Cybersecurity log
+management planning guide</em> (NIST Special Publication 800-92 Rev. 1,
+Initial Public Draft). National Institute of Standards and Technology.
+<a
+href="https://csrc.nist.gov/pubs/sp/800/92/r1/ipd">https://csrc.nist.gov/pubs/sp/800/92/r1/ipd</a></p>
+<p>Souppaya, M., &amp; Scarfone, K. (2013). <em>Guide to malware
+incident prevention and handling for desktops and laptops</em> (NIST
+Special Publication 800-83 Rev. 1). National Institute of Standards and
+Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-83r1">https://doi.org/10.6028/NIST.SP.800-83r1</a></p>
+<p>Splunk. (n.d.). <em>Reference hardware</em>. In <em>Splunk Enterprise
+capacity planning manual</em> (Version 10.2). Retrieved October 10,
+2026, from <a
+href="https://help.splunk.com/en/splunk-enterprise/get-started/deployment-capacity-manual/10.2/performance-reference/reference-hardware">https://help.splunk.com/en/splunk-enterprise/get-started/deployment-capacity-manual/10.2/performance-reference/reference-hardware</a></p>
+<p>Splunk. (2026). <em>About Splunk Free</em>. In <em>Splunk Enterprise
+admin manual</em> (Version 10.2). <a
+href="https://help.splunk.com/en/splunk-enterprise/administer/admin-manual/10.2/configure-splunk-licenses/about-splunk-free">https://help.splunk.com/en/splunk-enterprise/administer/admin-manual/10.2/configure-splunk-licenses/about-splunk-free</a></p>
+<p>United Arab Emirates. (2021). <em>Federal Decree-Law No. 34 of 2021
+on combatting rumours and cybercrimes</em>. <a
+href="https://uaelegislation.gov.ae/en/legislations/1526">https://uaelegislation.gov.ae/en/legislations/1526</a></p>
+<nav class="pn" aria-label="Lessons"><a href="S07-lab.html">← Lab 07 — Vulnerability Management in Practice</a><a href="S08-lab.html">Lab 08 — Log Investigation with Linux Tools and Splunk →</a></nav></main></body></html>

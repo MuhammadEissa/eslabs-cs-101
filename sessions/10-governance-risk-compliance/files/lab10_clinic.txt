@@ -1,0 +1,6 @@
+Lab 10 — Governance, risk and compliance clinic (Al Noor Health, fictional)
+
+Al Noor Health is a UAE clinic chain moving patient records to the cloud.
+Draft a risk treatment plan from lab10_risk_register.csv: for each risk pick
+accept / mitigate / transfer / avoid, name the control, and map it to one
+framework reference (ISO/IEC 27001 Annex A or NIST CSF function).

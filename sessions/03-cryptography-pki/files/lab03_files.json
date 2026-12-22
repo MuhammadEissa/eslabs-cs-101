@@ -1,0 +1,22 @@
+{
+  "synthetic": true,
+  "note": "Hash each file content with SHA-256; compare to the instructor key.",
+  "files": [
+    {
+      "name": "message.txt",
+      "content": "ESLabs Academy - Cybersecurity 101\n"
+    },
+    {
+      "name": "policy.txt",
+      "content": "All lab work is performed on your own isolated VM only.\n"
+    },
+    {
+      "name": "invoice.txt",
+      "content": "Gulf Meridian Bank (fictional) - statement reference 2026-0042\n"
+    },
+    {
+      "name": "tampered.txt",
+      "content": "ESLabs Academy - Cybersecurity 101\ntampered\n"
+    }
+  ]
+}

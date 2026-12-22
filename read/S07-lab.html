@@ -1,0 +1,562 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lab 07 — Vulnerability Management in Practice | Cybersecurity 101</title><meta name="description" content="Session 07: Vulnerabilities &amp; Application Security"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/07-vulnerabilities-application-security/lab.md">View on GitHub</a></div></div><main><p class="ses">Session 07: Vulnerabilities &amp; Application Security</p><h1>Lab 07 — Vulnerability Management in Practice</h1><div class="files"><h2>Files for this practice</h2><ul><li><a href="../sessions/07-vulnerabilities-application-security/files/lab07_findings.json" download>Lab 07 evidence pack: CVSS findings (synthetic JSON)</a></li><li><a href="../sessions/07-vulnerabilities-application-security/worksheet.txt" download>Worksheet to fill in</a></li></ul></div><h2 id="objectives">Objectives</h2>
+<p>Run OWASP Juice Shop locally and map its challenge categories to the
+OWASP Top 10:2025 and to preventive controls; interpret real NVD CVSS
+v3.1 vector strings and look up KEV and EPSS data; and write a
+prioritised remediation plan with one justified exception. (Objectives
+7.3, 7.4, 7.5, 7.6; CLO5.) Sources cited in this lab are listed in the
+References section of the Session 07 notes.</p>
+<p>By the end of the lab you will have:</p>
+<ul>
+<li>mapped five Juice Shop challenge categories to the OWASP Top 10:2025
+and to the control that prevents each;</li>
+<li>decoded real NVD CVSS v3.1 vector strings and recorded KEV and EPSS
+data for six CVEs;</li>
+<li>written a prioritised remediation plan with one justified
+exception.</li>
+</ul>
+<h2 id="safety">Safety</h2>
+<blockquote>
+<p><strong>Ethics and authorisation</strong></p>
+<ul>
+<li>OWASP Juice Shop is a deliberately insecure application. Run it
+<strong>only</strong> on your own Ubuntu lab VM, bound to
+<code>127.0.0.1</code> so it is not reachable from any network, and stop
+it at the end of the lab.</li>
+<li>In this lab you <strong>read</strong> Juice Shop's built-in
+challenge descriptions and hints; you do not need to attack anything.
+Any further practice with Juice Shop must stay on your own local
+instance.</li>
+<li>Never test, scan or probe a real website or system, including your
+employer's, without written authorisation from its owner.</li>
+<li>UAE Federal Decree-Law No. 34 of 2021 on Combatting Rumours and
+Cybercrimes criminalises unauthorised access to information systems,
+networks and data, including attempts. In this course your own lab VM is
+your only authorised target (United Arab Emirates, 2021).</li>
+<li>The company and findings in Part C are fictional.</li>
+</ul>
+</blockquote>
+<h2 id="real-tool-procedure">Real-tool procedure</h2>
+<p><strong>Time:</strong> 75 minutes, matching the lesson plan (briefing
+10 min, Part A 20 min with the image pre-pulled, Part B 25 min, Part C
+20 min).</p>
+<p><strong>Prerequisites:</strong> Lab 1 (Ubuntu VM with snapshot and
+NAT network adapter for internet access); Session 07 notes, Sections
+7.3, 7.12 and 7.13.</p>
+<p><strong>Environment</strong></p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ubuntu Desktop 24.04 LTS VM</td>
+<td>Docker and Juice Shop (Part A); browser for NVD/KEV/EPSS (Part
+B)</td>
+</tr>
+<tr class="even">
+<td>Docker</td>
+<td><code>docker.io</code> package from Ubuntu repositories</td>
+</tr>
+<tr class="odd">
+<td>Image</td>
+<td><code>bkimminich/juice-shop</code> (Docker Hub; Kimminich, n.d.-b),
+bound to <code>127.0.0.1:3000</code></td>
+</tr>
+<tr class="even">
+<td>Web resources</td>
+<td>nvd.nist.gov, cisa.gov KEV catalog, first.org EPSS, owasp.org Top
+10:2025</td>
+</tr>
+<tr class="odd">
+<td>Worksheet</td>
+<td>The <strong>Lab 07 deliverable</strong> in this course (tables for
+Parts A, B and C)</td>
+</tr>
+<tr class="even">
+<td>Group size</td>
+<td>Parts A and B individual; Part C in pairs</td>
+</tr>
+</tbody>
+</table></div>
+<h3
+id="part-a--owasp-juice-shop-categories-top-10-and-controls-20-min">Part
+A — OWASP Juice Shop: categories, Top 10 and controls (20 min)</h3>
+<ol type="1">
+<li><strong>Snapshot.</strong> In VirtualBox, take a snapshot of the
+Ubuntu VM named <code>Before-Lab7</code>.</li>
+<li><strong>Install Docker</strong> (package <code>docker.io</code> from
+the Ubuntu repositories):</li>
+</ol>
+<pre class="bash"><code>sudo apt update &amp;&amp; sudo apt install -y docker.io
+sudo systemctl enable --now docker
+sudo docker --version</code></pre>
+<p>Expected: a line beginning <code>Docker version</code> followed by a
+version number.</p>
+<ol start="3" type="1">
+<li><strong>Start Juice Shop, bound to localhost only:</strong></li>
+</ol>
+<pre class="bash"><code>sudo docker run -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+sudo docker ps</code></pre>
+<p>Expected: the image downloads on first run (a few minutes on a slow
+link), then <code>docker ps</code> shows a container named
+<code>juice-shop</code> with ports
+<code>127.0.0.1:3000-&gt;3000/tcp</code>. The <code>127.0.0.1</code>
+part means only your VM can reach it.</p>
+<ol start="4" type="1">
+<li><strong>Confirm it is local only:</strong></li>
+</ol>
+<pre class="bash"><code>sudo ss -tlnp | grep 3000</code></pre>
+<p>Expected: a listener on <code>127.0.0.1:3000</code>, not
+<code>0.0.0.0:3000</code>. Record this on the worksheet: it is a
+configuration control (A02).</p>
+<ol start="5" type="1">
+<li><strong>Open the application.</strong> In Firefox on the VM, browse
+to <code>http://localhost:3000</code>. Dismiss the welcome banner and
+cookie notice.</li>
+<li><strong>Open the Score Board.</strong> Your instructor will give you
+the Score Board address for this lab (finding it is itself an optional
+challenge in Juice Shop). The Score Board lists every challenge with its
+<strong>category</strong>, <strong>difficulty (stars)</strong>,
+<strong>description</strong> and a <strong>hint</strong> link. The
+layout varies between Juice Shop versions.</li>
+<li><strong>Filter by category.</strong> Using only the Score Board's
+challenge descriptions and built-in hints (and the Juice Shop companion
+guide if linked), read the challenges in each of these five categories:
+<ul>
+<li>Injection</li>
+<li>Cross Site Scripting (XSS)</li>
+<li>Broken Access Control</li>
+<li>Security Misconfiguration</li>
+<li>Vulnerable Components</li>
+</ul></li>
+<li><strong>Complete the mapping table</strong> on your worksheet. For
+each category, write: one challenge name you read; the OWASP Top 10:2025
+category it maps to (use Section 7.3); the root cause in one sentence;
+and the <strong>defensive control</strong> that would prevent it.</li>
+</ol>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Juice Shop category</th>
+<th>Example challenge (name only)</th>
+<th>OWASP Top 10:2025</th>
+<th>Root cause</th>
+<th>Preventive control</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Injection</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Cross Site Scripting (XSS)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Broken Access Control</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Security Misconfiguration</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Vulnerable Components</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="9" type="1">
+<li><strong>Defender's view.</strong> Pick one category and write two
+sentences: how would a defender <strong>detect</strong> this weakness
+before release (which testing method from Section 7.9), and what log or
+alert would show someone trying it in production?</li>
+<li>Leave Juice Shop running until you have pasted your Part A evidence
+into your worksheet: the <code>docker ps</code> output as text and a
+one-sentence description of the Score Board filtered by one
+category.</li>
+</ol>
+<h3 id="part-b--reading-cvss-vectors-kev-and-epss-lookups-25-min">Part B
+— Reading CVSS vectors; KEV and EPSS lookups (25 min)</h3>
+<p>The table gives NVD CVSS v3.1 base scores (NIST, n.d.-a, n.d.-b,
+n.d.-c, n.d.-d, n.d.-e, n.d.-f). The scores and vectors were checked
+again on NVD on 12 October 2026. Open each NVD page from the References
+list to see the vector yourself. The same six vectors are in the
+evidence pack file <code>lab07_findings.json</code>.</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>CVE</th>
+<th>Common name</th>
+<th>Product</th>
+<th>NVD v3.1 score</th>
+<th>NVD vector</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CVE-2021-44228</td>
+<td>Log4Shell</td>
+<td>Apache Log4j 2</td>
+<td>10.0 Critical</td>
+<td>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H</td>
+</tr>
+<tr class="even">
+<td>CVE-2014-0160</td>
+<td>Heartbleed</td>
+<td>OpenSSL</td>
+<td>7.5 High</td>
+<td>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N</td>
+</tr>
+<tr class="odd">
+<td>CVE-2017-0144</td>
+<td>EternalBlue</td>
+<td>Microsoft Windows SMBv1</td>
+<td>8.8 High</td>
+<td>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H</td>
+</tr>
+<tr class="even">
+<td>CVE-2023-34362</td>
+<td>MOVEit Transfer SQL injection</td>
+<td>Progress MOVEit Transfer</td>
+<td>9.8 Critical</td>
+<td>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</td>
+</tr>
+<tr class="odd">
+<td>CVE-2024-3400</td>
+<td>PAN-OS GlobalProtect command injection</td>
+<td>Palo Alto Networks PAN-OS</td>
+<td>10.0 Critical</td>
+<td>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H</td>
+</tr>
+<tr class="even">
+<td>CVE-2023-4966</td>
+<td>Citrix Bleed</td>
+<td>Citrix NetScaler ADC and Gateway</td>
+<td>7.5 High (NVD); 9.4 Critical (CNA: Citrix)</td>
+<td>NVD: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N; Citrix:
+CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:L</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="11" type="1">
+<li><strong>Decode the vectors.</strong> For each CVE, fill the
+worksheet table: write each metric in words (e.g., "AV:N = attack over
+the network"). Use the metric table in Section 7.12.</li>
+<li><strong>Compare pairs.</strong> Answer on the worksheet: a.
+Log4Shell and MOVEit differ by one metric. Which one, and what does it
+mean? b. EternalBlue scores 8.8, not 9.8. Which metric lowers it? c.
+Heartbleed has "High" confidentiality impact but scores only 7.5.
+Why?</li>
+<li><strong>Two scores, one CVE.</strong> Open the NVD page for
+CVE-2023-4966. Find both the NIST and the CNA (Citrix) scores. Identify
+the metrics that differ and explain in two or three sentences why a
+vendor and NVD might score the same flaw differently, and which you
+would use for prioritisation.</li>
+<li><strong>KEV lookup.</strong> Open the CISA KEV catalog
+(<code>https://www.cisa.gov/known-exploited-vulnerabilities-catalog</code>)
+and search for each CVE ID, or read the KEV notice on each NVD page.
+Record for each: listed (yes/no), date added and the required
+action.</li>
+<li><strong>EPSS lookup.</strong> For each CVE, open in a browser:
+<code>https://api.first.org/data/v1/epss?cve=&lt;CVE-ID&gt;</code> (for
+example
+<code>https://api.first.org/data/v1/epss?cve=CVE-2014-0160</code>).
+Firefox shows the JSON response; record the <code>epss</code> value,
+<code>percentile</code> and <code>date</code>. Do not copy values from a
+classmate or the internet; use today's values.</li>
+<li><strong>Reflect.</strong> Rank the six CVEs by (a) CVSS only and (b)
+KEV plus EPSS. Did the order change? Write two sentences on what each
+input adds.</li>
+<li><strong>Score a vector yourself.</strong>
+<code>lab07_findings.json</code> also holds a seventh, fictional
+finding, <code>LAB-TLS-DEV</code>: an analyst's vector for legacy TLS on
+the developer test server,
+<code>CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N</code>. Write each
+metric in words, then enter the vector in the FIRST CVSS v3.1 calculator
+(<a
+href="https://www.first.org/cvss/calculator/3.1">first.org/cvss/calculator/3.1</a>)
+and record the base score and severity. Part C lists the same weakness
+(F10) with a scanner-assigned 5.3. In two sentences, explain why an
+analyst who knows the environment might score it so differently from a
+scanner.</li>
+</ol>
+<h3 id="part-c--prioritised-remediation-plan-pairs-20-min">Part C —
+Prioritised remediation plan (pairs, 20 min)</h3>
+<p><strong>Scenario: Falcon Freight Logistics LLC (fictional),
+Dubai.</strong> A 600-employee logistics company exchanges shipping
+documents with customers online. The quarterly authenticated
+vulnerability scan produced the findings below. CVE-based rows use real
+NVD scores and real KEV status; rows without a CVE (F7–F10) carry
+fictional scanner-assigned scores.</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Asset</th>
+<th>Asset criticality</th>
+<th>Finding</th>
+<th>CVSS v3.1</th>
+<th>KEV</th>
+<th>Internet-facing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F1</td>
+<td>Customer file-exchange server (MOVEit Transfer)</td>
+<td>Critical</td>
+<td>CVE-2023-34362 SQL injection</td>
+<td>9.8</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>F2</td>
+<td>Perimeter firewall with GlobalProtect VPN portal (PAN-OS)</td>
+<td>Critical</td>
+<td>CVE-2024-3400 command injection</td>
+<td>10.0</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>F3</td>
+<td>Remote-access gateway (NetScaler Gateway)</td>
+<td>High</td>
+<td>CVE-2023-4966 information disclosure (Citrix Bleed)</td>
+<td>7.5 (NVD)</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>F4</td>
+<td>Internal HR portal (Java application using Log4j 2)</td>
+<td>Medium</td>
+<td>CVE-2021-44228 Log4Shell</td>
+<td>10.0</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>F5</td>
+<td>Legacy marketing site reverse proxy (old OpenSSL)</td>
+<td>Medium</td>
+<td>CVE-2014-0160 Heartbleed</td>
+<td>7.5</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>F6</td>
+<td>Warehouse conveyor control PC (vendor-supported Windows embedded
+build, SMBv1 enabled; vendor certifies no OS patches)</td>
+<td>High</td>
+<td>CVE-2017-0144 EternalBlue</td>
+<td>8.8</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>F7</td>
+<td>Domain controller</td>
+<td>Critical</td>
+<td>Latest cumulative OS update missing (no KEV-listed CVEs in the
+bundle)</td>
+<td>8.1</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>F8</td>
+<td>Public corporate website</td>
+<td>Medium</td>
+<td>No Content-Security-Policy header</td>
+<td>4.3</td>
+<td>No (no CVE)</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>F9</td>
+<td>Floor-3 network printer</td>
+<td>Low</td>
+<td>Default administrator password</td>
+<td>9.8</td>
+<td>No (no CVE)</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>F10</td>
+<td>Developer test server</td>
+<td>Low</td>
+<td>TLS 1.0/1.1 enabled</td>
+<td>5.3</td>
+<td>No (no CVE)</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Prioritisation rule (company policy for this
+exercise):</strong></p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Tier</th>
+<th>Condition (first match wins)</th>
+<th>Remediation deadline</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P1 Emergency</td>
+<td>KEV = Yes <strong>and</strong> internet-facing</td>
+<td>72 hours, via emergency change; plus compromise check</td>
+</tr>
+<tr class="even">
+<td>P2 High</td>
+<td>KEV = Yes (internal) <strong>or</strong> CVSS ≥ 9.0 and
+internet-facing <strong>or</strong> CVSS ≥ 7.0 on a Critical asset</td>
+<td>14 days</td>
+</tr>
+<tr class="odd">
+<td>P3 Medium</td>
+<td>Any other CVSS ≥ 7.0</td>
+<td>30 days</td>
+</tr>
+<tr class="even">
+<td>P4 Low</td>
+<td>Everything else</td>
+<td>90 days / next maintenance cycle</td>
+</tr>
+</tbody>
+</table></div>
+<p>Within a tier, order by asset criticality, then EPSS (from Part B
+where available), then CVSS. If a fix is impossible by the deadline,
+raise a formal exception (risk-owner approval, compensating controls,
+expiry date of 90 days or less).</p>
+<ol start="18" type="1">
+<li><strong>Assign tiers.</strong> Apply the rule to F1–F10 and order
+the findings within each tier. Show your reasoning for any row where
+CVSS alone would give a different answer.</li>
+<li><strong>Write the plan.</strong> For each finding, state the
+remediation action (patch/upgrade, configuration change, decommission)
+and the owner role (e.g., network team, application owner).</li>
+<li><strong>Actively exploited items.</strong> For the P1 items, add the
+extra step required beyond patching (hint: Section 7.11 lesson 2, and
+what leaked session tokens mean for F3).</li>
+<li><strong>Exception.</strong> One finding cannot be patched. Write an
+exception request (5–7 lines) with: finding, business reason, risk
+owner, compensating controls (at least three, from Section 7.14), expiry
+date and the long-term fix.</li>
+<li><strong>Report-back.</strong> Each pair presents its top three and
+its exception in 60 seconds.</li>
+</ol>
+<h3 id="checkpoint-questions-answer-on-the-worksheet">Checkpoint
+questions (answer on the worksheet)</h3>
+<ol type="1">
+<li>Paste your <code>docker ps</code> and <code>ss</code> output. Why
+does binding to <code>127.0.0.1</code> matter for a deliberately
+vulnerable application?</li>
+<li>Give your completed Part A mapping table.</li>
+<li>Which Juice Shop category maps to OWASP Top 10:2025 A03, and what is
+the preventive control?</li>
+<li>Explain every metric in the Log4Shell vector. What does
+<code>S:C</code> mean?</li>
+<li>Why does CVE-2023-4966 have two different scores on NVD, and which
+would you use?</li>
+<li>Record the KEV date added and today's EPSS value and percentile for
+CVE-2023-34362. What does the EPSS value mean in words?</li>
+<li>In Part C, which finding has the highest CVSS score but is not P1 or
+P2, and why?</li>
+<li>Give your P1 list in order, and the extra step for F1 and F3.</li>
+<li>Paste your exception request.</li>
+</ol>
+<p><strong>Stretch task (optional).</strong></p>
+<ul>
+<li>Look up CVE-2024-3400 on NVD and check whether a CVSS v4.0 score is
+shown from any source. If one is, compare its nomenclature (CVSS-B,
+CVSS-BT) and metrics with v3.1; if none is, explain what "NVD assessment
+not yet provided" means.</li>
+<li>Open the OWASP Top 10:2025 page for A10 (Mishandling of Exceptional
+Conditions) and write three secure-coding rules for error handling in
+your own words.</li>
+<li>Download the KEV catalog CSV and, using a spreadsheet, count how
+many entries were added in the current month. Record the download
+date.</li>
+</ul>
+<p><strong>Cleanup.</strong></p>
+<pre class="bash"><code>sudo docker stop juice-shop
+sudo docker rm juice-shop
+sudo docker image rm bkimminich/juice-shop
+sudo docker ps -a</code></pre>
+<p>Expected: the final command prints only the header line and lists no
+<code>juice-shop</code> container. Alternatively, restore the
+<code>Before-Lab7</code> snapshot. Keep Docker installed only if your
+instructor says it is needed for later sessions; otherwise
+<code>sudo apt remove -y docker.io</code>.</p>
+<h2 id="no-lab-vm-use-the-evidence-pack">No lab VM? Use the evidence
+pack</h2>
+<p>If you cannot run the Ubuntu VM or Docker, you can still complete
+most of this lab with the evidence pack attached to this lesson and a
+browser.</p>
+<ul>
+<li><strong>Evidence file:</strong> <code>lab07_findings.json</code>
+(synthetic; JSON). It lists seven findings: the six real CVEs from Part
+B with their NVD CVSS v3.1 vectors, plus the fictional
+<code>LAB-TLS-DEV</code> finding used in step 17. The asset context in
+the file is fictional.</li>
+<li><strong>Part A without Juice Shop:</strong> read the category
+descriptions in the Juice Shop companion guide (<a
+href="https://pwning.owasp-juice.shop/companion-guide/latest/part1/categories.html">pwning.owasp-juice.shop</a>)
+instead of the Score Board. Complete the mapping table for the five
+categories and write "companion guide" in the example-challenge column.
+Skip steps 1–6 and 10 and checkpoint question 1, and write "no VM" in
+their place. Use the companion guide for step 7, and complete step
+8.</li>
+<li><strong>Part B:</strong> decode the vectors from
+<code>lab07_findings.json</code> (steps 11–13 and 17). The KEV and EPSS
+lookups (steps 14–15) need only a browser, so do them as written.</li>
+<li><strong>Part C:</strong> unchanged; it is a paper exercise.</li>
+</ul>
+<p>Your instructor marks the evidence-pack route against the same
+rubric, except for the Juice Shop evidence (the <code>docker ps</code>
+output and the Score Board description).</p>
+<h2 id="deliverable-checklist">Deliverable checklist</h2>
+<p>Submit the <strong>Lab 07 deliverable</strong> with:</p>
+<ul>
+<li>Part A: your <code>docker ps</code> output pasted as text and a
+one-sentence description of the Score Board filtered by one category (or
+"no VM" if you used the evidence pack), the completed five-row mapping
+table and the two-sentence defender's view (step 9).</li>
+<li>Part B: the vector-decoding table for all six CVEs, answers to
+12a–12c and 13, the KEV table (listed, date added, required action), the
+EPSS table with the date you looked each value up, the two rankings
+(step 16) and the <code>LAB-TLS-DEV</code> score, severity and
+explanation (step 17).</li>
+<li>Part C: tier assignment and order for F1–F10 with reasoning, the
+remediation plan with owner roles, the extra P1 steps and the exception
+request.</li>
+<li>Answers to checkpoint questions 1–9.</li>
+<li>Confirmation that you stopped and removed the Juice Shop container
+(or restored the <code>Before-Lab7</code> snapshot).</li>
+</ul>
+<nav class="pn" aria-label="Lessons"><a href="S07-notes.html">← Session 07 notes</a><a href="S08-notes.html">Session 08 notes →</a></nav></main></body></html>

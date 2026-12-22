@@ -1,0 +1,62 @@
+Lab 08 — Log Investigation with Linux Tools and Splunk: worksheet
+
+Follow the Lab 08 lesson (real-tool procedure or the evidence-pack route), then copy this template into your answer and fill every field. Keep the step numbers so your instructor can find each answer. Paste command output and search results as text; describe in words anything you can only see on screen.
+
+Route used: [Ubuntu VM + Splunk / evidence pack only]
+
+PART A — Command-line investigation
+A1. SHA-256 and line count of your copy of lab08_auth.log:
+A3. Programs that wrote the log (with counts):
+A4. Number of failed passwords:
+A5. Failed passwords per source IP:
+A6. Usernames targeted (with counts):
+A7. IP and username combinations:
+A8. First and last failure time per source IP:
+A9. Successful logins (time, user, source IP, port):
+A10. Output of the failure-then-success correlation:
+A11. What the attacker did after logging in (key lines):
+A12. Every privileged (sudo) command:
+A13. The three counting-trap results and what each counts:
+
+PART B — Splunk (or "no Splunk")
+B3. Event count:
+B4. Failure count:
+B5. stats count by src (paste the table as text):
+B6. Users tried per source, with first and last times:
+B7. Description of the timechart (source, minute, number of failures per burst):
+B8. Correlation result (paste the row as text):
+B9. Privileged commands (paste the rows as text):
+B10. Number of timeline events, first and last time; paste the timeline rows as text:
+For each of B3–B10, state whether it agrees with the matching Part A result and explain any difference:
+
+PART C — Alert triage note
+| Field | Your entry |
+| Alert name / ID | |
+| Alert time and triage start time | |
+| Analyst | |
+| Affected host(s) and account(s) | |
+| Source IP(s) | |
+| Summary (2–3 sentences) | |
+| Timeline (key events with timestamps) | |
+| Verdict (TP / FP / benign TP) and justification | |
+| MITRE ATT&CK techniques (ID, name, evidence) | |
+| Impact assessment | |
+| Severity and escalation (to whom) | |
+| Recommended containment | |
+| Evidence preserved (files, hashes, searches) | |
+| Open questions / next steps | |
+| Detection tuning and hardening recommendations (at least three SSH/sudo baseline settings, CIS Benchmark style) | |
+
+CHECKPOINT QUESTIONS
+1. What is the SHA-256 hash of your lab file, and why check it before analysis?
+2. How many failed password attempts are in the log, and how many came from each source IP?
+3. Which source tried the most different usernames? List them. What does this pattern suggest about the attacker's knowledge of the server?
+4. Which source succeeded, at what time, against which account, after how many failures?
+5. What two privileged commands did the compromised account run, and why is each one significant?
+6. In A13, why do the "Invalid user" and "Failed password for invalid user" counts differ?
+7. Paste your Splunk stats count by src result (B5). Does it match A5? If not, what might explain the difference?
+8. Describe the timechart (B7). What would a SIEM rule look like that fires on the largest burst but not on a user mistyping a password twice?
+9. Is the B8 alert a true positive, false positive or benign true positive? Justify in two sentences.
+10. Under Splunk Free, which part of this lab could you not turn into an automated alert, and why?
+
+Cleanup: confirm you deleted the lab8 index and any saved alert (or kept them only until grading):

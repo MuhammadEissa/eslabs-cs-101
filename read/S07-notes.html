@@ -1,0 +1,1145 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Session 07 notes | Cybersecurity 101</title><meta name="description" content="Session 07: Vulnerabilities &amp; Application Security"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/07-vulnerabilities-application-security/notes.md">View on GitHub</a></div></div><main><p class="ses">Session 07: Vulnerabilities &amp; Application Security</p><h1>Session 07 notes</h1><h2 id="overview">Overview</h2>
+<p>Most successful attacks still begin with a weakness that was already
+known: an unpatched server, a default password, or an application that
+trusts its input. This session teaches learners to think like defenders
+who find and fix weaknesses before attackers use them. It starts with
+the main vulnerability types in SY0-701 (operating system, application,
+web, hardware, virtualisation, cloud, supply chain, cryptographic,
+misconfiguration, mobile and zero-day). Learners then study the OWASP
+Top 10:2025 and the most common application flaws: injection, cross-site
+scripting (XSS), cross-site request forgery (CSRF), buffer overflows and
+race conditions. For each flaw they learn what it is, why it happens,
+how it is found, what damage it causes and how to fix it, using
+vulnerable-versus-fixed code. The second half covers the vulnerability
+management lifecycle: identification, CVE and CWE identifiers, CVSS v3.1
+and v4.0 scoring, prioritisation with CISA's Known Exploited
+Vulnerabilities (KEV) catalog and the Exploit Prediction Scoring System
+(EPSS), patching, exceptions and validation. The real-world case is the
+2023 mass exploitation of MOVEit Transfer by the CL0P ransomware gang.
+In the lab, learners map OWASP Juice Shop challenge categories to the
+Top 10 and to preventive controls, read real NVD vector strings, and
+write a prioritised remediation plan.</p>
+<p>This is a <strong>defender-focused</strong> session. It explains
+vulnerability classes conceptually and shows how to fix them. It does
+not teach exploitation, and the lab does not require learners to attack
+anything.</p>
+<ul>
+<li><strong>SY0-701 objectives:</strong> 2.3 (explain various types of
+vulnerabilities), 2.5 (explain the purpose of mitigation techniques used
+to secure the enterprise), 4.3 (explain various activities associated
+with vulnerability management) (CompTIA, 2023). CSRF and other
+request-forgery attacks are listed by CompTIA under 2.4 (application
+attacks: forgery), so the CSRF exam-bank item is labelled 2.4.</li>
+<li><strong>NICE work role (v2.2.0):</strong> PD-WRL-007 Vulnerability
+Analysis; supporting PD-WRL-001 Defensive Cybersecurity.</li>
+<li><strong>Course learning outcome:</strong> CLO5 (analyse logs,
+network traffic and vulnerability data to detect and prioritise security
+issues).</li>
+</ul>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this session, learners will be able to:</p>
+<ul>
+<li><strong>7.1</strong> <strong>Differentiate</strong> the
+vulnerability types listed in SY0-701 (OS, application, web, hardware,
+virtualisation, cloud, supply chain, cryptographic, misconfiguration,
+mobile, zero-day) and give an example of each.</li>
+<li><strong>7.2</strong> <strong>Explain</strong> the cause, detection,
+impact and remediation of injection, XSS, CSRF, buffer overflow and
+race-condition vulnerabilities, and <strong>identify</strong> the fix in
+a vulnerable-versus-fixed code pair.</li>
+<li><strong>7.3</strong> <strong>Map</strong> application weaknesses to
+the OWASP Top 10:2025 categories and to the defensive control that
+prevents each.</li>
+<li><strong>7.4</strong> <strong>Describe</strong> the vulnerability
+management lifecycle, including identification methods, confirmation
+(false positives and negatives), remediation options, exceptions and
+validation.</li>
+<li><strong>7.5</strong> <strong>Interpret</strong> a CVSS v3.1 vector
+string metric by metric and <strong>explain</strong> why scores for the
+same CVE can differ between sources.</li>
+<li><strong>7.6</strong> <strong>Prioritise</strong> vulnerability
+findings using CVSS, CISA KEV status, EPSS, asset criticality and
+exposure, and <strong>justify</strong> an exception with compensating
+controls.</li>
+</ul>
+<h2 id="student-notes">Student Notes</h2>
+<h3 id="71-vulnerabilities-threats-and-risk">7.1 Vulnerabilities,
+threats and risk</h3>
+<p>A <strong>vulnerability</strong> is a weakness in a system,
+application, process or configuration that a threat could exploit. A
+<strong>threat</strong> is anything that could exploit it (Session 2),
+and <strong>risk</strong> combines the likelihood that this happens with
+its impact. An <strong>exploit</strong> is the technique or code that
+takes advantage of a vulnerability. Defenders cannot control threat
+actors, but they can control vulnerabilities, which is why vulnerability
+management is one of the most valuable routine activities in security
+operations. The CIS Critical Security Controls make it a dedicated
+control: Control 7, Continuous Vulnerability Management, alongside
+Control 16, Application Software Security (Center for Internet Security
+[CIS], 2024).</p>
+<p>Two identifier systems give every weakness a common name:</p>
+<ul>
+<li><strong>CVE (Common Vulnerabilities and Exposures):</strong> an ID
+for one specific vulnerability in one product, for example
+CVE-2021-44228 in Apache Log4j. IDs are assigned by <strong>CNAs (CVE
+Numbering Authorities)</strong>, often the vendor itself (CVE Program,
+n.d.).</li>
+<li><strong>CWE (Common Weakness Enumeration):</strong> an ID for a
+<em>class</em> of weakness, for example CWE-89 (SQL injection) or
+CWE-125 (out-of-bounds read) (MITRE, n.d.). Many CVEs share the same
+CWE.</li>
+</ul>
+<p>The <strong>NVD (National Vulnerability Database)</strong>, run by
+NIST (the US National Institute of Standards and Technology), enriches
+CVE records with CVSS scores, CWE mappings and affected-product
+data.</p>
+<h3 id="72-types-of-vulnerabilities-sy0-701-23">7.2 Types of
+vulnerabilities (SY0-701 2.3)</h3>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>What goes wrong</th>
+<th>Example</th>
+<th>Typical mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Operating system</td>
+<td>Flaws in OS code or services</td>
+<td>SMBv1 flaw in Windows (CVE-2017-0144, EternalBlue)</td>
+<td>Patch management, disable unused services</td>
+</tr>
+<tr class="even">
+<td>Application</td>
+<td>Flaws in software logic or memory handling: buffer overflow, memory
+injection, race conditions, malicious updates</td>
+<td>Log4Shell in the Log4j library (CVE-2021-44228)</td>
+<td>Secure coding, patching, dependency management</td>
+</tr>
+<tr class="odd">
+<td>Web-based</td>
+<td>Flaws in web apps: SQL injection, XSS</td>
+<td>MOVEit Transfer SQL injection (CVE-2023-34362)</td>
+<td>Parameterised queries, output encoding, WAF (web application
+firewall)</td>
+</tr>
+<tr class="even">
+<td>Hardware</td>
+<td>Firmware flaws, end-of-life (EOL) and legacy devices that no longer
+get updates</td>
+<td>Unsupported network appliance</td>
+<td>Firmware updates, replacement plans, segmentation</td>
+</tr>
+<tr class="odd">
+<td>Virtualisation</td>
+<td>VM escape, resource reuse (Session 6)</td>
+<td>Guest breaks out to hypervisor</td>
+<td>Hypervisor patching, isolation</td>
+</tr>
+<tr class="even">
+<td>Cloud-specific</td>
+<td>Misconfigured storage, weak identity, exposed APIs</td>
+<td>Publicly readable storage bucket</td>
+<td>Configuration baselines, CSPM (cloud security posture management),
+MFA (multifactor authentication)</td>
+</tr>
+<tr class="odd">
+<td>Supply chain</td>
+<td>Weakness introduced by a service, hardware or software provider</td>
+<td>Compromised software update; vulnerable open-source component</td>
+<td>Vendor risk management, SBOM, code signing</td>
+</tr>
+<tr class="even">
+<td>Cryptographic</td>
+<td>Weak or broken algorithms, poor key management, implementation
+bugs</td>
+<td>Heartbleed in OpenSSL (CVE-2014-0160)</td>
+<td>Current libraries and protocols (Session 3)</td>
+</tr>
+<tr class="odd">
+<td>Misconfiguration</td>
+<td>Insecure settings: default passwords, open ports, verbose
+errors</td>
+<td>Admin console exposed to the internet</td>
+<td>Hardening baselines, configuration management</td>
+</tr>
+<tr class="even">
+<td>Mobile device</td>
+<td>Side loading apps, jailbreaking/rooting</td>
+<td>App installed from unofficial source</td>
+<td>MDM (mobile device management) policy (Session 8)</td>
+</tr>
+<tr class="odd">
+<td>Zero-day</td>
+<td>Vulnerability exploited before a patch exists or is widely
+known</td>
+<td>Several KEV entries were exploited before vendor fixes</td>
+<td>Defence in depth, monitoring, rapid response</td>
+</tr>
+</tbody>
+</table></div>
+<p>(CompTIA, 2023)</p>
+<p>Key definitions:</p>
+<ul>
+<li><strong>EOL (end-of-life):</strong> the vendor no longer sells or
+supports a product; <strong>EOSL (end-of-service-life)</strong> means no
+more patches. An EOL system will accumulate vulnerabilities that are
+never fixed.</li>
+<li><strong>SBOM (software bill of materials):</strong> a list of all
+components and libraries inside a piece of software. It lets an
+organisation answer "are we affected?" within hours when a library flaw
+such as Log4Shell is announced.</li>
+<li><strong>Zero-day:</strong> strictly, a vulnerability unknown to the
+vendor or without an available patch at the time it is exploited.
+Defence relies on layered controls, monitoring and fast emergency
+patching once a fix appears.</li>
+</ul>
+<h3 id="73-the-owasp-top-102025">7.3 The OWASP Top 10:2025</h3>
+<p>The <strong>OWASP (Open Worldwide Application Security
+Project)</strong> Top 10 is an awareness document listing the most
+critical web application security risk categories. The 2025 edition was
+released in late 2025 (first as a release candidate for community
+feedback) and is now presented on the OWASP site as the current release
+(OWASP Foundation, 2025). It replaces the 2021 edition, which most
+training material still cites.</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Category (2025)</th>
+<th>Change from 2021</th>
+<th>Core preventive control</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A01</td>
+<td>Broken Access Control</td>
+<td>Still #1; now includes SSRF (server-side request forgery)</td>
+<td>Deny by default; enforce authorisation on the server for every
+request</td>
+</tr>
+<tr class="even">
+<td>A02</td>
+<td>Security Misconfiguration</td>
+<td>Up from #5</td>
+<td>Hardened, repeatable configuration baselines</td>
+</tr>
+<tr class="odd">
+<td>A03</td>
+<td>Software Supply Chain Failures</td>
+<td>Expands 2021's "Vulnerable and Outdated Components"</td>
+<td>Component inventory (SBOM), trusted sources, timely updates</td>
+</tr>
+<tr class="even">
+<td>A04</td>
+<td>Cryptographic Failures</td>
+<td>Down from #2</td>
+<td>Strong current algorithms, TLS everywhere, key management</td>
+</tr>
+<tr class="odd">
+<td>A05</td>
+<td>Injection</td>
+<td>Down from #3; includes XSS</td>
+<td>Parameterised queries, input validation, output encoding</td>
+</tr>
+<tr class="even">
+<td>A06</td>
+<td>Insecure Design</td>
+<td>Down from #4</td>
+<td>Threat modelling, secure design patterns</td>
+</tr>
+<tr class="odd">
+<td>A07</td>
+<td>Authentication Failures</td>
+<td>Renamed from "Identification and Authentication Failures"</td>
+<td>MFA, rate limiting, secure session management</td>
+</tr>
+<tr class="even">
+<td>A08</td>
+<td>Software or Data Integrity Failures</td>
+<td>Same position</td>
+<td>Code signing, integrity checks, safe deserialisation</td>
+</tr>
+<tr class="odd">
+<td>A09</td>
+<td>Security Logging and Alerting Failures</td>
+<td>Renamed from "...Monitoring Failures"</td>
+<td>Log security events and alert on them</td>
+</tr>
+<tr class="even">
+<td>A10</td>
+<td>Mishandling of Exceptional Conditions</td>
+<td>New</td>
+<td>Handle errors safely; fail closed; no sensitive detail in
+errors</td>
+</tr>
+</tbody>
+</table></div>
+<p>(OWASP Foundation, 2025)</p>
+<p>Two points to remember: the Top 10 is a list of risk
+<strong>categories</strong>, not individual bugs; and it is an awareness
+starting point, not a complete standard. For full verification
+requirements, OWASP publishes the ASVS (Application Security
+Verification Standard).</p>
+<h3 id="74-injection-owasp-a05">7.4 Injection (OWASP A05)</h3>
+<p><strong>What it is.</strong> Injection happens when an application
+builds a command or query by joining untrusted input directly into it,
+so that the interpreter (a database, an operating-system shell, an LDAP
+(Lightweight Directory Access Protocol) directory) treats part of the
+input as code instead of data. SQL injection (CWE-89) is the best-known
+form; OS command injection (CWE-77/78) is another.</p>
+<p><strong>Why it happens.</strong> Developers concatenate strings to
+build queries because it is quick, and the interpreter cannot tell which
+part came from the user.</p>
+<p><strong>How it is detected.</strong> Static application security
+testing (SAST) tools flag string-built queries in source code; dynamic
+application security testing (DAST) scanners and penetration testers
+probe running applications in authorised tests; WAF (web application
+firewall) and database logs may show malformed queries and unusual error
+rates.</p>
+<p><strong>Impact.</strong> Reading or changing database contents,
+bypassing login, and in some cases executing commands on the server.
+MOVEit Transfer (Section 7.11) shows how a single SQL injection flaw led
+to mass data theft (CISA &amp; FBI, 2023).</p>
+<p><strong>How to fix it.</strong> The primary defence is
+<strong>parameterised queries (prepared statements)</strong>, which send
+the query structure and the data separately so the data can never change
+the structure. Supporting defences are <strong>allow-list input
+validation</strong>, <strong>least-privilege database accounts</strong>
+and safe framework APIs (OWASP Cheat Sheet Series, n.d.-c).</p>
+<p>Vulnerable (Python, illustrative):</p>
+<pre class="python"><code># VULNERABLE: user input is joined into the SQL text
+def find_order(db, order_id):
+    query = &quot;SELECT * FROM orders WHERE id = &#39;&quot; + order_id + &quot;&#39;&quot;
+    return db.execute(query).fetchall()</code></pre>
+<p>Fixed:</p>
+<pre class="python"><code># FIXED: parameterised query; the driver passes order_id strictly as data
+def find_order(db, order_id):
+    if not order_id.isdigit():          # allow-list validation: digits only
+        raise ValueError(&quot;invalid order id&quot;)
+    query = &quot;SELECT * FROM orders WHERE id = ?&quot;
+    return db.execute(query, (order_id,)).fetchall()</code></pre>
+<p>For OS commands, avoid calling a shell at all; use a library
+function, or pass arguments as a list without shell interpretation.</p>
+<h3 id="75-cross-site-scripting-xss-owasp-a05">7.5 Cross-site scripting
+(XSS) (OWASP A05)</h3>
+<p><strong>What it is.</strong> XSS (CWE-79) happens when an application
+includes untrusted data in a web page without encoding it, so the
+victim's browser runs it as script in the context of the trusted site.
+Three forms:</p>
+<ul>
+<li><strong>Reflected:</strong> input from the current request is echoed
+straight back in the response.</li>
+<li><strong>Stored (persistent):</strong> input is saved (for example in
+a product review) and shown to every later visitor.</li>
+<li><strong>DOM-based:</strong> client-side JavaScript writes untrusted
+data into the page itself.</li>
+</ul>
+<p><strong>Impact.</strong> Script running in the user's session can
+read data shown on the page, perform actions as the user, steal session
+tokens that are not protected, or display a fake login form.</p>
+<p><strong>How to fix it.</strong></p>
+<ol type="1">
+<li><strong>Context-aware output encoding:</strong> encode data for
+where it is placed (HTML body, attribute, JavaScript, URL). Modern
+frameworks (React, Angular, Django and Jinja2 templates) encode by
+default; problems arise when developers bypass this.</li>
+<li><strong>Safe DOM APIs:</strong> use <code>textContent</code> rather
+than <code>innerHTML</code> for untrusted data.</li>
+<li><strong>Content Security Policy (CSP):</strong> an HTTP response
+header telling the browser which script sources are allowed, which
+limits damage if encoding is missed.</li>
+<li><strong>HttpOnly cookies</strong>, so script cannot read session
+cookies (OWASP Cheat Sheet Series, n.d.-b).</li>
+</ol>
+<p>Vulnerable (JavaScript):</p>
+<pre class="javascript"><code>// VULNERABLE: untrusted text is parsed as HTML
+const name = new URLSearchParams(location.search).get(&quot;name&quot;);
+document.getElementById(&quot;greeting&quot;).innerHTML = &quot;Welcome, &quot; + name;</code></pre>
+<p>Fixed:</p>
+<pre class="javascript"><code>// FIXED: textContent treats the value as plain text, never as markup
+const name = new URLSearchParams(location.search).get(&quot;name&quot;) || &quot;guest&quot;;
+document.getElementById(&quot;greeting&quot;).textContent = &quot;Welcome, &quot; + name;</code></pre>
+<p>Example defensive header (set on the server):</p>
+<pre class="text"><code>Content-Security-Policy: default-src &#39;self&#39;; script-src &#39;self&#39;; object-src &#39;none&#39;; base-uri &#39;self&#39;; frame-ancestors &#39;none&#39;</code></pre>
+<h3 id="76-cross-site-request-forgery-csrf">7.6 Cross-site request
+forgery (CSRF)</h3>
+<p><strong>What it is.</strong> CSRF (CWE-352) tricks a logged-in user's
+browser into sending an unwanted request (for example, "change email
+address") to a site where the user is authenticated. The browser
+automatically attaches the session cookie, so the site cannot tell the
+request was not intended. In OWASP terms it is an access-control
+weakness: CWE-352 is mapped to A01:2025 Broken Access Control, as it was
+to A01 in 2021, alongside CWE-1275 (sensitive cookie with improper
+SameSite attribute) (OWASP Foundation, 2025).</p>
+<p><strong>XSS versus CSRF:</strong> XSS abuses the user's trust in a
+site (the site serves malicious script); CSRF abuses the site's trust in
+the user's browser.</p>
+<p><strong>How to fix it.</strong></p>
+<ul>
+<li><strong>Anti-CSRF (synchronizer) tokens:</strong> a random,
+unpredictable token tied to the user's session is placed in each form
+and checked by the server on every state-changing request.</li>
+<li><strong>SameSite cookie attribute</strong> (<code>Lax</code> or
+<code>Strict</code>) so browsers do not send the session cookie on most
+cross-site requests.</li>
+<li>Use POST (never GET) for state changes; re-authenticate for
+sensitive actions such as password changes (OWASP Cheat Sheet Series,
+n.d.-a).</li>
+</ul>
+<p>Vulnerable (Flask-style Python):</p>
+<pre class="python"><code># VULNERABLE: any request carrying the session cookie is accepted
+@app.post(&quot;/account/email&quot;)
+def change_email():
+    current_user.email = request.form[&quot;email&quot;]
+    return &quot;updated&quot;</code></pre>
+<p>Fixed:</p>
+<pre class="python"><code># FIXED: server verifies a per-session anti-CSRF token on state changes
+@app.post(&quot;/account/email&quot;)
+def change_email():
+    sent = request.form.get(&quot;csrf_token&quot;, &quot;&quot;)
+    if not hmac.compare_digest(sent, session[&quot;csrf_token&quot;]):
+        abort(403)
+    current_user.email = request.form[&quot;email&quot;]
+    return &quot;updated&quot;
+
+# Session cookie set with: Secure; HttpOnly; SameSite=Lax</code></pre>
+<p>In practice, use your framework's built-in CSRF protection rather
+than writing your own.</p>
+<h3
+id="77-memory-vulnerabilities-buffer-overflows-and-memory-injection">7.7
+Memory vulnerabilities: buffer overflows and memory injection</h3>
+<p><strong>What it is.</strong> A <strong>buffer overflow</strong>
+(CWE-120, and the broader CWE-119) occurs when a program writes more
+data into a fixed-size memory area (a buffer) than it can hold,
+overwriting neighbouring memory. An <strong>out-of-bounds read</strong>
+(CWE-125) reads beyond the buffer, leaking memory contents; Heartbleed
+was such a flaw. <strong>Memory injection</strong> is a SY0-701 term for
+placing malicious code into the memory of a running process (CompTIA,
+2023).</p>
+<p><strong>Why it happens.</strong> Languages such as C and C++ let
+programmers manage memory directly and do not check bounds
+automatically.</p>
+<p><strong>Impact.</strong> Crashes (denial of service), leaked secrets
+such as keys and session data, or in the worst case execution of
+attacker-controlled code.</p>
+<p><strong>How to fix it.</strong></p>
+<ul>
+<li><strong>Memory-safe languages</strong> (for example Rust, Go, Java,
+C#, Python) prevent most of these errors by design. CISA and partner
+agencies urge software makers to publish roadmaps for moving to
+memory-safe languages (Cybersecurity and Infrastructure Security Agency
+[CISA] et al., 2023).</li>
+<li><strong>Bounds checking</strong> in C/C++ code: always check
+lengths; use size-limited functions.</li>
+<li><strong>Compiler and OS protections:</strong> stack canaries, ASLR
+(address space layout randomisation) and DEP/NX (data execution
+prevention / no-execute) make exploitation harder but do not remove the
+bug.</li>
+<li><strong>Fuzzing</strong> (feeding many random inputs automatically)
+finds these bugs before release.</li>
+</ul>
+<p>Vulnerable (C):</p>
+<pre class="c"><code>/* VULNERABLE: strcpy copies until the end of input, whatever its length */
+void save_name(const char *input) {
+    char name[32];
+    strcpy(name, input);
+}</code></pre>
+<p>Fixed:</p>
+<pre class="c"><code>/* FIXED: length is bounded and the result is always terminated */
+void save_name(const char *input) {
+    char name[32];
+    if (strlen(input) &gt;= sizeof(name)) {
+        return;                      /* reject over-long input */
+    }
+    snprintf(name, sizeof(name), &quot;%s&quot;, input);
+}</code></pre>
+<h3 id="78-race-conditions-and-other-application-flaws">7.8 Race
+conditions and other application flaws</h3>
+<p><strong>Race condition</strong> (CWE-362): the result depends on the
+timing of two operations that should be atomic. A common form is
+<strong>TOC/TOU (time-of-check to time-of-use)</strong>: the program
+checks a condition (balance is sufficient; file is safe) and then acts,
+but the state changes in between. Example: two withdrawal requests
+arriving at the same moment both pass the balance check.</p>
+<p>Vulnerable (pseudo-SQL in application code):</p>
+<pre class="python"><code># VULNERABLE: check and update are separate steps
+balance = db.query(&quot;SELECT balance FROM accounts WHERE id = ?&quot;, acct)
+if balance &gt;= amount:
+    db.execute(&quot;UPDATE accounts SET balance = balance - ? WHERE id = ?&quot;, (amount, acct))</code></pre>
+<p>Fixed:</p>
+<pre class="python"><code># FIXED: one atomic, conditional update; the database enforces the rule
+rows = db.execute(
+    &quot;UPDATE accounts SET balance = balance - ? WHERE id = ? AND balance &gt;= ?&quot;,
+    (amount, acct, amount)).rowcount
+if rows == 0:
+    raise InsufficientFunds()</code></pre>
+<p>Other fixes: transactions with proper isolation, locks, and
+idempotency keys for payment APIs.</p>
+<p><strong>Other flaws to recognise:</strong></p>
+<ul>
+<li><strong>Malicious update:</strong> an attacker compromises the
+update channel so customers install malicious code. Defence: code
+signing and signature verification (A08).</li>
+<li><strong>Insecure deserialisation</strong> (CWE-502): an application
+rebuilds objects from untrusted data. Defence: avoid deserialising
+untrusted input; use simple data formats such as JSON with schema
+validation.</li>
+<li><strong>Mishandling of exceptional conditions</strong> (A10): errors
+that "fail open" (grant access when a check crashes) or reveal stack
+traces. Defence: fail closed, generic user-facing errors, detailed
+internal logs.</li>
+</ul>
+<h3 id="79-secure-coding-and-application-security-testing">7.9 Secure
+coding and application security testing</h3>
+<p>Fixing flaws one at a time is expensive; building security into
+development is cheaper. NIST's <strong>SSDF (Secure Software Development
+Framework)</strong>, SP 800-218, groups practices into preparing the
+organisation, protecting the software, producing well-secured software
+and responding to vulnerabilities (Souppaya et al., 2022).</p>
+<p>Secure coding basics (SY0-701 4.1 and 2.5):</p>
+<ul>
+<li><strong>Input validation:</strong> allow-list what is expected
+(type, length, format, range), on the server side.</li>
+<li><strong>Output encoding</strong> for the context where data is
+used.</li>
+<li><strong>Parameterised queries</strong> for all database access.</li>
+<li><strong>Secure cookies:</strong> <code>Secure</code>,
+<code>HttpOnly</code>, <code>SameSite</code>.</li>
+<li><strong>Least privilege</strong> for application and database
+accounts.</li>
+<li><strong>Error handling</strong> that fails closed and does not
+reveal internals.</li>
+<li><strong>Code signing</strong> and <strong>sandboxing</strong>.</li>
+</ul>
+<p>Testing approaches:</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>What it examines</th>
+<th>When</th>
+<th>Strength / limit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SAST (static application security testing)</td>
+<td>Source code without running it</td>
+<td>During development</td>
+<td>Finds flaws early; false positives common</td>
+</tr>
+<tr class="even">
+<td>DAST (dynamic application security testing)</td>
+<td>Running application from outside</td>
+<td>Test/staging</td>
+<td>Finds runtime issues; no view of code</td>
+</tr>
+<tr class="odd">
+<td>SCA (software composition analysis) / package monitoring</td>
+<td>Third-party libraries against CVE data</td>
+<td>Continuously</td>
+<td>Finds vulnerable components (A03)</td>
+</tr>
+<tr class="even">
+<td>Manual code review</td>
+<td>Logic and design</td>
+<td>Before release</td>
+<td>Finds business-logic flaws tools miss</td>
+</tr>
+<tr class="odd">
+<td>Penetration test</td>
+<td>Whole system, by authorised testers</td>
+<td>Periodically</td>
+<td>Shows real impact; point-in-time</td>
+</tr>
+<tr class="even">
+<td>Bug bounty / responsible disclosure programme</td>
+<td>External researchers report flaws</td>
+<td>Continuously</td>
+<td>Broad coverage; needs clear rules</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="710-the-vulnerability-management-lifecycle-sy0-701-43">7.10 The
+vulnerability management lifecycle (SY0-701 4.3)</h3>
+<p>Vulnerability management is a continuous cycle, not a yearly scan
+(CompTIA, 2023; Souppaya &amp; Scarfone, 2022):</p>
+<ol type="1">
+<li><strong>Identify:</strong> asset inventory first (you cannot scan
+what you do not know about). Then vulnerability scans (credentialed
+scans log in and see far more than non-credentialed ones), application
+security testing, threat feeds (OSINT (open-source intelligence),
+vendor, ISAC (information sharing and analysis centre) and paid feeds),
+penetration tests, audits and bug bounties.</li>
+<li><strong>Analyse:</strong> <strong>confirm</strong> findings. A
+<strong>false positive</strong> is a reported vulnerability that does
+not exist (wasted effort); a <strong>false negative</strong> is a real
+vulnerability the scanner missed (hidden risk, and more dangerous).
+Classify with CVE/CWE and score with CVSS.</li>
+<li><strong>Prioritise:</strong> combine severity with exploitation
+evidence (KEV, EPSS), exposure (internet-facing or internal), asset
+criticality, environmental factors and the organisation's risk tolerance
+(Section 7.13).</li>
+<li><strong>Remediate or respond:</strong>
+<ul>
+<li><strong>Patch</strong> or upgrade (the preferred fix).</li>
+<li><strong>Configuration change</strong> (disable a vulnerable feature
+or protocol).</li>
+<li><strong>Compensating controls</strong> when patching is not
+possible: segmentation, WAF rules, access restrictions, extra
+monitoring.</li>
+<li><strong>Exceptions/exemptions:</strong> a formal, documented,
+time-limited acceptance of risk, approved by the risk owner (not by IT
+alone), with compensating controls and a review date.</li>
+<li><strong>Insurance</strong> (risk transfer) and
+<strong>decommissioning</strong> of systems that cannot be secured.</li>
+</ul></li>
+<li><strong>Validate:</strong> rescan, verify the fix, and audit that
+the process works.</li>
+<li><strong>Report:</strong> metrics such as mean time to remediate,
+number of overdue critical findings and SLA (service-level agreement)
+compliance, to management.</li>
+</ol>
+<p><strong>Patch management</strong> (NIST SP 800-40 Rev. 4) treats
+patching as preventive maintenance: maintain inventories, define
+risk-based maintenance plans, test patches, and have an emergency
+process for actively exploited vulnerabilities (Souppaya &amp; Scarfone,
+2022). <strong>Configuration management</strong> keeps systems on
+approved, hardened baselines (CIS Benchmarks, Session 8) and detects
+drift; many findings in scans are misconfigurations, not missing
+patches.</p>
+<h3 id="711-real-world-case-moveit-transfer-and-cl0p-2023">7.11
+Real-world case: MOVEit Transfer and CL0P (2023)</h3>
+<blockquote>
+<p><strong>Real-world case: MOVEit Transfer mass exploitation (May–June
+2023)</strong></p>
+<p>MOVEit Transfer is a managed file transfer application used by
+organisations to exchange files with customers and partners, which means
+it is normally <strong>internet-facing</strong> and holds
+<strong>sensitive data</strong>. CVE-2023-34362 is a <strong>SQL
+injection</strong> flaw (CWE-89) in its web application, scored 9.8
+Critical by NVD (CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H) (National
+Institute of Standards and Technology [NIST], n.d.-d).</p>
+<p>According to the joint CISA and FBI advisory AA23-158A, the CL0P
+ransomware gang (also tracked as TA505) began exploiting the flaw on 27
+May 2023, based on open-source information. The attackers installed a
+web shell named <strong>LEMURLOOT</strong>, disguised with a name
+resembling a legitimate application file, and used it to steal data from
+MOVEit Transfer databases; it could also create administrator accounts
+that would survive if only the web server were rebuilt (CISA &amp; FBI,
+2023). CISA added the CVE to the KEV catalog on 2 June 2023 (NIST,
+n.d.-d). Progress Software published its first advisory, with patches
+and mitigation guidance, on 31 May 2023 (Tenable, 2023). The advisory
+describes a campaign centred on stealing data (CISA &amp; FBI, 2023).
+Because organisations use managed file transfer to exchange files with
+customers and partners, an organisation's data can be exposed through a
+supplier's MOVEit server even if it never ran MOVEit itself.</p>
+<p><strong>Defender lessons:</strong></p>
+<ol type="1">
+<li>A classic, well-understood flaw class (injection) in an
+internet-facing product led to mass compromise. Parameterised queries
+(Section 7.4) are not "academic".</li>
+<li>For an actively exploited flaw, <strong>patching is not
+enough</strong>: hunt for indicators of compromise, check for unknown
+administrator accounts and web shells, and review data-transfer logs
+(CISA &amp; FBI, 2023).</li>
+<li>The advisory's mitigations are vulnerability-management basics:
+asset inventory, prompt patching that prioritises known exploited
+vulnerabilities on internet-facing systems, regular vulnerability
+assessments, least privilege, MFA, segmentation and tested immutable
+backups.</li>
+<li>Third-party risk: your data can be stolen from a supplier's system
+(Session 10).</li>
+</ol>
+<p><strong>Discussion:</strong> Your company receives shipping documents
+from customers through a managed file transfer product. A critical,
+KEV-listed SQL injection is announced on a Friday afternoon. List your
+first five actions, in order.</p>
+</blockquote>
+<h3 id="712-scoring-severity-cvss-v31-and-v40">7.12 Scoring severity:
+CVSS v3.1 and v4.0</h3>
+<p>The <strong>CVSS (Common Vulnerability Scoring System)</strong>,
+maintained by FIRST (the Forum of Incident Response and Security Teams),
+describes the technical <strong>severity</strong> of a vulnerability as
+a number from 0.0 to 10.0 plus a <strong>vector string</strong> that
+records how the score was reached (FIRST, 2019).</p>
+<p><strong>CVSS v3.1 base metrics:</strong></p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>Abbrev.</th>
+<th>Values</th>
+<th>Question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Attack Vector</td>
+<td>AV</td>
+<td>Network (N), Adjacent (A), Local (L), Physical (P)</td>
+<td>How close must the attacker be?</td>
+</tr>
+<tr class="even">
+<td>Attack Complexity</td>
+<td>AC</td>
+<td>Low (L), High (H)</td>
+<td>Are special conditions outside the attacker's control needed?</td>
+</tr>
+<tr class="odd">
+<td>Privileges Required</td>
+<td>PR</td>
+<td>None (N), Low (L), High (H)</td>
+<td>Must the attacker already have an account?</td>
+</tr>
+<tr class="even">
+<td>User Interaction</td>
+<td>UI</td>
+<td>None (N), Required (R)</td>
+<td>Must a user do something (e.g., click)?</td>
+</tr>
+<tr class="odd">
+<td>Scope</td>
+<td>S</td>
+<td>Unchanged (U), Changed (C)</td>
+<td>Can impact spread beyond the vulnerable component?</td>
+</tr>
+<tr class="even">
+<td>Confidentiality / Integrity / Availability</td>
+<td>C / I / A</td>
+<td>High (H), Low (L), None (N)</td>
+<td>How badly is each CIA property affected?</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Severity ratings (v3.1):</strong> None 0.0; Low 0.1–3.9;
+Medium 4.0–6.9; High 7.0–8.9; Critical 9.0–10.0 (FIRST, 2019).</p>
+<p><strong>Reading a vector.</strong>
+<code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N</code> (Heartbleed,
+7.5) means: reachable over the network, no special conditions, no
+account, no user action, impact stays in the vulnerable component, high
+confidentiality impact but no integrity or availability impact (NIST,
+n.d.-b). It is serious, but because only confidentiality is affected,
+the score stops at 7.5.</p>
+<p><strong>Base, temporal and environmental.</strong> The
+<strong>base</strong> score is the same for everyone. In v3.1,
+<strong>temporal</strong> metrics adjust for exploit maturity and patch
+availability, and <strong>environmental</strong> metrics let an
+organisation adjust for its own security requirements and controls. NVD
+publishes base scores only, so <strong>a base score is not your
+risk</strong>.</p>
+<p><strong>Why scores differ between sources.</strong> Vendors (as
+CNAs), NVD analysts and others may score the same CVE differently
+because they interpret the impact differently or have different
+information. CVE-2023-4966 (Citrix Bleed) is scored <strong>7.5
+High</strong> by NVD (<code>.../C:H/I:N/A:N</code>) but <strong>9.4
+Critical</strong> by the CNA, Citrix (<code>.../C:H/I:H/A:L</code>)
+(NIST, n.d.-f). NVD scored the direct effect, information disclosure.
+Citrix's vector also counts integrity and availability impact, which
+reflects the consequence that leaked session tokens let attackers take
+over authenticated sessions. Lesson: always check <em>who</em> scored it
+and read the vector, not just the number. CISA listed the flaw in KEV
+regardless of the score.</p>
+<p><strong>CVSS v4.0</strong>, released by FIRST on 1 November 2023,
+changes the model (FIRST, 2023):</p>
+<ul>
+<li>Metric groups are <strong>Base, Threat, Environmental and
+Supplemental</strong>; "Threat" replaces "Temporal".</li>
+<li>Naming makes clear which groups were used: <strong>CVSS-B</strong>
+(base only), <strong>CVSS-BT</strong>, <strong>CVSS-BE</strong>,
+<strong>CVSS-BTE</strong>.</li>
+<li>New <strong>Attack Requirements (AT)</strong> metric; <strong>User
+Interaction</strong> becomes None/Passive/Active.</li>
+<li><strong>Scope</strong> is removed and replaced by separate impacts
+on the <strong>vulnerable system</strong> and <strong>subsequent
+systems</strong>.</li>
+</ul>
+<p>NVD added support for CVSS v4.0 in 2024 (NIST, n.d.-g), but many
+records still carry only v3.1 scores, and SY0-701 expects you to
+understand both.</p>
+<h3 id="713-prioritisation-kev-epss-and-context">7.13 Prioritisation:
+KEV, EPSS and context</h3>
+<p>CVSS measures severity, not likelihood. Thousands of CVEs are
+published every year and most organisations cannot fix every High and
+Critical immediately, so they add <strong>exploitation evidence</strong>
+and <strong>business context</strong>.</p>
+<p><strong>CISA KEV (Known Exploited Vulnerabilities) catalog.</strong>
+A list maintained by CISA (the US Cybersecurity and Infrastructure
+Security Agency) of vulnerabilities with reliable evidence of active
+exploitation. A vulnerability is added when it has a CVE ID, evidence of
+active exploitation and clear remediation guidance. Under Binding
+Operational Directive (BOD) 22-01, issued in November 2021, US federal
+civilian agencies must fix KEV entries by the listed due date; for
+everyone else it is a free, high-confidence prioritisation input (CISA,
+2021; CISA, n.d.). The catalog is searchable on the CISA website and
+downloadable as CSV and JSON; NVD also shows a KEV notice on affected
+CVE pages.</p>
+<p><strong>EPSS (Exploit Prediction Scoring System).</strong> A
+data-driven model maintained by a FIRST special interest group that
+estimates the <strong>probability (0 to 1) that a CVE will be exploited
+in the wild in the next 30 days</strong>, with a percentile ranking.
+Scores are updated <strong>daily</strong> (FIRST, n.d.). Look-up
+options: the FIRST EPSS pages (data downloads) or the public API, for
+example
+<code>https://api.first.org/data/v1/epss?cve=CVE-2021-44228</code>,
+which returns the <code>epss</code> probability, <code>percentile</code>
+and <code>date</code>. Always record the date with an EPSS value,
+because it changes.</p>
+<p><strong>Comparing the three inputs:</strong></p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Measures</th>
+<th>Source</th>
+<th>Changes over time?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CVSS base</td>
+<td>Technical severity</td>
+<td>CNA / NVD</td>
+<td>Rarely</td>
+</tr>
+<tr class="even">
+<td>KEV</td>
+<td>Confirmed exploitation in the wild</td>
+<td>CISA</td>
+<td>Entries are added as evidence appears</td>
+</tr>
+<tr class="odd">
+<td>EPSS</td>
+<td>Predicted likelihood of exploitation (30 days)</td>
+<td>FIRST</td>
+<td>Daily</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Context that only you know:</strong> asset criticality (does
+it support a critical service or hold regulated data?), exposure
+(internet-facing or internal), compensating controls already in place,
+and data sensitivity. A practical rule many teams use: <em>KEV-listed
+and internet-facing comes first, regardless of CVSS</em>. Lab 7 Part C
+applies a written rule of this kind.</p>
+<h3 id="714-mitigation-techniques-sy0-701-25">7.14 Mitigation techniques
+(SY0-701 2.5)</h3>
+<p>When a vulnerability cannot be removed immediately, or as general
+hardening, SY0-701 lists these mitigation techniques (CompTIA,
+2023):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Technique</th>
+<th>How it reduces vulnerability risk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Segmentation</td>
+<td>Limits who can reach a vulnerable system</td>
+</tr>
+<tr class="even">
+<td>Access control (ACLs (access control lists), permissions)</td>
+<td>Restricts use of vulnerable functions</td>
+</tr>
+<tr class="odd">
+<td>Application allow list</td>
+<td>Only approved software can run</td>
+</tr>
+<tr class="even">
+<td>Isolation</td>
+<td>Separates a high-risk system completely (e.g., quarantine VLAN
+(virtual local area network))</td>
+</tr>
+<tr class="odd">
+<td>Patching</td>
+<td>Removes the flaw</td>
+</tr>
+<tr class="even">
+<td>Encryption</td>
+<td>Protects data even if a system is compromised</td>
+</tr>
+<tr class="odd">
+<td>Monitoring</td>
+<td>Detects exploitation attempts quickly</td>
+</tr>
+<tr class="even">
+<td>Least privilege</td>
+<td>Limits what a compromised account or process can do</td>
+</tr>
+<tr class="odd">
+<td>Configuration enforcement</td>
+<td>Keeps systems on hardened baselines</td>
+</tr>
+<tr class="even">
+<td>Decommissioning</td>
+<td>Removes systems that cannot be secured</td>
+</tr>
+<tr class="odd">
+<td>Hardening (disable ports/protocols, default password changes, host
+firewall, HIPS (host-based intrusion prevention system), EDR (endpoint
+detection and response))</td>
+<td>Shrinks the attack surface</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="715-common-mistakes">7.15 Common mistakes</h3>
+<ul>
+<li>Treating CVSS base score as risk and fixing strictly from highest
+number down, ignoring KEV status, exposure and asset criticality.</li>
+<li>Quoting an NVD score without checking whether the vendor (CNA)
+scored it differently, and why.</li>
+<li>Running only non-credentialed scans and believing the clean result
+(false negatives).</li>
+<li>Patching an actively exploited system and closing the ticket without
+checking for compromise.</li>
+<li>Approving exceptions with no compensating controls, no owner and no
+expiry date.</li>
+<li>Relying on input "blacklists" (blocking known-bad characters)
+instead of parameterised queries and allow-list validation.</li>
+<li>Turning off framework protections (auto-escaping, CSRF middleware)
+to "make it work".</li>
+<li>Treating a WAF as the fix rather than as a compensating control
+while the code is fixed.</li>
+<li>Forgetting third-party and open-source components; having no SBOM
+when the next Log4Shell appears.</li>
+<li>Citing the OWASP Top 10 2021 numbering after the 2025 update without
+noting the change.</li>
+</ul>
+<h3 id="716-key-terms">7.16 Key terms</h3>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Vulnerability</td>
+<td>Weakness that a threat could exploit</td>
+</tr>
+<tr class="even">
+<td>Exploit</td>
+<td>Technique or code that takes advantage of a vulnerability</td>
+</tr>
+<tr class="odd">
+<td>Zero-day</td>
+<td>Vulnerability exploited before a fix is available or widely
+known</td>
+</tr>
+<tr class="even">
+<td>CVE / CNA</td>
+<td>Unique ID for a specific vulnerability / authority that assigns
+it</td>
+</tr>
+<tr class="odd">
+<td>CWE</td>
+<td>ID for a class of software weakness</td>
+</tr>
+<tr class="even">
+<td>NVD</td>
+<td>NIST database that enriches CVE records with CVSS and CWE data</td>
+</tr>
+<tr class="odd">
+<td>CVSS</td>
+<td>FIRST standard scoring technical severity 0.0–10.0 with a vector
+string</td>
+</tr>
+<tr class="even">
+<td>KEV</td>
+<td>CISA catalog of vulnerabilities known to be exploited in the
+wild</td>
+</tr>
+<tr class="odd">
+<td>EPSS</td>
+<td>FIRST model estimating 30-day probability of exploitation</td>
+</tr>
+<tr class="even">
+<td>Injection</td>
+<td>Untrusted input interpreted as part of a command or query</td>
+</tr>
+<tr class="odd">
+<td>Parameterised query</td>
+<td>Query where structure and data are sent separately</td>
+</tr>
+<tr class="even">
+<td>XSS</td>
+<td>Untrusted data executed as script in a victim's browser</td>
+</tr>
+<tr class="odd">
+<td>CSP</td>
+<td>HTTP header restricting which content sources a browser may
+load</td>
+</tr>
+<tr class="even">
+<td>CSRF</td>
+<td>Forged request sent by a logged-in user's browser</td>
+</tr>
+<tr class="odd">
+<td>Anti-CSRF token</td>
+<td>Unpredictable per-session value verified on state-changing
+requests</td>
+</tr>
+<tr class="even">
+<td>Buffer overflow</td>
+<td>Writing past the end of a fixed-size memory area</td>
+</tr>
+<tr class="odd">
+<td>Race condition / TOC/TOU</td>
+<td>Flaw caused by timing between check and use</td>
+</tr>
+<tr class="even">
+<td>SAST / DAST / SCA</td>
+<td>Static code testing / testing a running app / third-party component
+analysis</td>
+</tr>
+<tr class="odd">
+<td>SBOM</td>
+<td>Inventory of components in a piece of software</td>
+</tr>
+<tr class="even">
+<td>False positive / false negative</td>
+<td>Reported flaw that does not exist / real flaw not reported</td>
+</tr>
+<tr class="odd">
+<td>Compensating control</td>
+<td>Alternative control that reduces risk when the primary fix is not
+possible</td>
+</tr>
+<tr class="even">
+<td>Exception</td>
+<td>Formal, time-limited, risk-owner-approved acceptance of a known
+vulnerability</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="717-summary">7.17 Summary</h3>
+<ul>
+<li>Vulnerabilities come in many types (OS, application, web, hardware,
+virtualisation, cloud, supply chain, cryptographic, misconfiguration,
+mobile, zero-day); defenders control them, not the threats.</li>
+<li>The OWASP Top 10:2025 groups web risks into ten categories, led by
+Broken Access Control and Security Misconfiguration, with new categories
+for supply chain failures and exceptional conditions.</li>
+<li>Injection is fixed with parameterised queries and allow-list
+validation; XSS with output encoding and CSP; CSRF with anti-CSRF tokens
+and SameSite cookies; memory flaws with memory-safe languages and bounds
+checking; race conditions with atomic operations.</li>
+<li>Vulnerability management is a cycle: identify, analyse, prioritise,
+remediate, validate, report.</li>
+<li>CVSS measures severity, not risk; read the vector and note who
+scored it.</li>
+<li>Prioritise with KEV, EPSS, exposure and asset criticality; for
+actively exploited flaws, patch and hunt.</li>
+<li>Exceptions need an owner, compensating controls and an expiry
+date.</li>
+</ul>
+<h2 id="references">References</h2>
+<p>Center for Internet Security. (2024). <em>CIS Critical Security
+Controls</em> (Version 8.1). <a
+href="https://www.cisecurity.org/controls/v8-1">https://www.cisecurity.org/controls/v8-1</a></p>
+<p>CompTIA. (2023). <em>CompTIA Security+ SY0-701 exam objectives</em>
+(Version 5.0). <a
+href="https://www.comptia.org/certifications/security">https://www.comptia.org/certifications/security</a></p>
+<p>CVE Program. (n.d.). <em>About the CVE program</em>. Retrieved
+October 10, 2026, from <a
+href="https://www.cve.org/About/Overview">https://www.cve.org/About/Overview</a></p>
+<p>Cybersecurity and Infrastructure Security Agency. (n.d.). <em>Known
+exploited vulnerabilities catalog</em>. Retrieved October 10, 2026, from
+<a
+href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">https://www.cisa.gov/known-exploited-vulnerabilities-catalog</a></p>
+<p>Cybersecurity and Infrastructure Security Agency. (2021). <em>BOD
+22-01: Reducing the significant risk of known exploited
+vulnerabilities</em>. <a
+href="https://www.cisa.gov/news-events/directives/bod-22-01-reducing-significant-risk-known-exploited-vulnerabilities">https://www.cisa.gov/news-events/directives/bod-22-01-reducing-significant-risk-known-exploited-vulnerabilities</a></p>
+<p>Cybersecurity and Infrastructure Security Agency, &amp; Federal
+Bureau of Investigation. (2023). <em>#StopRansomware: CL0P ransomware
+gang exploits CVE-2023-34362 MOVEit vulnerability</em> (Advisory
+AA23-158A). <a
+href="https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-158a">https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-158a</a></p>
+<p>Cybersecurity and Infrastructure Security Agency, National Security
+Agency, Federal Bureau of Investigation, et al. (2023, December 6).
+<em>The case for memory safe roadmaps</em> (Co-authored with the
+Australian Signals Directorate's Australian Cyber Security Centre,
+Canadian Centre for Cyber Security, UK National Cyber Security Centre,
+New Zealand NCSC and CERT NZ). <a
+href="https://www.cisa.gov/resources-tools/resources/case-memory-safe-roadmaps">https://www.cisa.gov/resources-tools/resources/case-memory-safe-roadmaps</a></p>
+<p>FIRST. (2019). <em>Common Vulnerability Scoring System v3.1:
+Specification document</em>. <a
+href="https://www.first.org/cvss/v3.1/specification-document">https://www.first.org/cvss/v3.1/specification-document</a></p>
+<p>FIRST. (2023). <em>Common Vulnerability Scoring System v4.0:
+Specification document</em>. <a
+href="https://www.first.org/cvss/v4.0/specification-document">https://www.first.org/cvss/v4.0/specification-document</a></p>
+<p>FIRST. (n.d.). <em>Exploit Prediction Scoring System (EPSS)</em>.
+Retrieved October 10, 2026, from <a
+href="https://www.first.org/epss/">https://www.first.org/epss/</a></p>
+<p>Kimminich, B. (n.d.-a). <em>Pwning OWASP Juice Shop</em> (Companion
+guide). Retrieved October 10, 2026, from <a
+href="https://pwning.owasp-juice.shop/companion-guide/latest/part1/categories.html">https://pwning.owasp-juice.shop/companion-guide/latest/part1/categories.html</a></p>
+<p>Kimminich, B. (n.d.-b). <em>bkimminich/juice-shop</em> [Docker
+image]. Docker Hub. Retrieved October 10, 2026, from <a
+href="https://hub.docker.com/r/bkimminich/juice-shop">https://hub.docker.com/r/bkimminich/juice-shop</a></p>
+<p>MITRE. (n.d.). <em>CWE: Common Weakness Enumeration</em>. Retrieved
+October 10, 2026, from <a
+href="https://cwe.mitre.org/">https://cwe.mitre.org/</a></p>
+<p>National Institute of Standards and Technology. (n.d.-a).
+<em>CVE-2021-44228 detail</em>. National Vulnerability Database.
+Retrieved October 10, 2026, from <a
+href="https://nvd.nist.gov/vuln/detail/CVE-2021-44228">https://nvd.nist.gov/vuln/detail/CVE-2021-44228</a></p>
+<p>National Institute of Standards and Technology. (n.d.-b).
+<em>CVE-2014-0160 detail</em>. National Vulnerability Database.
+Retrieved October 10, 2026, from <a
+href="https://nvd.nist.gov/vuln/detail/CVE-2014-0160">https://nvd.nist.gov/vuln/detail/CVE-2014-0160</a></p>
+<p>National Institute of Standards and Technology. (n.d.-c).
+<em>CVE-2017-0144 detail</em>. National Vulnerability Database.
+Retrieved October 10, 2026, from <a
+href="https://nvd.nist.gov/vuln/detail/CVE-2017-0144">https://nvd.nist.gov/vuln/detail/CVE-2017-0144</a></p>
+<p>National Institute of Standards and Technology. (n.d.-d).
+<em>CVE-2023-34362 detail</em>. National Vulnerability Database.
+Retrieved October 10, 2026, from <a
+href="https://nvd.nist.gov/vuln/detail/CVE-2023-34362">https://nvd.nist.gov/vuln/detail/CVE-2023-34362</a></p>
+<p>National Institute of Standards and Technology. (n.d.-e).
+<em>CVE-2024-3400 detail</em>. National Vulnerability Database.
+Retrieved October 10, 2026, from <a
+href="https://nvd.nist.gov/vuln/detail/CVE-2024-3400">https://nvd.nist.gov/vuln/detail/CVE-2024-3400</a></p>
+<p>National Institute of Standards and Technology. (n.d.-f).
+<em>CVE-2023-4966 detail</em>. National Vulnerability Database.
+Retrieved October 10, 2026, from <a
+href="https://nvd.nist.gov/vuln/detail/CVE-2023-4966">https://nvd.nist.gov/vuln/detail/CVE-2023-4966</a></p>
+<p>National Institute of Standards and Technology. (n.d.-g).
+<em>Vulnerability metrics</em>. National Vulnerability Database.
+Retrieved October 10, 2026, from <a
+href="https://nvd.nist.gov/vuln-metrics/cvss">https://nvd.nist.gov/vuln-metrics/cvss</a></p>
+<p>OWASP Cheat Sheet Series. (n.d.-a). <em>Cross-site request forgery
+prevention cheat sheet</em>. Retrieved October 10, 2026, from <a
+href="https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html">https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html</a></p>
+<p>OWASP Cheat Sheet Series. (n.d.-b). <em>Cross site scripting
+prevention cheat sheet</em>. Retrieved October 10, 2026, from <a
+href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html</a></p>
+<p>OWASP Cheat Sheet Series. (n.d.-c). <em>SQL injection prevention
+cheat sheet</em>. Retrieved October 10, 2026, from <a
+href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html</a></p>
+<p>OWASP Foundation. (2025). <em>OWASP Top 10:2025</em>. <a
+href="https://owasp.org/Top10/2025/">https://owasp.org/Top10/2025/</a></p>
+<p>Tenable. (2023, June 1). <em>CVE-2023-34362: MOVEit Transfer critical
+zero-day vulnerability exploited in the wild</em>. <a
+href="https://www.tenable.com/blog/cve-2023-34362-moveit-transfer-critical-zero-day-vulnerability-exploited-in-the-wild">https://www.tenable.com/blog/cve-2023-34362-moveit-transfer-critical-zero-day-vulnerability-exploited-in-the-wild</a></p>
+<p>Souppaya, M., &amp; Scarfone, K. (2022). <em>Guide to enterprise
+patch management planning: Preventive maintenance for technology</em>
+(NIST Special Publication 800-40 Rev. 4). National Institute of
+Standards and Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-40r4">https://doi.org/10.6028/NIST.SP.800-40r4</a></p>
+<p>Souppaya, M., Scarfone, K., &amp; Dodson, D. (2022). <em>Secure
+Software Development Framework (SSDF) version 1.1</em> (NIST Special
+Publication 800-218). National Institute of Standards and Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-218">https://doi.org/10.6028/NIST.SP.800-218</a></p>
+<p>United Arab Emirates. (2021). <em>Federal Decree-Law No. 34 of 2021
+on combatting rumours and cybercrimes</em>. <a
+href="https://uaelegislation.gov.ae/en/legislations/1526">https://uaelegislation.gov.ae/en/legislations/1526</a></p>
+<nav class="pn" aria-label="Lessons"><a href="S06-lab.html">← Lab 06 — Shared Responsibility, Classification and Backup &amp; Restore</a><a href="S07-lab.html">Lab 07 — Vulnerability Management in Practice →</a></nav></main></body></html>

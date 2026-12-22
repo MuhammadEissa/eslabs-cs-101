@@ -1,0 +1,6 @@
+id,risk,likelihood,impact,inherent_rating,proposed_treatment
+D1,Patient records exposed via misconfigured cloud bucket,High,High,Critical,mitigate
+D2,Ransomware encrypts on-prem file server,Medium,High,High,mitigate
+D3,Lost unencrypted laptop with patient data,Medium,Medium,Medium,mitigate
+D4,Third-party billing vendor breach,Low,High,Medium,transfer
+D5,Insider misuse of admin access,Low,High,Medium,mitigate

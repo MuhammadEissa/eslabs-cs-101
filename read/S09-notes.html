@@ -1,0 +1,967 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Session 09 notes | Cybersecurity 101</title><meta name="description" content="Session 09: Incident Response &amp; Forensics"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/09-incident-response-forensics/notes.md">View on GitHub</a></div></div><main><p class="ses">Session 09: Incident Response &amp; Forensics</p><h1>Session 09 notes</h1><h2 id="overview">Overview</h2>
+<p>This session teaches learners what happens after a security alert
+turns out to be real. It covers the incident response (IR) lifecycle
+used by CompTIA, the newer NIST SP 800-61 Rev. 3 model built on the NIST
+Cybersecurity Framework (CSF) 2.0, playbooks, threat hunting, root cause
+analysis, the basics of digital forensics (order of volatility, legal
+hold, chain of custody, acquisition, preservation, e-discovery), and how
+incident response connects to business continuity and disaster recovery
+(BC/DR). Learners finish with a ransomware tabletop exercise set in a
+fictional UAE company, where they build an incident timeline, fill in a
+chain-of-custody form and hash evidence files.</p>
+<ul>
+<li><strong>SY0-701 objectives covered:</strong> 4.8 (Explain
+appropriate incident response activities), 4.9 (Given a scenario, use
+data sources to support an investigation), 3.4 (Explain the importance
+of resilience and recovery in security architecture); BIA metrics (RTO,
+RPO, MTTR, MTBF) are listed under 5.2 and are previewed here.</li>
+<li><strong>NICE work roles (introductory):</strong> PD-WRL-003 Incident
+Response; PD-WRL-002 Digital Forensics; PD-WRL-001 Defensive
+Cybersecurity; PD-WRL-006 Threat Analysis (Petersen et al., 2020; NICE
+Framework Components v2.2.0, NIST, 2026).</li>
+<li><strong>Course learning outcomes:</strong> CLO6 (primary), CLO5
+(supporting).</li>
+</ul>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this session, learners will be able to:</p>
+<ul>
+<li><strong>9.1</strong> <strong>Sequence</strong> the seven phases of
+the CompTIA incident response process and <strong>compare</strong> them
+with the NIST SP 800-61 Rev. 3 model based on the CSF 2.0
+Functions.</li>
+<li><strong>9.2</strong> <strong>Select</strong> appropriate
+containment, eradication and recovery actions for a given incident
+scenario, including ransomware.</li>
+<li><strong>9.3</strong> <strong>Explain</strong> threat hunting, root
+cause analysis and the role of playbooks and tabletop exercises in
+improving response.</li>
+<li><strong>9.4</strong> <strong>Apply</strong> digital forensics
+principles (order of volatility, chain of custody, legal hold, hashing
+for integrity) to collect and preserve evidence.</li>
+<li><strong>9.5</strong> <strong>Relate</strong> incident response to
+business continuity and disaster recovery using RTO, RPO and the
+business impact analysis.</li>
+<li><strong>9.6</strong> <strong>Construct</strong> an incident timeline
+and chain-of-custody record during a simulated incident.</li>
+</ul>
+<h2 id="91-what-is-a-security-incident">9.1 What is a security
+incident?</h2>
+<p>An <strong>event</strong> is any observable occurrence in a system or
+network: a user logs in, a file is saved, a firewall drops a packet. An
+<strong>alert</strong> is an event that a tool has flagged as
+potentially important. A <strong>security incident</strong> is an
+occurrence that actually or imminently jeopardises the confidentiality,
+integrity or availability (CIA) of information or a system, or that
+breaks security policy (Nelson et al., 2025). Most events are not
+incidents, and many alerts turn out to be false positives. Part of the
+responder's job is to decide which is which.</p>
+<p>Examples of incidents:</p>
+<ul>
+<li>Ransomware encrypts file servers.</li>
+<li>An attacker logs in with a stolen password and downloads customer
+data.</li>
+<li>An employee emails a spreadsheet of patient records to a personal
+address.</li>
+<li>A distributed denial-of-service (DDoS) attack takes the public
+website offline.</li>
+</ul>
+<p>Not every incident is a <strong>breach</strong>. A breach usually
+means that protected data (for example personal data) was accessed or
+disclosed without authorisation. A breach can trigger legal notification
+duties, which Session 10 covers under the UAE Personal Data Protection
+Law (PDPL). Because of those legal consequences, responders should be
+careful with the word "breach" in writing until legal counsel has
+confirmed it.</p>
+<h2 id="92-why-incident-response-must-be-prepared-in-advance">9.2 Why
+incident response must be prepared in advance</h2>
+<p>Incidents happen under time pressure, with incomplete information,
+often out of hours. Decisions made in panic tend to destroy evidence,
+alert the attacker, or restore systems that are still infected. NIST
+notes that incidents today "occur frequently and cause far more damage"
+than when the earlier guidance was written, and that recovery "often
+takes weeks or months" (Nelson et al., 2025). The answer is preparation:
+an approved IR policy, a plan, a trained team, contact lists, tools, and
+practised playbooks.</p>
+<p>An <strong>incident response plan (IRP)</strong> typically
+contains:</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Element</th>
+<th>What it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scope and definitions</td>
+<td>What counts as an incident? What severity levels exist?</td>
+</tr>
+<tr class="even">
+<td>Roles and responsibilities</td>
+<td>Who leads? Who decides to shut systems down? Who talks to regulators
+and media?</td>
+</tr>
+<tr class="odd">
+<td>Communication plan</td>
+<td>Internal escalation, out-of-band channels, external parties (law
+enforcement, regulator, insurer, customers)</td>
+</tr>
+<tr class="even">
+<td>Severity/priority matrix</td>
+<td>How quickly must we respond to a "critical" versus a "low"
+incident?</td>
+</tr>
+<tr class="odd">
+<td>Playbooks</td>
+<td>Step-by-step actions for common incident types</td>
+</tr>
+<tr class="even">
+<td>Evidence handling</td>
+<td>How to collect, hash, store and transfer evidence</td>
+</tr>
+<tr class="odd">
+<td>Testing and review</td>
+<td>How often the plan is exercised and updated</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <strong>computer security incident response team (CSIRT)</strong>
+is the group that executes the plan. In a small organisation it may be
+two IT staff plus an external retainer; in a bank it may be a dedicated
+team inside the security operations centre (SOC). Non-technical members
+matter just as much: legal, human resources (HR), communications, the
+data protection officer (DPO), and senior management who can authorise
+business decisions.</p>
+<h2 id="93-the-comptia-incident-response-process-sy0-701">9.3 The
+CompTIA incident response process (SY0-701)</h2>
+<p>The Security+ SY0-701 objectives list seven activities in the
+incident response process (CompTIA, 2023). Learn them in order; exam
+questions often ask "what should the analyst do NEXT?"</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Phase</th>
+<th>Key activities</th>
+<th>Typical outputs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><strong>Preparation</strong></td>
+<td>Policy, plan, team, training, tools, jump bag, contact lists,
+logging, baselines, playbooks</td>
+<td>Approved IRP, trained staff, ready tools</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><strong>Detection</strong></td>
+<td>Monitoring alerts (security information and event management (SIEM),
+endpoint detection and response (EDR), intrusion detection system
+(IDS)), user reports, threat intelligence, external notifications</td>
+<td>A ticket or case opened</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><strong>Analysis</strong></td>
+<td>Validate the alert, determine scope, severity and impact, identify
+indicators of compromise (IOCs)</td>
+<td>Confirmed incident, severity rating, initial scope</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><strong>Containment</strong></td>
+<td>Stop the spread: isolate hosts, disable accounts, block IPs/domains,
+segment networks</td>
+<td>Damage limited, evidence preserved</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><strong>Eradication</strong></td>
+<td>Remove the cause: delete malware, close the vulnerability, remove
+persistence, reset credentials</td>
+<td>Clean environment</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><strong>Recovery</strong></td>
+<td>Restore systems from known-good backups, rebuild, monitor closely,
+return to normal operations</td>
+<td>Services restored and validated</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td><strong>Lessons learned</strong></td>
+<td>Post-incident review, root cause analysis, update plans, controls
+and training</td>
+<td>Report, action plan</td>
+</tr>
+</tbody>
+</table></div>
+<p>A few points that learners often miss:</p>
+<ul>
+<li><strong>Containment comes before eradication.</strong> If you delete
+malware from one machine while it is still spreading to ten others, you
+have not solved the problem. First stop the bleeding.</li>
+<li><strong>Containment has trade-offs.</strong> Pulling the network
+cable stops the spread but may also stop the business and alert the
+attacker. Isolation through the endpoint detection and response (EDR)
+console keeps the machine powered on (preserving memory evidence) while
+cutting it off from the network.</li>
+<li><strong>Recovery is not "turn it back on".</strong> It includes
+validating that restored systems are clean, patched and monitored,
+because attackers frequently return through the same weakness.</li>
+<li><strong>Lessons learned is not optional.</strong> It is the phase
+that makes the next incident smaller.</li>
+</ul>
+<h2 id="94-the-nist-sp-800-61-rev-3-model-and-csf-20">9.4 The NIST SP
+800-61 Rev. 3 model and CSF 2.0</h2>
+<p>For more than a decade, the best-known incident handling guide was
+NIST SP 800-61 Rev. 2 (2012), with its four-phase lifecycle:
+Preparation; Detection &amp; Analysis; Containment, Eradication &amp;
+Recovery; and Post-Incident Activity. In April 2025 NIST published
+<strong>SP 800-61 Rev. 3</strong>, <em>Incident Response Recommendations
+and Considerations for Cybersecurity Risk Management: A CSF 2.0
+Community Profile</em>, which supersedes Rev. 2 (Nelson et al.,
+2025).</p>
+<p>Rev. 3 is written as a <strong>CSF 2.0 Community Profile</strong>.
+Instead of a separate lifecycle, it shows how incident response fits
+into all six CSF 2.0 Functions (National Institute of Standards and
+Technology [NIST], 2024):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>CSF 2.0 Function</th>
+<th>Role in the Rev. 3 model</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Govern (GV)</strong></td>
+<td>Preparation: strategy, policy, roles, oversight</td>
+</tr>
+<tr class="even">
+<td><strong>Identify (ID)</strong></td>
+<td>Preparation: know your assets and risks (except the Improvement
+category, see below)</td>
+</tr>
+<tr class="odd">
+<td><strong>Protect (PR)</strong></td>
+<td>Preparation: safeguards that reduce incidents</td>
+</tr>
+<tr class="even">
+<td><strong>Detect (DE)</strong></td>
+<td>Incident response: find and analyse possible incidents</td>
+</tr>
+<tr class="odd">
+<td><strong>Respond (RS)</strong></td>
+<td>Incident response: manage, analyse, contain, eradicate,
+communicate</td>
+</tr>
+<tr class="even">
+<td><strong>Recover (RC)</strong></td>
+<td>Incident response: restore assets and operations, communicate
+recovery</td>
+</tr>
+<tr class="odd">
+<td><em>Improvement category (ID.IM), part of Identify — not a seventh
+Function</em></td>
+<td>Continuous improvement layer: lessons from all six Functions feed
+back into all of them</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the Rev. 3 figure, Govern, Identify and Protect sit at the bottom
+as preparation; Detect, Respond and Recover sit at the top as incident
+response; and the Identify Improvement category (ID.IM) sits in the
+middle, connecting everything (Nelson et al., 2025). The message is that
+incident response is not a separate island but part of everyday
+cybersecurity risk management. NIST explains the change by noting that
+the old model assumed incidents were rare and solved within a day or
+two, which no longer matches reality (Nelson et al., 2025).</p>
+<p><strong>How to use both models:</strong> for the Security+ exam, use
+the CompTIA seven-phase list. In the workplace, especially when talking
+to management or auditors who use CSF 2.0, map your activities to the
+CSF Functions. They are compatible: CompTIA's Preparation maps to
+Govern/Identify/Protect, Detection and Analysis map mainly to Detect
+(with incident analysis, RS.AN, continuing under Respond), Containment
+and Eradication map to Respond, Recovery maps to Recover, and Lessons
+Learned maps to Improvement.</p>
+<h2 id="95-detection-and-analysis-severity-and-scope">9.5 Detection and
+analysis: severity and scope</h2>
+<p>Detection sources include security information and event management
+(SIEM) alerts, EDR alerts, intrusion detection system (IDS) alerts, data
+loss prevention (DLP) alerts, users reporting strange behaviour, threat
+intelligence feeds, and external parties such as a regulator, a partner,
+or even the attacker's ransom note.</p>
+<p>During <strong>analysis</strong> the responder asks:</p>
+<ol type="1">
+<li><strong>Is it real?</strong> Rule out false positives by checking
+the raw logs, not only the alert.</li>
+<li><strong>What is affected?</strong> Which hosts, accounts, data and
+business services?</li>
+<li><strong>How did it start?</strong> Identify the initial access
+vector if possible (phishing, exposed remote desktop, unpatched
+VPN).</li>
+<li><strong>Is it still happening?</strong> Active attacker activity
+raises severity.</li>
+<li><strong>What is the business impact?</strong> Use the asset
+criticality and data classification from Sessions 6 and 10.</li>
+</ol>
+<p>Session 8's data sources come back here (SY0-701 4.9): firewall logs,
+application logs, endpoint logs, operating system logs, IDS/IPS logs,
+network logs, metadata (for example email headers), vulnerability scans,
+automated reports, dashboards and packet captures (CompTIA, 2023). A
+good analyst correlates several sources. For example, a suspicious login
+in the virtual private network (VPN) log + a new administrator account
+in the Windows Security log + a large outbound transfer in the firewall
+log together tell a much stronger story than any single alert.</p>
+<p>A simple <strong>severity matrix</strong> helps teams act
+consistently:</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Severity</th>
+<th>Example</th>
+<th>Target initial response</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Critical</td>
+<td>Ransomware spreading across servers; confirmed data exfiltration of
+sensitive data</td>
+<td>Immediate, 24/7</td>
+</tr>
+<tr class="even">
+<td>High</td>
+<td>Compromised privileged account, no confirmed exfiltration yet</td>
+<td>Within 1 hour</td>
+</tr>
+<tr class="odd">
+<td>Medium</td>
+<td>Malware blocked on a single workstation, contained</td>
+<td>Same business day</td>
+</tr>
+<tr class="even">
+<td>Low</td>
+<td>Policy violation with no data impact</td>
+<td>Within agreed period</td>
+</tr>
+</tbody>
+</table></div>
+<p>The times above are an illustration. Each organisation sets its own
+targets in its IR policy.</p>
+<h2 id="96-containment-eradication-and-recovery-in-practice">9.6
+Containment, eradication and recovery in practice</h2>
+<p><strong>Containment strategies</strong> (choose based on the incident
+and business impact):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Strategy</th>
+<th>Example</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Isolation</td>
+<td>EDR network isolation of an infected laptop</td>
+<td>Keeps memory for forensics; user cannot work</td>
+</tr>
+<tr class="even">
+<td>Segmentation</td>
+<td>Block traffic between the infected virtual LAN (VLAN) and the server
+VLAN</td>
+<td>May disrupt legitimate services</td>
+</tr>
+<tr class="odd">
+<td>Account action</td>
+<td>Disable a compromised account, revoke sessions and tokens</td>
+<td>Legitimate user locked out</td>
+</tr>
+<tr class="even">
+<td>Blocking</td>
+<td>Block command-and-control (C2) domains and IPs at the
+firewall/DNS</td>
+<td>Attacker may switch infrastructure</td>
+</tr>
+<tr class="odd">
+<td>Shutdown</td>
+<td>Power off a server</td>
+<td>Stops damage but loses volatile evidence (memory)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Eradication</strong> removes the attacker's foothold: delete
+malware and persistence mechanisms (scheduled tasks, services, registry
+run keys), patch the exploited vulnerability, remove attacker-created
+accounts, reset passwords, and for serious compromises of identity
+systems, rotate privileged and service account credentials. Rebuilding
+from a trusted image is often safer than "cleaning" a heavily
+compromised machine.</p>
+<p><strong>Recovery</strong> restores from known-good backups, brings
+systems back in priority order (most critical business service first),
+validates integrity, and applies heightened monitoring for a period
+afterwards because re-infection is common.</p>
+<p><strong>Ransomware-specific notes:</strong></p>
+<ul>
+<li>Never assume the encrypted systems are the only affected systems;
+modern ransomware operators often steal data first ("double
+extortion").</li>
+<li>Check backups <strong>before</strong> you need them: are they
+offline or immutable, and were they also encrypted?</li>
+<li>Payment decisions are business, legal and ethical decisions, not
+technical ones. Payment does not guarantee recovery or deletion of
+stolen data. Organisations should involve legal counsel and law
+enforcement. This course does not state a UAE-specific rule on ransom
+payments; check current guidance from your sector regulator and legal
+counsel before advising on payment.</li>
+</ul>
+<h2 id="97-playbooks-and-runbooks">9.7 Playbooks and runbooks</h2>
+<p>A <strong>playbook</strong> is a documented, step-by-step response
+for a specific incident type, such as phishing, ransomware, lost laptop,
+or business email compromise (BEC). A <strong>runbook</strong> is
+usually more technical and narrower, describing exactly how to perform
+one task (for example, "how to isolate a host in our EDR") and is often
+automated by security orchestration, automation and response (SOAR)
+tools (Session 8).</p>
+<p>A good playbook includes: trigger conditions, severity criteria,
+roles, decision points (for example "is customer data involved? if yes,
+notify DPO"), containment steps, evidence to collect, communication
+templates, and closure criteria. Playbooks reduce errors and make junior
+analysts productive quickly, but they must be reviewed after every major
+incident.</p>
+<h2 id="98-training-and-testing-tabletop-exercises-and-simulations">9.8
+Training and testing: tabletop exercises and simulations</h2>
+<p>SY0-701 4.8 lists <strong>training</strong> and two
+<strong>testing</strong> methods, tabletop exercises and simulations
+(CompTIA, 2023):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>What it is</th>
+<th>Cost/effort</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Tabletop exercise (TTX)</strong></td>
+<td>Discussion-based. Participants sit together and talk through a
+scenario presented as a series of "injects" (new pieces of information).
+No systems are touched.</td>
+<td>Low</td>
+</tr>
+<tr class="even">
+<td><strong>Simulation</strong></td>
+<td>Participants perform actions in a realistic but controlled
+environment (for example, a phishing simulation or a cyber range).</td>
+<td>Medium</td>
+</tr>
+<tr class="odd">
+<td><strong>Training</strong></td>
+<td>Formal learning for responders and staff on their roles and
+tools.</td>
+<td>Varies</td>
+</tr>
+</tbody>
+</table></div>
+<p>NIST SP 800-84 describes tabletop exercises as discussion-based
+sessions where team members meet to discuss their roles and responses to
+a particular emergency situation, guided by a facilitator (Grance et
+al., 2006). The U.S. Cybersecurity and Infrastructure Security Agency
+(CISA) also publishes free tabletop exercise packages that organisations
+can adapt (Cybersecurity and Infrastructure Security Agency [CISA],
+n.d.). A tabletop reveals gaps cheaply: unclear decision authority,
+missing phone numbers, unrealistic recovery assumptions. That is exactly
+what you will practise in Lab 9.</p>
+<h2 id="99-threat-hunting">9.9 Threat hunting</h2>
+<p>Traditional detection waits for an alert. <strong>Threat
+hunting</strong> is proactive: analysts assume an attacker may already
+be inside and search for evidence that the tools missed. Hunts usually
+start from a <strong>hypothesis</strong>, for example: "If an attacker
+used stolen credentials for remote access, we would see logins from
+unusual countries or at unusual hours for administrative accounts."</p>
+<p>Typical hunt inputs:</p>
+<ul>
+<li>Threat intelligence (new IOCs, adversary tactics reported for your
+sector).</li>
+<li>MITRE ATT&amp;CK techniques (MITRE, n.d.) — for example, hunting for
+T1053 Scheduled Task/Job persistence.</li>
+<li>Baselines of normal behaviour, so deviations stand out.</li>
+</ul>
+<p>A successful hunt either finds an incident (which then enters the IR
+process) or improves detection by creating a new SIEM rule. Either
+outcome has value. Threat hunting connects to the NICE work role
+PD-WRL-006 Threat Analysis.</p>
+<h2 id="910-root-cause-analysis">9.10 Root cause analysis</h2>
+<p><strong>Root cause analysis (RCA)</strong> asks why the incident was
+possible, not only what happened. A simple and effective method is the
+<strong>5 Whys</strong>:</p>
+<blockquote>
+<p>The file server was encrypted. <strong>Why?</strong> Ransomware ran
+with domain administrator rights. <strong>Why?</strong> The attacker
+obtained a domain admin password. <strong>Why?</strong> A domain admin
+logged in to a compromised workstation, leaving credentials in memory.
+<strong>Why?</strong> Administrators use their privileged accounts for
+daily work. <strong>Why?</strong> No privileged access management (PAM)
+policy or tiered administration was in place.</p>
+</blockquote>
+<p>The root cause here is a process and governance gap (no PAM, Session
+4), not "the ransomware". Fixing only the technical symptom (removing
+the malware) leaves the organisation exposed to the next attacker. RCA
+findings feed directly into the lessons-learned report and the risk
+register (Session 10).</p>
+<h2 id="911-digital-forensics-fundamentals">9.11 Digital forensics
+fundamentals</h2>
+<p><strong>Digital forensics</strong> is the collection, examination,
+analysis and reporting of digital data in a way that preserves its
+integrity so that findings can be trusted and, where necessary,
+presented in legal or disciplinary proceedings (Kent et al., 2006). NIST
+SP 800-86 describes four basic phases: <strong>collection, examination,
+analysis, reporting</strong> (Kent et al., 2006). ISO/IEC 27037:2012
+provides international guidelines for identifying, collecting, acquiring
+and preserving digital evidence (International Organization for
+Standardization [ISO], 2012).</p>
+<p>The SY0-701 forensic concepts (CompTIA, 2023):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Concept</th>
+<th>Meaning</th>
+<th>Practical example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Legal hold</strong></td>
+<td>A formal instruction to preserve all data relevant to a legal
+matter; normal deletion and retention schedules are suspended</td>
+<td>Legal tells IT to stop auto-deleting a former employee's
+mailbox</td>
+</tr>
+<tr class="even">
+<td><strong>Chain of custody</strong></td>
+<td>A documented, unbroken record of who collected, handled, transferred
+and stored each item of evidence, when, and why</td>
+<td>Form signed each time a hard disk changes hands</td>
+</tr>
+<tr class="odd">
+<td><strong>Acquisition</strong></td>
+<td>Collecting evidence in a forensically sound way, ideally creating a
+bit-for-bit image rather than working on the original</td>
+<td>Using a write blocker to image a disk</td>
+</tr>
+<tr class="even">
+<td><strong>Reporting</strong></td>
+<td>Documenting methods, findings and conclusions clearly and
+objectively</td>
+<td>Forensic report attached to the incident case</td>
+</tr>
+<tr class="odd">
+<td><strong>Preservation</strong></td>
+<td>Protecting evidence from change, loss or contamination, including
+secure storage and hashing</td>
+<td>Storing the image on encrypted, access-controlled media with its
+SHA-256 hash recorded</td>
+</tr>
+<tr class="even">
+<td><strong>E-discovery</strong></td>
+<td>The process of identifying, collecting and producing electronically
+stored information for legal proceedings</td>
+<td>Producing all emails matching search terms for a court case</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Hashing proves integrity.</strong> When you acquire evidence,
+you compute a cryptographic hash (for example SHA-256, from Session 3)
+of the original and of your copy. Matching hashes show the copy is
+identical. Recomputing the hash later proves the evidence has not
+changed since collection. If the hashes do not match, the evidence's
+reliability is in doubt.</p>
+<p><strong>Golden rules for first responders:</strong></p>
+<ol type="1">
+<li>Do not "look around" on a suspect machine unless instructed; every
+click changes timestamps.</li>
+<li>Document everything: time (with time zone), what you saw, what you
+did, who was present.</li>
+<li>Photograph screens and physical setups before touching them.</li>
+<li>Prefer isolation over shutdown when memory evidence may matter.</li>
+<li>Hand over to trained forensic staff for anything that may go to
+court.</li>
+</ol>
+<h2 id="912-order-of-volatility">9.12 Order of volatility</h2>
+<p>Some evidence disappears faster than other evidence. Request for
+Comments (RFC) 3227 recommends collecting the most volatile evidence
+first (Brezinski &amp; Killalea, 2002). The order it gives is:</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Order</th>
+<th>Evidence source</th>
+<th>Why volatile</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Registers, cache</td>
+<td>Changes in nanoseconds</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Routing table, Address Resolution Protocol (ARP) cache, process
+table, kernel statistics, memory (RAM)</td>
+<td>Lost at power-off; changes constantly</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Temporary file systems</td>
+<td>Cleared on reboot</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Disk</td>
+<td>Persists, but can be overwritten</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Remote logging and monitoring data relevant to the system</td>
+<td>May roll over based on retention</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Physical configuration, network topology</td>
+<td>Changes slowly</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Archival media (backups)</td>
+<td>Most stable</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Worked example:</strong> A server is suspected of running
+malware that exists only in memory ("fileless" malware). If an
+administrator reboots it "to be safe", the RAM contents (running
+processes, network connections, decrypted keys) are lost forever. The
+correct sequence is: isolate from the network, capture memory, record
+running processes and network connections, then image the disk, then
+collect relevant remote logs.</p>
+<p>Also remember <strong>time synchronisation</strong>: forensic
+timelines combine logs from many systems. If servers use different
+clocks or time zones (for example Coordinated Universal Time (UTC)
+versus Gulf Standard Time (GST), UTC+4), the timeline will be
+misleading. Always record the time zone and normalise times, usually to
+UTC.</p>
+<h2 id="913-business-continuity-and-disaster-recovery">9.13 Business
+continuity and disaster recovery</h2>
+<p>Incident response deals with the security event. <strong>Business
+continuity (BC)</strong> keeps critical business functions running
+during and after a disruption. <strong>Disaster recovery (DR)</strong>
+restores the IT systems that support those functions. In a major
+ransomware attack all three run in parallel.</p>
+<p>The <strong>business impact analysis (BIA)</strong> identifies
+critical processes and how long the business can survive without them.
+Key metrics (Swanson et al., 2010; CompTIA, 2023):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+<th>Example (clinic)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Recovery time objective (RTO)</strong></td>
+<td>Maximum acceptable time to restore a system after disruption</td>
+<td>Appointment system back within 4 hours</td>
+</tr>
+<tr class="even">
+<td><strong>Recovery point objective (RPO)</strong></td>
+<td>Maximum acceptable data loss measured in time</td>
+<td>No more than 1 hour of records lost, so back up at least hourly</td>
+</tr>
+<tr class="odd">
+<td><strong>Maximum tolerable downtime (MTD)</strong></td>
+<td>Total time after which the business suffers unacceptable harm</td>
+<td>24 hours without patient records</td>
+</tr>
+<tr class="even">
+<td><strong>Mean time to repair (MTTR)</strong></td>
+<td>Average time to fix a failed component</td>
+<td>2 hours</td>
+</tr>
+<tr class="odd">
+<td><strong>Mean time between failures (MTBF)</strong></td>
+<td>Average operating time between failures</td>
+<td>10,000 hours</td>
+</tr>
+</tbody>
+</table></div>
+<p>The RTO must be shorter than the MTD. Session 6 covered backup
+strategies (3-2-1, offline/immutable copies) and site types (hot, warm,
+cold); in an incident these choices determine how quickly you recover.
+SY0-701 3.4 also covers <strong>testing</strong> resilience: tabletop
+exercises, failover tests, simulations and parallel processing (CompTIA,
+2023).</p>
+<h2 id="914-communication-and-legal-considerations">9.14 Communication
+and legal considerations</h2>
+<p>During an incident, assume your normal email or chat platform may be
+compromised. Use an <strong>out-of-band</strong> channel agreed in
+advance (for example, a separate messaging group or phone bridge). Keep
+a <strong>need-to-know</strong> approach: rumours spread fast and may
+reach the attacker or the media.</p>
+<p>Possible external notifications:</p>
+<ul>
+<li><strong>Regulators</strong>, such as the UAE Data Office for
+personal data breaches under the PDPL, the Central Bank of the UAE
+(CBUAE) for licensed financial institutions, or the Department of Health
+– Abu Dhabi (DoH) for healthcare entities. Exact timelines and channels
+are covered in Session 10 and must be confirmed with legal counsel.</li>
+<li><strong>Law enforcement.</strong> In the UAE, cybercrime is
+addressed by Federal Decree-Law No. 34 of 2021 on Combatting Rumours and
+Cybercrimes, which took effect on 2 January 2022 (Clyde &amp; Co,
+2022).</li>
+<li><strong>Cyber insurers</strong>, who often require notification
+within a set time and may appoint their own response firm.</li>
+<li><strong>Customers and partners</strong>, usually through prepared,
+legally reviewed statements.</li>
+</ul>
+<h2 id="case-study-shamoon-at-saudi-aramco-2012">Case study: Shamoon at
+Saudi Aramco (2012)</h2>
+<p>On 15 August 2012, the Shamoon "wiper" malware was unleashed inside
+Saudi Aramco's network. It erased data on infected hard drives,
+replacing it with an image of a burning flag, and overwrote files so
+they could not be recovered. Over 30,000 Aramco computers were affected
+and had to be replaced. Aramco shut down its internal corporate network,
+disabling email and internet access, to stop the spread. Oil production
+and exploration systems were not affected because they ran on isolated
+networks. A group calling itself the "Cutting Sword of Justice" claimed
+responsibility; reports note the attack was launched by an insider with
+privileged access, and attribution has not been officially confirmed. On
+29 August 2012, account credentials (including the CEO's) were posted
+publicly, showing the attackers still had access weeks later. Aramco
+reported restoring its main internal services by the end of August
+(CCDCOE, n.d.).</p>
+<p><strong>IR lessons:</strong></p>
+<ol type="1">
+<li>Network segmentation between corporate IT and operational technology
+limited the business impact (Containment by design).</li>
+<li>A drastic containment action, disconnecting the corporate network,
+was chosen deliberately despite major business disruption.</li>
+<li>Eradication was incomplete while credentials were still in attacker
+hands; credential reset is part of eradication.</li>
+<li>Destructive attacks make offline backups and rebuild capability
+essential for Recovery.</li>
+</ol>
+<h2 id="915-common-mistakes">9.15 Common mistakes</h2>
+<ul>
+<li><strong>Rebooting or wiping first.</strong> Destroys volatile
+evidence and often the root cause. Isolate first.</li>
+<li><strong>Eradicating before containing.</strong> The attacker keeps
+spreading while you clean one host.</li>
+<li><strong>Skipping lessons learned</strong> because "everyone is
+tired". The same incident returns.</li>
+<li><strong>No time zone in notes.</strong> Timelines become unreliable;
+always record "GST (UTC+4)" or "UTC".</li>
+<li><strong>Working on original evidence.</strong> Always image and work
+on a copy; hash both.</li>
+<li><strong>Gaps in the chain of custody.</strong> An unsigned handover
+can make evidence inadmissible or unreliable.</li>
+<li><strong>Using compromised channels</strong> to discuss the
+response.</li>
+<li><strong>Calling something a "breach" in writing too early</strong>
+before legal review.</li>
+<li><strong>Restoring from backups without checking</strong> they are
+clean and not themselves encrypted or backdoored.</li>
+<li><strong>Treating the playbook as fixed.</strong> Playbooks must be
+updated after incidents and exercises.</li>
+</ul>
+<h2 id="916-key-terms">9.16 Key terms</h2>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Incident</td>
+<td>An occurrence that actually or imminently jeopardises CIA of
+information or systems, or violates policy</td>
+</tr>
+<tr class="even">
+<td>CSIRT</td>
+<td>Computer security incident response team</td>
+</tr>
+<tr class="odd">
+<td>IRP</td>
+<td>Incident response plan</td>
+</tr>
+<tr class="even">
+<td>Indicator of compromise (IOC)</td>
+<td>Artefact that suggests a system has been compromised (hash, IP,
+domain, file name)</td>
+</tr>
+<tr class="odd">
+<td>Containment</td>
+<td>Actions that limit the spread and impact of an incident</td>
+</tr>
+<tr class="even">
+<td>Eradication</td>
+<td>Removing the cause and the attacker's foothold</td>
+</tr>
+<tr class="odd">
+<td>Recovery</td>
+<td>Restoring systems and operations to normal, validated state</td>
+</tr>
+<tr class="even">
+<td>Lessons learned</td>
+<td>Post-incident review to improve future response</td>
+</tr>
+<tr class="odd">
+<td>Playbook</td>
+<td>Documented step-by-step response for a specific incident type</td>
+</tr>
+<tr class="even">
+<td>Tabletop exercise (TTX)</td>
+<td>Discussion-based exercise of a scenario using injects</td>
+</tr>
+<tr class="odd">
+<td>Inject</td>
+<td>New information given during an exercise to drive decisions</td>
+</tr>
+<tr class="even">
+<td>Threat hunting</td>
+<td>Proactive, hypothesis-driven search for undetected threats</td>
+</tr>
+<tr class="odd">
+<td>Root cause analysis (RCA)</td>
+<td>Method to identify the underlying reason an incident was
+possible</td>
+</tr>
+<tr class="even">
+<td>Chain of custody</td>
+<td>Documented record of evidence handling from collection to
+presentation</td>
+</tr>
+<tr class="odd">
+<td>Legal hold</td>
+<td>Instruction to preserve data relevant to legal matters</td>
+</tr>
+<tr class="even">
+<td>Order of volatility</td>
+<td>Collecting the most short-lived evidence first</td>
+</tr>
+<tr class="odd">
+<td>E-discovery</td>
+<td>Identifying and producing electronically stored information for
+legal proceedings</td>
+</tr>
+<tr class="even">
+<td>Write blocker</td>
+<td>Device or software that prevents writes to evidence media during
+acquisition</td>
+</tr>
+<tr class="odd">
+<td>BIA</td>
+<td>Business impact analysis</td>
+</tr>
+<tr class="even">
+<td>RTO / RPO / MTD</td>
+<td>Recovery time objective / recovery point objective / maximum
+tolerable downtime</td>
+</tr>
+<tr class="odd">
+<td>Out-of-band communication</td>
+<td>Communication channel separate from potentially compromised
+systems</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="917-summary">9.17 Summary</h2>
+<ul>
+<li>An incident threatens CIA or violates policy; not every alert is an
+incident and not every incident is a breach.</li>
+<li>CompTIA's seven phases: Preparation, Detection, Analysis,
+Containment, Eradication, Recovery, Lessons learned.</li>
+<li>NIST SP 800-61 Rev. 3 (April 2025) replaces the old lifecycle with a
+CSF 2.0 Community Profile: Govern, Identify and Protect prepare; Detect,
+Respond and Recover respond; ID.IM drives improvement.</li>
+<li>Contain before you eradicate; choose containment considering
+evidence and business impact.</li>
+<li>Playbooks standardise response; tabletop exercises test them
+cheaply.</li>
+<li>Threat hunting is proactive and hypothesis-driven; RCA finds the
+underlying cause.</li>
+<li>Forensics depends on order of volatility, hashing, documentation and
+an unbroken chain of custody.</li>
+<li>BIA metrics (RTO, RPO, MTD) connect incident response to business
+continuity and disaster recovery.</li>
+<li>Communicate out of band, involve legal early, and know your
+regulatory and law enforcement contacts.</li>
+</ul>
+<h2 id="references">References</h2>
+<p>Brezinski, D., &amp; Killalea, T. (2002). <em>Guidelines for evidence
+collection and archiving</em> (RFC 3227). Internet Engineering Task
+Force. <a
+href="https://www.rfc-editor.org/rfc/rfc3227"><span>https://www.rfc-editor.org/rfc/rfc3227</span></a></p>
+<p>CCDCOE. (n.d.). <em>Shamoon (2012)</em>. International Cyber Law:
+Interactive Toolkit. NATO Cooperative Cyber Defence Centre of
+Excellence. <a
+href="https://cyberlaw.ccdcoe.org/wiki/Shamoon_(2012)"><span>https://cyberlaw.ccdcoe.org/wiki/Shamoon_(2012)</span></a></p>
+<p>Clyde &amp; Co. (2022, March). <em>UAE updates cybercrime law</em>.
+<a
+href="https://www.clydeco.com/en/insights/2022/03/uae-updates-cybercrime-law"><span>https://www.clydeco.com/en/insights/2022/03/uae-updates-cybercrime-law</span></a></p>
+<p>CompTIA. (2023). <em>CompTIA Security+ SY0-701 certification exam
+objectives</em> (Version 5.0). <a
+href="https://www.comptia.org/certifications/security"><span>https://www.comptia.org/certifications/security</span></a></p>
+<p>Cybersecurity and Infrastructure Security Agency. (n.d.). <em>CISA
+tabletop exercise packages</em>. <a
+href="https://www.cisa.gov/resources-tools/services/cisa-tabletop-exercise-packages"><span>https://www.cisa.gov/resources-tools/services/cisa-tabletop-exercise-packages</span></a></p>
+<p>Grance, T., Nolan, T., Burke, K., Dudley, R., White, G., &amp; Good,
+T. (2006). <em>Guide to test, training, and exercise programs for IT
+plans and capabilities</em> (NIST Special Publication 800-84). National
+Institute of Standards and Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-84"><span>https://doi.org/10.6028/NIST.SP.800-84</span></a></p>
+<p>International Organization for Standardization. (2012). <em>ISO/IEC
+27037:2012 Information technology — Security techniques — Guidelines for
+identification, collection, acquisition and preservation of digital
+evidence</em>. <a
+href="https://www.iso.org/standard/44381.html"><span>https://www.iso.org/standard/44381.html</span></a></p>
+<p>Kent, K., Chevalier, S., Grance, T., &amp; Dang, H. (2006). <em>Guide
+to integrating forensic techniques into incident response</em> (NIST
+Special Publication 800-86). National Institute of Standards and
+Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-86"><span>https://doi.org/10.6028/NIST.SP.800-86</span></a></p>
+<p>MITRE. (n.d.). <em>MITRE ATT&amp;CK</em>. <a
+href="https://attack.mitre.org/"><span>https://attack.mitre.org/</span></a></p>
+<p>National Institute of Standards and Technology. (2024). <em>The NIST
+Cybersecurity Framework (CSF) 2.0</em> (NIST CSWP 29). <a
+href="https://doi.org/10.6028/NIST.CSWP.29"><span>https://doi.org/10.6028/NIST.CSWP.29</span></a></p>
+<p>National Institute of Standards and Technology. (2026, April 28).
+<em>NICE releases NICE Framework Components v2.2.0</em>. <a
+href="https://www.nist.gov/news-events/news/2026/04/nice-releases-nice-framework-components-v220"><span>https://www.nist.gov/news-events/news/2026/04/nice-releases-nice-framework-components-v220</span></a></p>
+<p>Nelson, A., Rekhi, S., Souppaya, M., &amp; Scarfone, K. (2025).
+<em>Incident response recommendations and considerations for
+cybersecurity risk management: A CSF 2.0 community profile</em> (NIST
+Special Publication 800-61 Rev. 3). National Institute of Standards and
+Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-61r3"><span>https://doi.org/10.6028/NIST.SP.800-61r3</span></a></p>
+<p>Petersen, R., Santos, D., Wetzel, K., Smith, M., &amp; Witte, G.
+(2020). <em>Workforce framework for cybersecurity (NICE Framework)</em>
+(NIST Special Publication 800-181 Rev. 1). National Institute of
+Standards and Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-181r1"><span>https://doi.org/10.6028/NIST.SP.800-181r1</span></a></p>
+<p>Swanson, M., Bowen, P., Phillips, A. W., Gallup, D., &amp; Lynes, D.
+(2010). <em>Contingency planning guide for federal information
+systems</em> (NIST Special Publication 800-34 Rev. 1). National
+Institute of Standards and Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-34r1"><span>https://doi.org/10.6028/NIST.SP.800-34r1</span></a></p>
+<nav class="pn" aria-label="Lessons"><a href="S08-lab.html">← Lab 08 — Log Investigation with Linux Tools and Splunk</a><a href="S09-lab.html">Lab 09 — Ransomware Tabletop Exercise, Timeline &amp; Chain of Custody →</a></nav></main></body></html>

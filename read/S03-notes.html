@@ -1,0 +1,652 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Session 03 notes | Cybersecurity 101</title><meta name="description" content="Session 03: Cryptography &amp; PKI"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/03-cryptography-pki/notes.md">View on GitHub</a></div></div><main><p class="ses">Session 03: Cryptography &amp; PKI</p><h1>Session 03 notes</h1><h2 id="overview">Overview</h2>
+<p>This session gives learners the working vocabulary and hands-on
+intuition of applied cryptography: what hashing, symmetric encryption
+and asymmetric encryption actually do, and when each is the right tool.
+It builds from the integrity and confidentiality goals of the CIA triad
+(Session 1) toward the systems that make everyday trust possible —
+digital signatures, certificates and the public key infrastructure (PKI)
+behind every HTTPS padlock. Learners finish able to reason about key
+exchange, salting, the chain of trust and certificate revocation, and to
+perform these operations themselves with OpenSSL. The session covers
+CompTIA Security+ SY0-701 objective 1.4 (cryptographic solutions) and
+supports NICE work roles PD-WRL-001 Defensive Cybersecurity and
+DD-WRL-001 Cybersecurity Architecture (introductory). It delivers course
+learning outcome CLO3 (apply cryptographic concepts using command-line
+tools).</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this session the learner can:</p>
+<ul>
+<li><strong>3.1</strong> Distinguish symmetric from asymmetric
+encryption and select the appropriate type for a given confidentiality
+or performance requirement.</li>
+<li><strong>3.2</strong> Explain how hashing and salting protect
+integrity and stored passwords, and identify weak versus strong hash
+functions.</li>
+<li><strong>3.3</strong> Describe how digital signatures provide
+integrity, authentication and non-repudiation using a key pair.</li>
+<li><strong>3.4</strong> Trace the chain of trust in a PKI, including
+certificate authorities (CAs), intermediate CAs, and the role of CRL and
+OCSP in revocation.</li>
+<li><strong>3.5</strong> Apply OpenSSL and hashing utilities to hash
+files, encrypt and decrypt data, generate an RSA key pair, sign and
+verify data, and inspect a website certificate chain.</li>
+<li><strong>3.6</strong> Compare data-protection techniques for data at
+rest and in transit, and classify obfuscation methods (steganography,
+tokenisation, masking).</li>
+</ul>
+<h2 id="1-why-cryptography-matters">1. Why cryptography matters</h2>
+<p>Cryptography is the mathematics of protecting information so that
+only authorised parties can read it, confirm it has not changed, and
+prove who produced it. Almost every control you will meet in this course
+relies on it: HTTPS, VPNs, disk encryption, password storage, software
+updates and digital certificates all stand on a small set of primitives.
+Security+ treats cryptography as foundational because a professional who
+misunderstands it tends to misuse it — choosing a reversible encoding
+where a one-way hash is needed, or trusting a certificate without
+understanding what the trust actually rests on.</p>
+<p>Three of the goals from Session 1 map directly onto cryptographic
+tools:</p>
+<ul>
+<li><strong>Confidentiality</strong> — keeping data secret — is provided
+by <strong>encryption</strong>.</li>
+<li><strong>Integrity</strong> — detecting change — is provided by
+<strong>hashing</strong> and, with authentication added, by
+<strong>digital signatures</strong>.</li>
+<li><strong>Non-repudiation</strong> — preventing a signer from later
+denying their action — is provided by <strong>digital
+signatures</strong>.</li>
+</ul>
+<p>A term to retire from the start: <em>encoding</em> (such as Base64)
+is not encryption. Encoding changes the representation of data for
+transport and uses no key; anyone can reverse it. Encryption requires a
+key and is designed to resist an adversary who knows the algorithm but
+not the key. This follows <strong>Kerckhoffs's principle</strong>: a
+system should remain secure even if everything about it except the key
+is public knowledge (Kerckhoffs, 1883). Modern cryptography is public
+and peer-reviewed; "security by obscurity" of the algorithm is a
+mistake.</p>
+<h2 id="2-symmetric-encryption">2. Symmetric encryption</h2>
+<p>In <strong>symmetric encryption</strong> the same secret key both
+encrypts and decrypts. It is fast and well suited to protecting large
+amounts of data — files, disks, database contents, the bulk payload of a
+network session.</p>
+<p>The dominant symmetric algorithm is the <strong>Advanced Encryption
+Standard (AES)</strong>, standardised by NIST in FIPS 197 (NIST, 2001).
+AES is a <strong>block cipher</strong>: it encrypts fixed-size 128-bit
+blocks and supports key sizes of 128, 192 or 256 bits. Because real
+messages are longer than one block, a <strong>mode of operation</strong>
+chains the blocks together. You should recognise:</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Mode</th>
+<th>Property</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ECB (Electronic Codebook)</td>
+<td>Each block encrypted independently</td>
+<td>Weak — identical plaintext blocks produce identical ciphertext,
+leaking patterns. Avoid.</td>
+</tr>
+<tr class="even">
+<td>CBC (Cipher Block Chaining)</td>
+<td>Each block XORed with the previous ciphertext</td>
+<td>Needs a random initialisation vector (IV); provides confidentiality
+but not integrity on its own.</td>
+</tr>
+<tr class="odd">
+<td>GCM (Galois/Counter Mode)</td>
+<td>Counter mode plus an authentication tag</td>
+<td>Provides both confidentiality and integrity (authenticated
+encryption). Preferred for TLS.</td>
+</tr>
+</tbody>
+</table></div>
+<p>AES is a block cipher, but a second family exists: the <strong>stream
+cipher</strong>, which encrypts data one byte or bit at a time by
+combining it with a pseudo-random keystream. The modern stream cipher
+you should recognise is <strong>ChaCha20</strong> (often paired with the
+Poly1305 authenticator as ChaCha20-Poly1305), favoured on mobile and
+low-power devices where it outperforms AES without hardware acceleration
+(IETF, 2018). The obsolete stream cipher <strong>RC4</strong> must not
+be used. As a rule of thumb: block ciphers (AES) suit files and disks;
+stream ciphers suit continuous real-time streams, though in practice
+AES-GCM dominates both.</p>
+<p>The practical weakness of symmetric encryption is <strong>key
+distribution</strong>: both parties need the same secret key, but how do
+they share it safely over an untrusted network without an eavesdropper
+capturing it? That problem is solved by asymmetric cryptography.</p>
+<p>A worked example makes the trade-off concrete. Imagine ten colleagues
+who must all exchange encrypted messages with one another. With
+symmetric-only keys, every <em>pair</em> needs its own shared secret,
+giving n(n−1)/2 = 45 keys to distribute and protect; for 1,000 people
+that explodes to nearly half a million keys. With asymmetric
+cryptography each person needs only one key pair (their own public and
+private key), so ten people need ten pairs and a thousand people need a
+thousand — the public keys can be published openly. This dramatic
+reduction in key-management burden, not speed, is the real reason
+public-key cryptography transformed security.</p>
+<h2 id="3-asymmetric-encryption">3. Asymmetric encryption</h2>
+<p><strong>Asymmetric encryption</strong> (also called public-key
+cryptography) uses a mathematically linked <strong>key pair</strong>: a
+<strong>public key</strong> that can be shared freely and a
+<strong>private key</strong> that is never shared. What one key
+encrypts, only the other can decrypt. This gives two distinct uses:</p>
+<ul>
+<li><strong>Confidentiality:</strong> anyone encrypts with the
+recipient's <em>public</em> key; only the recipient, holding the
+matching <em>private</em> key, can decrypt.</li>
+<li><strong>Authentication / signatures:</strong> the owner encrypts
+(signs) with their <em>private</em> key; anyone can verify with the
+matching <em>public</em> key, proving the data came from that key
+holder.</li>
+</ul>
+<p>The best-known algorithm is <strong>RSA</strong>
+(Rivest–Shamir–Adleman), whose security rests on the difficulty of
+factoring the product of two large primes (Rivest, Shamir &amp; Adleman,
+1978). RSA keys must be large — 2048 bits is today's common minimum,
+3072 or 4096 bits for longer-term protection. <strong>Elliptic Curve
+Cryptography (ECC)</strong> achieves equivalent strength with much
+smaller keys (a 256-bit ECC key is roughly comparable to a 3072-bit RSA
+key), which is why mobile and TLS increasingly use it.</p>
+<p>Asymmetric operations are far slower than symmetric ones, so they are
+not used to encrypt bulk data. Instead systems combine the two in a
+<strong>hybrid</strong> approach: asymmetric cryptography is used once,
+to agree or deliver a random symmetric key (the <strong>session
+key</strong>), and the fast symmetric cipher then protects the actual
+traffic. This is exactly how TLS works.</p>
+<h2 id="4-key-exchange">4. Key exchange</h2>
+<p><strong>Key exchange</strong> is how two parties establish a shared
+symmetric key over an insecure channel. The classic method is
+<strong>Diffie–Hellman (DH)</strong>, which lets two parties derive the
+same secret by exchanging only public values; an eavesdropper who sees
+the exchange still cannot compute the secret (Diffie &amp; Hellman,
+1976). Modern TLS uses the elliptic-curve, ephemeral variant
+<strong>ECDHE</strong>. "Ephemeral" means a fresh key pair is generated
+for each session, which provides <strong>perfect forward secrecy
+(PFS)</strong>: if a server's long-term private key is later stolen,
+past recorded sessions still cannot be decrypted, because their session
+keys were temporary and never stored.</p>
+<h2 id="5-hashing-and-salting">5. Hashing and salting</h2>
+<p>A <strong>cryptographic hash function</strong> takes an input of any
+size and produces a fixed-length <strong>digest</strong> (a
+"fingerprint"). It is <strong>one-way</strong> (you cannot reverse the
+digest back to the input) and <strong>deterministic</strong> (the same
+input always gives the same digest). A good hash is
+<strong>collision-resistant</strong>: it is computationally infeasible
+to find two different inputs with the same digest. Hashing provides
+<strong>integrity</strong>, not confidentiality — it does not hide data,
+it detects change.</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Algorithm</th>
+<th>Digest size</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MD5</td>
+<td>128-bit</td>
+<td>Broken — practical collisions exist; never use for security (NIST,
+2022).</td>
+</tr>
+<tr class="even">
+<td>SHA-1</td>
+<td>160-bit</td>
+<td>Deprecated — collisions demonstrated (SHAttered, 2017); being
+removed from use.</td>
+</tr>
+<tr class="odd">
+<td>SHA-256 / SHA-512</td>
+<td>256 / 512-bit</td>
+<td>Current standard (SHA-2 family, FIPS 180-4). Recommended.</td>
+</tr>
+<tr class="even">
+<td>SHA-3</td>
+<td>variable</td>
+<td>Newer standard (FIPS 202), different internal design; alternative to
+SHA-2.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Common uses of hashing: verifying a downloaded file matches the
+publisher's posted digest; detecting tampering in logs; and storing
+passwords. For passwords, plain hashing is not enough, for two
+reasons:</p>
+<ol type="1">
+<li>Identical passwords produce identical hashes, so an attacker who
+steals the database sees which users share a password, and can
+precompute a dictionary of hashes (a <strong>rainbow table</strong>) to
+reverse common ones.</li>
+<li>General-purpose hashes like SHA-256 are <em>fast</em>, which helps
+an attacker guess billions of candidates per second.</li>
+</ol>
+<p>The fixes are <strong>salting</strong> and <strong>key
+stretching</strong>. A <strong>salt</strong> is a unique random value
+added to each password before hashing, so identical passwords hash
+differently and precomputed tables become useless. <strong>Key
+stretching</strong> uses a deliberately slow, resource-heavy
+password-hashing function so each guess costs real time and memory. Use
+purpose-built password hashes — <strong>bcrypt, scrypt, Argon2</strong>
+or <strong>PBKDF2</strong> — never a bare SHA-256. NIST SP 800-63B-4
+(2025) requires that stored passwords be salted and hashed using a
+suitable password-hashing scheme, with a salt of at least 32 bits and a
+cost factor set as high as practical and raised over time (NIST, 2025).
+We return to this in Session 4.</p>
+<p>A related construction is the <strong>HMAC (Hash-based Message
+Authentication Code)</strong>, which combines a hash with a secret key
+to prove both integrity <em>and</em> that the message came from someone
+holding the key. The difference between a plain hash and an HMAC
+matters: a plain hash detects <em>accidental</em> change, but an
+attacker who alters a message can simply recompute the hash to match —
+so a bare hash alone does not prove authenticity. An HMAC uses a shared
+secret key, so only parties who hold the key can produce a valid code;
+this is how APIs verify that requests have not been forged or tampered
+with in transit.</p>
+<p>A quick worked example of why salting changes everything: suppose two
+users both choose the weak password <code>Sunshine</code>. Hashed with
+plain SHA-256, both rows in the database store the <em>identical</em>
+digest, so an attacker instantly sees they share a password and can look
+that one digest up in a precomputed table. Now add a unique random salt
+to each — user A gets salt <code>9f2a…</code>, user B gets salt
+<code>c71e…</code>. The stored values become the hash of (salt A +
+<code>Sunshine</code>) and the hash of (salt B + <code>Sunshine</code>),
+which are completely different, reveal nothing about reuse, and cannot
+be found in any table built in advance because the attacker could not
+have known the salts. The attacker must now attack each password
+individually, and if the hash is also <em>slow</em>, each guess costs
+real time.</p>
+<h2 id="6-digital-signatures">6. Digital signatures</h2>
+<p>A <strong>digital signature</strong> proves three things at once: the
+data has not changed (<strong>integrity</strong>), it came from the
+holder of a specific private key (<strong>authentication</strong>), and
+the signer cannot later deny it (<strong>non-repudiation</strong>). The
+mechanism combines hashing and asymmetric cryptography:</p>
+<ol type="1">
+<li>The sender <strong>hashes</strong> the message to get a digest.</li>
+<li>The sender encrypts that digest with their <strong>private
+key</strong> (RSA intuition) — this encrypted digest is the
+signature.</li>
+<li>The receiver decrypts the signature with the sender's <strong>public
+key</strong> to recover the original digest, independently hashes the
+received message, and compares. If the two digests match, the message is
+authentic and unaltered.</li>
+</ol>
+<p>Note the direction is the reverse of confidentiality: signing uses
+the <em>private</em> key and verifying uses the <em>public</em> key.
+Only the private-key holder could have produced a signature that the
+public key validates — which is precisely why it supports
+non-repudiation. Software vendors sign their updates this way so your
+system can refuse a tampered or forged package.</p>
+<h2 id="7-certificates-cas-and-the-chain-of-trust">7. Certificates, CAs
+and the chain of trust</h2>
+<p>Public-key cryptography has one remaining gap: how do you know a
+public key really belongs to the organisation you think it does, rather
+than to an attacker performing an on-path (man-in-the-middle) attack?
+The answer is a <strong>digital certificate</strong> — a file that binds
+a public key to an identity (such as a domain name) and is
+<strong>signed by a trusted third party</strong> called a
+<strong>certificate authority (CA)</strong>. The standard format is
+<strong>X.509</strong>, and a certificate contains the subject identity,
+the public key, validity dates, the issuing CA and the CA's
+signature.</p>
+<p>Trust is built as a <strong>chain of trust (certification
+path)</strong>:</p>
+<ul>
+<li>A small number of <strong>root CAs</strong> have their certificates
+pre-installed and trusted by operating systems and browsers (the
+<strong>trust store</strong>). Root keys are kept offline and
+precious.</li>
+<li>Roots sign <strong>intermediate CA</strong> certificates.</li>
+<li>Intermediates sign the <strong>end-entity (leaf)</strong>
+certificate for an actual website.</li>
+</ul>
+<p>When your browser connects to a site, the server presents its leaf
+certificate plus the intermediates. The browser verifies each signature
+up the chain until it reaches a root it already trusts. If every link
+validates and the names and dates are correct, the padlock appears.
+<strong>Certificate pinning</strong> can further restrict a client to
+accept only a specific certificate or CA for a given service.</p>
+<p>Certificate types you should recognise: <strong>Domain Validated
+(DV)</strong> (proves control of the domain only), <strong>Organisation
+Validated (OV)</strong> and <strong>Extended Validation (EV)</strong>
+(verify the legal organisation); <strong>wildcard</strong> (covers all
+sub-domains of a name) and <strong>Subject Alternative Name
+(SAN)</strong> (one certificate listing multiple names). A
+<strong>certificate signing request (CSR)</strong> is what a subject
+sends to a CA to request a certificate; it contains the public key and
+identity, signed by the subject's private key.</p>
+<h2 id="8-revocation-crl-and-ocsp">8. Revocation: CRL and OCSP</h2>
+<p>Sometimes a certificate must be distrusted before it expires — for
+example if its private key is stolen. Two mechanisms communicate
+this:</p>
+<ul>
+<li><strong>Certificate Revocation List (CRL):</strong> a signed list of
+revoked serial numbers published by the CA. Clients download it
+periodically. CRLs can grow large and lag reality.</li>
+<li><strong>Online Certificate Status Protocol (OCSP):</strong> the
+client asks the CA (or a responder) in real time whether a specific
+certificate is still valid. <strong>OCSP stapling</strong> improves
+privacy and performance by having the web server attach a recent,
+CA-signed status response to its own certificate, so the client need not
+contact the CA separately.</li>
+</ul>
+<p>A current trend reinforces why revocation matters less if
+certificates simply live shorter lives: the CA/Browser Forum has agreed
+(Ballot SC-081v3) to cut the maximum lifetime of public TLS certificates
+in stages — to 200 days from 15 March 2026, 100 days from 15 March 2027,
+and 47 days from 15 March 2029 (CA/Browser Forum, 2025). Shorter
+lifetimes shrink the window a stolen certificate is useful and push
+organisations toward automated renewal (for example via ACME / Let's
+Encrypt).</p>
+<h2 id="9-tls-putting-it-together">9. TLS: putting it together</h2>
+<p><strong>Transport Layer Security (TLS)</strong> is the protocol
+behind HTTPS and most secure network traffic. It uses every concept
+above. In a simplified TLS 1.3 handshake: the client and server agree on
+parameters, use <strong>ECDHE key exchange</strong> to establish a
+shared <strong>session key</strong>, the server proves its identity with
+its <strong>X.509 certificate</strong> (which the client validates up
+the <strong>chain of trust</strong>), and all subsequent application
+data is protected with fast <strong>AES-GCM</strong> symmetric
+encryption that provides both confidentiality and integrity. TLS 1.2
+(2008) and TLS 1.3 (2018) are the versions you should see in use; SSL
+and TLS 1.0/1.1 are obsolete and should be disabled (IETF, 2018).</p>
+<h2 id="10-encryption-at-rest-and-in-transit">10. Encryption at rest and
+in transit</h2>
+<p>Data has three <strong>states</strong>, and different controls
+protect each:</p>
+<ul>
+<li><strong>Data in transit</strong> (moving across a network) —
+protected by TLS, IPsec VPNs, SSH, SFTP.</li>
+<li><strong>Data at rest</strong> (stored) — protected by
+<strong>full-disk encryption</strong> (e.g. BitLocker, LUKS),
+<strong>file/folder encryption</strong>, and <strong>database or
+transparent data encryption (TDE)</strong>.</li>
+<li><strong>Data in use</strong> (in memory, being processed) — the
+hardest to protect; emerging approaches include confidential-computing
+enclaves.</li>
+</ul>
+<p>Hardware helps: a <strong>Trusted Platform Module (TPM)</strong> is a
+chip that securely stores keys on an endpoint; a <strong>Hardware
+Security Module (HSM)</strong> is a dedicated appliance for generating
+and protecting keys at scale; and cloud <strong>key management services
+(KMS)</strong> centralise key lifecycle. <strong>Key escrow</strong> is
+the controlled storage of a copy of keys so encrypted data is not lost
+if a key holder leaves — useful but a sensitive trust decision.</p>
+<h2 id="11-obfuscation-steganography-tokenisation-masking">11.
+Obfuscation: steganography, tokenisation, masking</h2>
+<p>These techniques hide or substitute data rather than encrypting it,
+and are often confused with encryption:</p>
+<ul>
+<li><strong>Steganography</strong> hides the <em>existence</em> of a
+message by concealing it inside another file (an image, audio or video).
+It provides secrecy of presence, not cryptographic strength.</li>
+<li><strong>Tokenisation</strong> replaces a sensitive value (such as a
+card number) with a non-sensitive <strong>token</strong>; the real value
+is held in a separate secure vault. Widely used in payments to reduce
+PCI DSS scope, because the systems handling tokens never touch the real
+card data.</li>
+<li><strong>Data masking</strong> shows a partial or scrambled version
+of data (for example a card number shown as
+<code>**** **** **** 1234</code>) so that people who do not need the
+full value cannot see it, commonly in test environments and on
+receipts.</li>
+</ul>
+<p><strong>Blockchain</strong> is worth a brief mention: it is a
+distributed, append-only ledger that uses hashing (each block contains
+the hash of the previous block) and digital signatures to make records
+tamper-evident without a central authority. It is an
+<em>application</em> of the cryptographic primitives in this session,
+not a new primitive.</p>
+<h2 id="12-choosing-the-right-tool-a-decision-guide">12. Choosing the
+right tool: a decision guide</h2>
+<p>Learners often know the primitives individually but freeze when asked
+which to apply. Use this mapping:</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Requirement</th>
+<th>Correct tool</th>
+<th>Wrong tool to avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Keep a stored file secret</td>
+<td>Symmetric encryption (AES-GCM)</td>
+<td>Hashing (one-way, cannot be read back)</td>
+</tr>
+<tr class="even">
+<td>Detect if a downloaded file was altered</td>
+<td>Hash + published digest</td>
+<td>Encryption (does not prove integrity by itself)</td>
+</tr>
+<tr class="odd">
+<td>Prove a message came from a specific person and they cannot deny
+it</td>
+<td>Digital signature</td>
+<td>HMAC (shared key, so either party could have made it)</td>
+</tr>
+<tr class="even">
+<td>Both parties already share a key and want integrity +
+confidentiality fast</td>
+<td>AES-GCM</td>
+<td>RSA (too slow for bulk)</td>
+</tr>
+<tr class="odd">
+<td>Verify a request came from a trusted API client sharing a
+secret</td>
+<td>HMAC</td>
+<td>Plain hash (attacker can recompute)</td>
+</tr>
+<tr class="even">
+<td>Protect a password in a database</td>
+<td>Salted, slow hash (bcrypt/Argon2)</td>
+<td>AES encryption or plain SHA-256</td>
+</tr>
+<tr class="odd">
+<td>Prove you are talking to the real bank website</td>
+<td>Certificate validated to a trusted root</td>
+<td>Trusting the padlock alone</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two subtleties to stress. First, <strong>non-repudiation requires a
+signature, not an HMAC</strong>: because an HMAC uses a <em>shared</em>
+secret, either holder could have produced it, so it cannot prove
+<em>which</em> party did — it gives integrity and authenticity between
+trusting parties, but not non-repudiation to a third party. Second,
+<strong>passwords are hashed, not encrypted</strong>: you never need to
+read a password back (you only need to check a match), so a one-way
+salted hash is correct; encrypting passwords is a design error because
+anyone who steals the key recovers every password.</p>
+<h2 id="13-cryptographic-agility-and-the-quantum-horizon">13.
+Cryptographic agility and the quantum horizon</h2>
+<p>A system is <strong>cryptographically agile</strong> if it can swap
+algorithms without a redesign — important because algorithms weaken over
+time (MD5 and SHA-1 both did). The next large shift is
+<strong>post-quantum cryptography (PQC)</strong>: a sufficiently large
+quantum computer could break RSA and ECC by solving the factoring and
+discrete-logarithm problems efficiently, though symmetric ciphers and
+hashes are far less affected (roughly, you double the key size). In 2024
+NIST published its first finalised PQC standards — including ML-KEM
+(FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures —
+and organisations are beginning "harvest now, decrypt later" risk
+planning, because data encrypted today could be captured and decrypted
+once quantum capability matures (NIST, 2024). Learners do not need the
+maths; they need to know the migration is real and that agility is the
+design response.</p>
+<h2 id="14-real-world-case-diginotar-2011">14. Real-world case:
+DigiNotar (2011)</h2>
+<p><strong>When a certificate authority is compromised.</strong>
+DigiNotar was a Dutch CA whose certificates were trusted by browsers
+worldwide. In mid-2011 an attacker gained control of its systems and
+issued <strong>fraudulent certificates for domains the attacker did not
+own, including Google</strong>. These rogue certificates were used in
+on-path attacks against internet users in Iran; the independent Fox-IT
+investigation ("Black Tulip") identified at least <strong>531 rogue
+certificates</strong> and estimated roughly <strong>300,000 Iranian
+users</strong> were exposed to interception of their Google traffic
+(Fox-IT, 2012). Because the trust was broken at the root, Microsoft,
+Mozilla and Google removed DigiNotar from their trust stores, and the
+company was declared bankrupt within weeks (Fox-IT, 2012). The case
+shows why the chain of trust is only as strong as the weakest CA, and
+why root CAs, revocation and today's move to shorter certificate
+lifetimes matter so much. The lesson applies to every organisation, in
+the UAE as anywhere else: decide deliberately which authorities your
+systems trust, and manage cryptographic keys and certificates as
+critical assets.</p>
+<h2 id="15-common-mistakes">15. Common mistakes</h2>
+<ul>
+<li>Confusing <strong>encoding</strong> (Base64, URL encoding) with
+<strong>encryption</strong> — encoding has no key and protects
+nothing.</li>
+<li>Using <strong>MD5 or SHA-1</strong> for anything
+security-relevant.</li>
+<li>Storing passwords with a <strong>fast, unsalted hash</strong>
+instead of bcrypt/scrypt/Argon2/PBKDF2.</li>
+<li>Reusing the same <strong>IV</strong> or using <strong>ECB
+mode</strong>, which leaks plaintext patterns.</li>
+<li>Thinking a hash provides <strong>confidentiality</strong> — it does
+not; it provides integrity.</li>
+<li>Believing the <strong>padlock means the site is safe</strong> — it
+means the connection is encrypted and the certificate validates; a
+phishing site can hold a valid DV certificate.</li>
+<li>Reversing the <strong>key direction</strong> for signatures (signing
+uses the <em>private</em> key, verifying uses the <em>public</em>
+key).</li>
+</ul>
+<h2 id="key-terms">Key terms</h2>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Symmetric encryption</td>
+<td>Same secret key encrypts and decrypts; fast, for bulk data (e.g.
+AES).</td>
+</tr>
+<tr class="even">
+<td>Asymmetric encryption</td>
+<td>Public/private key pair; one encrypts, the other decrypts (e.g. RSA,
+ECC).</td>
+</tr>
+<tr class="odd">
+<td>Hash</td>
+<td>One-way fixed-length digest used for integrity (e.g. SHA-256).</td>
+</tr>
+<tr class="even">
+<td>Salt</td>
+<td>Unique random value added before hashing to defeat
+precomputation.</td>
+</tr>
+<tr class="odd">
+<td>Key stretching</td>
+<td>Deliberately slow password hashing (bcrypt, Argon2, PBKDF2).</td>
+</tr>
+<tr class="even">
+<td>Digital signature</td>
+<td>Private-key operation giving integrity, authentication and
+non-repudiation.</td>
+</tr>
+<tr class="odd">
+<td>Certificate (X.509)</td>
+<td>File binding a public key to an identity, signed by a CA.</td>
+</tr>
+<tr class="even">
+<td>Certificate authority (CA)</td>
+<td>Trusted third party that issues and signs certificates.</td>
+</tr>
+<tr class="odd">
+<td>Chain of trust</td>
+<td>Root to intermediate to leaf signature path a client validates.</td>
+</tr>
+<tr class="even">
+<td>CRL / OCSP</td>
+<td>Mechanisms to check whether a certificate has been revoked.</td>
+</tr>
+<tr class="odd">
+<td>TLS</td>
+<td>Protocol securing HTTPS using hybrid encryption and
+certificates.</td>
+</tr>
+<tr class="even">
+<td>Perfect forward secrecy</td>
+<td>Ephemeral session keys so past traffic stays safe if a long-term key
+leaks.</td>
+</tr>
+<tr class="odd">
+<td>Tokenisation</td>
+<td>Replacing sensitive data with a token mapped to a secure vault.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>Cryptography provides confidentiality (encryption), integrity
+(hashing), and non-repudiation (signatures).</li>
+<li>Symmetric (AES) is fast for bulk data but needs safe key
+distribution; asymmetric (RSA, ECC) solves distribution but is slow —
+real systems use both (hybrid).</li>
+<li>Hashes are one-way; store passwords salted and key-stretched, never
+with bare SHA-256, and never with MD5/SHA-1.</li>
+<li>Digital signatures sign with the private key and verify with the
+public key.</li>
+<li>PKI builds trust through a chain from trusted roots down to leaf
+certificates; CRL and OCSP handle revocation, and certificate lifetimes
+are shrinking sharply.</li>
+<li>Protect data in transit (TLS), at rest (disk/file/DB encryption) and
+in use, and know obfuscation methods (steganography, tokenisation,
+masking) are not substitutes for encryption.</li>
+</ul>
+<h2 id="references">References</h2>
+<p>CA/Browser Forum. (2025). <em>Ballot SC-081v3: Introduce schedule of
+reducing validity and data reuse periods.</em> <a
+href="https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/">https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/</a></p>
+<p>CompTIA. (2023). <em>CompTIA Security+ certification exam objectives
+(SY0-701), v5.0.</em> <a
+href="https://www.comptia.org/certifications/security">https://www.comptia.org/certifications/security</a></p>
+<p>Diffie, W., &amp; Hellman, M. (1976). New directions in cryptography.
+<em>IEEE Transactions on Information Theory, 22</em>(6), 644–654. <a
+href="https://doi.org/10.1109/TIT.1976.1055638">https://doi.org/10.1109/TIT.1976.1055638</a></p>
+<p>Fox-IT. (2012). <em>Black Tulip: Report of the investigation into the
+DigiNotar certificate authority breach.</em> Ministry of the Interior
+and Kingdom Relations, Netherlands. <a
+href="https://zoek.officielebekendmakingen.nl/blg-191225.pdf">https://zoek.officielebekendmakingen.nl/blg-191225.pdf</a></p>
+<p>Internet Engineering Task Force. (2018). <em>The Transport Layer
+Security (TLS) protocol version 1.3</em> (RFC 8446). <a
+href="https://www.rfc-editor.org/rfc/rfc8446">https://www.rfc-editor.org/rfc/rfc8446</a></p>
+<p>Kerckhoffs, A. (1883). La cryptographie militaire. <em>Journal des
+sciences militaires, IX</em>, 5–38.</p>
+<p>National Institute of Standards and Technology. (2001). <em>Advanced
+Encryption Standard (AES)</em> (FIPS 197). <a
+href="https://doi.org/10.6028/NIST.FIPS.197">https://doi.org/10.6028/NIST.FIPS.197</a></p>
+<p>National Institute of Standards and Technology. (2015). <em>Secure
+Hash Standard (SHS)</em> (FIPS 180-4). <a
+href="https://doi.org/10.6028/NIST.FIPS.180-4">https://doi.org/10.6028/NIST.FIPS.180-4</a></p>
+<p>National Institute of Standards and Technology. (2022). <em>Policy on
+hash functions.</em> Computer Security Resource Center. <a
+href="https://csrc.nist.gov/projects/hash-functions">https://csrc.nist.gov/projects/hash-functions</a></p>
+<p>National Institute of Standards and Technology. (2024).
+<em>Module-lattice-based key-encapsulation mechanism standard</em> (FIPS
+203) and <em>Module-lattice-based digital signature standard</em> (FIPS
+204). <a
+href="https://csrc.nist.gov/projects/post-quantum-cryptography">https://csrc.nist.gov/projects/post-quantum-cryptography</a></p>
+<p>National Institute of Standards and Technology. (2025). <em>Digital
+identity guidelines: Authentication and authenticator management</em>
+(SP 800-63B-4). <a
+href="https://pages.nist.gov/800-63-4/sp800-63b/">https://pages.nist.gov/800-63-4/sp800-63b/</a></p>
+<p>Rivest, R. L., Shamir, A., &amp; Adleman, L. (1978). A method for
+obtaining digital signatures and public-key cryptosystems.
+<em>Communications of the ACM, 21</em>(2), 120–126. <a
+href="https://doi.org/10.1145/359340.359342">https://doi.org/10.1145/359340.359342</a></p>
+<nav class="pn" aria-label="Lessons"><a href="S02-lab.html">← Lab 02 — Phishing Email Analysis</a><a href="S03-lab.html">Lab 03 — OpenSSL, Hashing &amp; Certificates →</a></nav></main></body></html>

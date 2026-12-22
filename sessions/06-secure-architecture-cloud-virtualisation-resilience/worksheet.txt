@@ -1,0 +1,35 @@
+Lab 06 worksheet: Shared Responsibility, Classification and Backup & Restore
+
+1. Complete the Part A shared-responsibility table (write C, P or S in each cell). Which three rows are customer responsibility in all three models?
+| Task | M365 (SaaS) | EMR (PaaS) | Booking site (IaaS) |
+| Patch the operating system | | | |
+| Enable MFA for staff accounts | | | |
+| Physical data-centre security | | | |
+| Configure who can export patient data | | | |
+| Patch the web server software (e.g., Apache) | | | |
+| Configure network rules (security groups) | | | |
+| Classify and label data | | | |
+| Choose the region where data and backups are stored | | | |
+Answer:
+2. Give your classification for items (a)-(f) in A2 and for the three files in B2.
+Answer:
+3. Does the clinic's nightly EMR backup meet its 1-hour RPO? Explain with a failure at 16:00.
+Answer:
+4. Name two problems with storing the EMR backups in a European region, citing the relevant UAE law.
+Answer:
+5. Paste your sha256sum -c output. What would FAILED tell you?
+Answer:
+6. In B7, which file did rsync transfer, and why only that one?
+Answer:
+7. In B10, what data was missing from the tar restore, and how does this relate to RPO?
+Answer:
+8. In B11, why is a mirror with --delete not a sufficient backup against ransomware?
+Answer:
+9. How long did the snapshot restore (B12) take? Which recovery-site type is closest to restoring a snapshot on the same host, and why is a snapshot on the same disk not an off-site backup?
+Answer:
+
+A3 corrected backup design (three bullet points):
+
+Optional A5 architecture sketch (lab06_scenario.txt): trust zones and flows; TLS termination; WAF placement; two database resilience controls.
+
+Evidence: paste the output of B4, B9, B10 and B11 as text (copied before B12).

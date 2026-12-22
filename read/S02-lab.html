@@ -1,0 +1,361 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lab 02 — Phishing Email Analysis | Cybersecurity 101</title><meta name="description" content="Session 02: Threats, Threat Actors &amp; Social Engineering"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/02-threats-threat-actors-social-engineering/lab.md">View on GitHub</a></div></div><main><p class="ses">Session 02: Threats, Threat Actors &amp; Social Engineering</p><h1>Lab 02 — Phishing Email Analysis</h1><div class="files"><h2>Files for this practice</h2><ul><li><a href="../sessions/02-threats-threat-actors-social-engineering/files/lab02_invoice_phish.eml.txt" download>Lab 02 sample phishing email (synthetic .eml, plain text)</a></li><li><a href="../sessions/02-threats-threat-actors-social-engineering/worksheet.txt" download>Worksheet to fill in</a></li></ul></div><h2 id="objectives">Objectives</h2>
+<p>Safely analyse a supplied phishing email: inspect headers and
+SPF/DKIM/DMARC results, extract and defang indicators of compromise
+(IOCs), decode and hash the attachment without opening it in a browser,
+check reputation by hash and URL lookup only, map findings to MITRE
+ATT&amp;CK, and write a short triage report. This lab maps to session
+objectives 2.3, 2.5 and 2.6.</p>
+<p>By the end of the lab you will have:</p>
+<ul>
+<li>the SPF, DKIM and DMARC verdicts for the sample, with what each
+means</li>
+<li>the sender-related domains, the originating IP address and the
+Reply-To trick</li>
+<li>the attachment's SHA256 hash and the address its fake login form
+posts to</li>
+<li>a defanged IOC list, an ATT&amp;CK mapping and a short triage
+report</li>
+</ul>
+<h2 id="safety">Safety</h2>
+<blockquote>
+<p><strong>Ethics and authorisation</strong></p>
+<ul>
+<li>Analyse <strong>only</strong> the file supplied with this lesson
+(<code>lab02_invoice_phish.eml.txt</code>). Do not forward it, and do
+not analyse real emails from your employer without authorisation.</li>
+<li><strong>Never click</strong> links or open attachments from the
+sample in a browser. Work with text tools in your Ubuntu virtual machine
+(VM).</li>
+<li>In VirusTotal, <strong>search hashes, domains and URLs
+only</strong>. Do <strong>not</strong> upload files: submitted content
+may be shared with premium VirusTotal customers (VirusTotal, n.d.).</li>
+<li>All domains (<code>.example</code>) and IP addresses (192.0.2.0/24,
+198.51.100.0/24, 203.0.113.0/24) in the sample are reserved for
+documentation (Eastlake &amp; Panitz, 1999; Arkko et al., 2010) and do
+not belong to real organisations.</li>
+<li>UAE Federal Decree-Law No. 34 of 2021 criminalises unauthorised
+access to information systems (UAE Government, 2021).</li>
+</ul>
+</blockquote>
+<p>The sample is a course-made file. It contains no malware, but treat
+it exactly as you would a real phishing email: the habits are the point
+of the lab.</p>
+<h2 id="real-tool-procedure">Real-tool procedure</h2>
+<h3 id="time-and-prerequisites">Time and prerequisites</h3>
+<p><strong>Time:</strong> 75 minutes (plus a 10-minute break at the
+instructor's discretion).</p>
+<p><strong>Prerequisites</strong></p>
+<ul>
+<li>Lab 01 complete; <code>ubuntu-cs101</code> VM working with snapshot
+<code>S01-baseline</code>.</li>
+<li>The sample <code>lab02_invoice_phish.eml.txt</code>, attached to
+this lesson (SHA256
+<code>64a73d58ea2b618200cfa4d05c0631977cc28a274814343db248e29c60c9c724</code>).
+It is a standard <code>.eml</code> email file; it ships with a
+<code>.txt</code> ending so that it downloads as plain text.</li>
+<li>Internet access from the <strong>host</strong> browser for
+VirusTotal searches (no account needed for basic searches).</li>
+<li>The <strong>Lab 02 deliverable</strong> practical in this session
+(your worksheet and report).</li>
+</ul>
+<h3 id="environment">Environment</h3>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>VM</td>
+<td><code>ubuntu-cs101</code> (Ubuntu Desktop 24.04 LTS)</td>
+</tr>
+<tr class="even">
+<td>Tools</td>
+<td><code>grep</code>, <code>sed</code>, <code>base64</code>,
+<code>sha256sum</code>, <code>md5sum</code>, <code>file</code>,
+<code>less</code> (all pre-installed)</td>
+</tr>
+<tr class="odd">
+<td>Working folder</td>
+<td><code>~/cs101/lab02</code></td>
+</tr>
+<tr class="even">
+<td>Online</td>
+<td>virustotal.com (search only) from the host browser</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="part-a--prepare-5-min">Part A — Prepare (5 min)</h3>
+<p><strong>Step 1.</strong> Start <code>ubuntu-cs101</code>. Take a
+snapshot named <code>S02-before-lab</code> (<em>Snapshots → Take</em>).
+This is your backout plan.</p>
+<p><strong>Step 2.</strong> Download
+<code>lab02_invoice_phish.eml.txt</code> from this lesson <strong>inside
+the VM</strong> (or copy it in with a shared folder or drag-and-drop).
+Save it as a file; do not open it in a mail client. Then copy it into
+your working folder under its original <code>.eml</code> name and check
+its hash:</p>
+<pre class="sh"><code>mkdir -p ~/cs101/lab02 &amp;&amp; cd ~/cs101/lab02
+cp ~/Downloads/lab02_invoice_phish.eml.txt lab02_invoice_phish.eml
+sha256sum lab02_invoice_phish.eml</code></pre>
+<p>Expected:</p>
+<pre class="text"><code>64a73d58ea2b618200cfa4d05c0631977cc28a274814343db248e29c60c9c724  lab02_invoice_phish.eml</code></pre>
+<p>If the hash differs, download a fresh copy (integrity check, Session
+1). Opening and saving the file in an editor or email client changes its
+line endings and therefore its hash.</p>
+<h3 id="part-b--read-the-headers-20-min">Part B — Read the headers (20
+min)</h3>
+<p><strong>Step 3.</strong> View the whole message as text (press
+<code>q</code> to quit):</p>
+<pre class="sh"><code>less lab02_invoice_phish.eml</code></pre>
+<p><strong>Step 4.</strong> Extract the key identity headers:</p>
+<pre class="sh"><code>grep -E &#39;^(Return-Path|From|Reply-To|To|Subject|Date|Message-ID):&#39; lab02_invoice_phish.eml</code></pre>
+<p>Expected:</p>
+<pre class="text"><code>Return-Path: &lt;billing@gulf-freight-logistlcs.example&gt;
+From: &quot;Gulf Freight Logistics - Accounts&quot; &lt;accounts@gulffreightlogistics.example&gt;
+Reply-To: accounts.gfl@freemail-box.example
+To: finance@eslabs-lab.example
+Subject: URGENT: Updated bank details - overdue invoice INV-2026-0418
+Date: Tue, 14 Apr 2026 06:12:39 +0400
+Message-ID: &lt;20260414021239.77AB1@mail.gulf-freight-logistlcs.example&gt;</code></pre>
+<p><strong>Step 5.</strong> List the domains in sender-related
+headers:</p>
+<pre class="sh"><code>grep -E &#39;^(From|Reply-To|Return-Path):&#39; lab02_invoice_phish.eml | grep -oE &#39;@[a-z0-9.-]+&#39; | sort -u</code></pre>
+<p>Expected:</p>
+<pre class="text"><code>@freemail-box.example
+@gulf-freight-logistlcs.example
+@gulffreightlogistics.example</code></pre>
+<p>Three different domains for one "sender". Look carefully at the
+spelling of <code>logistlcs</code>.</p>
+<p><strong>Step 6.</strong> Trace the mail path (remember: the bottom
+<code>Received:</code> line is closest to the sender):</p>
+<pre class="sh"><code>grep -n -A2 &#39;^Received:&#39; lab02_invoice_phish.eml</code></pre>
+<p>Expected format (abridged; you work out the values):</p>
+<pre class="text"><code>&lt;line&gt;:Received: from &lt;receiving host&gt; (&lt;host name&gt; [&lt;IP address&gt;])
+...
+&lt;line&gt;:Received: from &lt;sending host&gt; (&lt;name or unknown&gt; [&lt;IP address&gt;])
+&lt;line&gt;- by &lt;next host&gt; (Postfix) with ESMTP id &lt;queue id&gt;</code></pre>
+<p>Two <code>Received:</code> headers appear. Decide which one is
+closest to the sender and record its IP address on the worksheet.</p>
+<p><strong>Step 7.</strong> Read the authentication verdict added by
+<strong>our</strong> mail server:</p>
+<pre class="sh"><code>grep -A3 &#39;^Authentication-Results:&#39; lab02_invoice_phish.eml</code></pre>
+<p>Expected format:</p>
+<pre class="text"><code>Authentication-Results: &lt;your mail server&gt;;
+    spf=&lt;pass|fail|softfail|neutral|none&gt; (&lt;explanation&gt;) smtp.mailfrom=&lt;envelope sender&gt;;
+    dkim=&lt;pass|fail|none&gt; (&lt;explanation&gt;);
+    dmarc=&lt;pass|fail&gt; (p=&lt;none|quarantine|reject&gt; dis=&lt;disposition&gt;) header.from=&lt;From domain&gt;</code></pre>
+<p>Interpret each result on the worksheet.</p>
+<h3 id="part-c--extract-iocs-from-the-body-and-attachment-20-min">Part C
+— Extract IOCs from the body and attachment (20 min)</h3>
+<p><strong>Step 8.</strong> Extract URLs from the email:</p>
+<pre class="sh"><code>grep -oE &#39;https?://[^ &quot;&lt;&gt;]+&#39; lab02_invoice_phish.eml | sort -u</code></pre>
+<p>Expected format: one URL per line, for example:</p>
+<pre class="text"><code>http://&lt;host&gt;/&lt;path&gt;</code></pre>
+<p><strong>Step 9.</strong> Identify the attachment without opening
+it:</p>
+<pre class="sh"><code>grep -E &#39;Content-(Type|Disposition|Transfer-Encoding)&#39; lab02_invoice_phish.eml</code></pre>
+<p>Expected:</p>
+<pre class="text"><code>Content-Type: multipart/mixed; boundary=&quot;==BOUNDARY_ESL_01==&quot;
+Content-Type: text/plain; charset=&quot;utf-8&quot;
+Content-Transfer-Encoding: 7bit
+Content-Type: text/html; name=&quot;INV-2026-0418.html&quot;
+Content-Disposition: attachment; filename=&quot;INV-2026-0418.html&quot;
+Content-Transfer-Encoding: base64</code></pre>
+<p>The second part is an HTML file, <code>INV-2026-0418.html</code>,
+encoded in base64. An HTML "invoice" is a red flag: it can display a
+fake login page locally.</p>
+<p><strong>Step 10.</strong> Decode the attachment to a
+<strong>.txt</strong> file (so it will not open in a browser by
+double-click):</p>
+<pre class="sh"><code>sed -n &#39;/^Content-Transfer-Encoding: base64/,/^--==BOUNDARY/p&#39; lab02_invoice_phish.eml | sed &#39;1,2d;$d&#39; | base64 -d &gt; INV-2026-0418.html.txt
+file INV-2026-0418.html.txt</code></pre>
+<p>Expected:
+<code>INV-2026-0418.html.txt: HTML document, ASCII text</code>.</p>
+<p><strong>Step 11.</strong> Hash the attachment:</p>
+<pre class="sh"><code>sha256sum INV-2026-0418.html.txt
+md5sum INV-2026-0418.html.txt</code></pre>
+<p>Expected format:</p>
+<pre class="text"><code>&lt;64 hex characters&gt;  INV-2026-0418.html.txt
+&lt;32 hex characters&gt;  INV-2026-0418.html.txt</code></pre>
+<p><strong>Step 12.</strong> Find where the fake form sends
+credentials:</p>
+<pre class="sh"><code>grep -oE &#39;action=&quot;[^&quot;]+&quot;&#39; INV-2026-0418.html.txt
+grep -oE &#39;&lt;title&gt;[^&lt;]+&#39; INV-2026-0418.html.txt</code></pre>
+<p>Expected format:</p>
+<pre class="text"><code>action=&quot;&lt;URL the form posts to&gt;&quot;
+&lt;title&gt;&lt;page title&gt;</code></pre>
+<p><strong>Step 13.</strong> Defang all URL IOCs for safe sharing:</p>
+<pre class="sh"><code>grep -ohE &#39;https?://[^ &quot;&lt;&gt;]+&#39; lab02_invoice_phish.eml INV-2026-0418.html.txt | sed -e &#39;s/http/hxxp/&#39; -e &#39;s/\./[.]/g&#39; | tee iocs_urls.txt</code></pre>
+<p>Expected format: two defanged URLs, one from the email body (step 8)
+and one from the attachment's form (step 12), for example:</p>
+<pre class="text"><code>hxxp://&lt;host&gt;[.]&lt;domain&gt;/&lt;path&gt;</code></pre>
+<h3 id="part-d--reputation-checks-without-uploading-10-min">Part D —
+Reputation checks without uploading (10 min)</h3>
+<p>Do this part in the <strong>host</strong> browser.</p>
+<p><strong>Step 14.</strong> Go to <a
+href="https://www.virustotal.com">VirusTotal</a>, choose
+<strong>Search</strong>, and paste the <strong>SHA256</strong> of the
+attachment. Record the result. Expected: "No matches found" — this file
+was created for the course. <strong>No match does not mean
+safe</strong>; new phishing kits are often unique per victim.</p>
+<p><strong>Step 15.</strong> For comparison, search this hash of the
+well-known EICAR antivirus test file (harmless by design):
+<code>275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f</code>.
+Expected: a report where many security vendors flag the file (names such
+as "EICAR-Test-File"). Exact vendor counts change over time. Note the
+<strong>Details</strong>, <strong>Relations</strong> and
+<strong>Community</strong> tabs.</p>
+<p><strong>Step 16.</strong> Search the domain
+<code>gulf-freight-logistlcs.example</code> in VirusTotal. Expected: no
+meaningful data (reserved domain). In a real investigation you would
+also check domain age (WHOIS) and passive DNS.</p>
+<h3 id="part-e--map-and-report-20-min">Part E — Map and report (20
+min)</h3>
+<p><strong>Step 17.</strong> Map the attack to MITRE ATT&amp;CK using
+the table in the Session 02 notes, section 10 (at least three tactics
+with techniques).</p>
+<p><strong>Step 18.</strong> Write a triage report in
+<code>~/cs101/lab02/report.txt</code> using this template, then paste it
+into the practical:</p>
+<pre class="text"><code>Title: Phishing / BEC attempt - INV-2026-0418
+Analyst: &lt;name&gt;      Date/time: &lt;now&gt;
+Verdict: Malicious (credential phishing + BEC payment redirection)
+Summary (2-3 sentences):
+Evidence: (headers, auth results, red flags)
+IOCs (defanged): sender domains, IPs, URLs, attachment SHA256
+ATT&amp;CK mapping:
+Recommended actions: (block, search mailboxes, notify finance, verify supplier by phone, user awareness)</code></pre>
+<h3 id="checkpoint-questions">Checkpoint questions</h3>
+<p>Answer these in the <strong>Lab 02 deliverable</strong>
+practical.</p>
+<ol type="1">
+<li>List the three sender-related domains. Which one is a typosquat of
+which, and what character trick is used?</li>
+<li>What are the SPF, DKIM and DMARC results? Explain in one sentence
+each what they mean for this email.</li>
+<li>Why is the <code>Reply-To</code> header important in a BEC
+attempt?</li>
+<li>What is the IP address of the originating mail server, and how did
+you identify it?</li>
+<li>Give the SHA256 hash of the attachment and the URL the fake login
+form posts to (defanged).</li>
+<li>List three social-engineering levers (e.g. urgency) used in the
+email body, quoting the words.</li>
+<li>Your VirusTotal search of the attachment hash returned "No matches
+found". Does this prove the file is safe? Explain.</li>
+<li>Map at least three observed steps to ATT&amp;CK tactics and
+techniques.</li>
+<li>Name one technical, one managerial and one operational control that
+would have stopped or reduced this attack.</li>
+</ol>
+<h3 id="stretch-task">Stretch task</h3>
+<p>Write the DMARC DNS TXT record you would recommend for the
+<em>genuine</em> supplier domain
+<code>gulffreightlogistics.example</code> so that spoofed mail is
+rejected and aggregate reports go to
+<code>dmarc-reports@gulffreightlogistics.example</code>. Then explain
+why DMARC on the genuine domain would <strong>not</strong> stop mail
+from the typosquatted domain, and what control would.</p>
+<h3 id="cleanup">Cleanup</h3>
+<ul>
+<li>Delete the decoded attachment:
+<code>rm ~/cs101/lab02/INV-2026-0418.html.txt</code> (keep
+<code>report.txt</code> and <code>iocs_urls.txt</code>).</li>
+<li>Close VirusTotal tabs; do not save the sample to your host.</li>
+<li>Optional: restore <code>S02-before-lab</code> if you changed
+anything else; then power off.</li>
+</ul>
+<h2 id="no-lab-vm-use-the-evidence-pack">No lab VM? Use the evidence
+pack</h2>
+<p>If your VM is not working yet, you can still complete most of this
+lab with the same evidence file,
+<code>lab02_invoice_phish.eml.txt</code> (attached to this lesson). It
+is byte-for-byte the sample used above; all names and addresses in it
+are reserved for documentation.</p>
+<ul>
+<li><strong>Safe viewing:</strong> open the file in a plain text editor
+(Notepad, TextEdit in plain-text mode, or any code editor) and use its
+Find function. Do not open it in an email client or a browser, and
+<strong>do not save it</strong> from the editor: saving can change line
+endings and the hash.</li>
+<li><strong>Questions 1–4 and 6</strong> need only reading: find the
+<code>Return-Path:</code>, <code>From:</code>, <code>Reply-To:</code>,
+<code>Received:</code> and <code>Authentication-Results:</code> headers
+and the text of the email body. Remember that the lowest
+<code>Received:</code> line is closest to the sender.</li>
+<li><strong>Question 5</strong> needs the attachment decoded and hashed.
+On a macOS or Linux terminal on your own computer, steps 2 and 8–13 work
+as written (on macOS, use <code>shasum -a 256</code> in place of
+<code>sha256sum</code> and <code>md5</code> in place of
+<code>md5sum</code>). On Windows, follow "Question 5 on Windows"
+below.</li>
+<li><strong>Questions 7–9, the report and the stretch task</strong> do
+not need a VM. For question 7, Part D runs in your normal host browser:
+search hashes only, never upload.</li>
+</ul>
+<h3 id="question-5-on-windows-powershell">Question 5 on Windows
+(PowerShell)</h3>
+<p>These steps use only tools built into Windows: <code>certutil</code>
+and <code>Get-FileHash</code>.</p>
+<p><strong>W1.</strong> Make a working folder and copy the evidence file
+into it:</p>
+<pre class="text"><code>mkdir $HOME\cs101\lab02
+cd $HOME\cs101\lab02
+Copy-Item $HOME\Downloads\lab02_invoice_phish.eml.txt .</code></pre>
+<p><strong>W2.</strong> Open <code>lab02_invoice_phish.eml.txt</code> in
+Notepad. Find the line <code>Content-Transfer-Encoding: base64</code>.
+Copy <strong>only</strong> the block of base64 text below it (the lines
+of letters and digits after the blank line), stopping before the closing
+<code>--==BOUNDARY_ESL_01==--</code> line. Paste it into a new Notepad
+file and save it as <code>attachment.b64</code> in the same folder.
+Close the original file <strong>without saving</strong>.</p>
+<p><strong>W3.</strong> Decode the attachment to a <code>.txt</code>
+file (so it cannot open in a browser), then hash it:</p>
+<pre class="text"><code>certutil -decode attachment.b64 INV-2026-0418.html.txt
+Get-FileHash .\INV-2026-0418.html.txt -Algorithm SHA256
+Get-FileHash .\INV-2026-0418.html.txt -Algorithm MD5</code></pre>
+<p><code>Get-FileHash</code> prints hashes in upper case; that is the
+same value as the lower-case output of <code>sha256sum</code>.</p>
+<p><strong>W4.</strong> Find where the fake form posts credentials,
+without opening the file in a browser:</p>
+<pre class="text"><code>Select-String -Path .\INV-2026-0418.html.txt -Pattern &#39;action=&quot;[^&quot;]+&quot;&#39; | ForEach-Object { $_.Matches.Value }</code></pre>
+<p>Defang the address before you record it (replace <code>http</code>
+with <code>hxxp</code> and each <code>.</code> with
+<code>[.]</code>).</p>
+<p>Note in your deliverable that you used the evidence pack without a
+VM.</p>
+<h2 id="deliverable-checklist">Deliverable checklist</h2>
+<p>Submit everything as text in the <strong>Lab 02 deliverable</strong>
+practical (copy and paste terminal output; the practical accepts text,
+not images).</p>
+<ul>
+<li>The <code>sha256sum</code> line for the sample (step 2)</li>
+<li>The output of the Authentication-Results step (step 7)</li>
+<li>Both attachment hash lines (step 11)</li>
+<li>Your defanged IOC list (step 13)</li>
+<li>What you saw when searching the EICAR hash (step 15), in one or two
+sentences</li>
+<li>Answers to checkpoint questions 1–9</li>
+<li>Your triage report (step 18)</li>
+<li>Optional: your stretch task answer</li>
+<li>If you used the evidence pack without a VM, say so</li>
+</ul>
+<h2 id="references">References</h2>
+<p>Arkko, J., Cotton, M., &amp; Vegoda, L. (2010). <em>IPv4 address
+blocks reserved for documentation</em> (RFC 5737). Internet Engineering
+Task Force. <a
+href="https://www.rfc-editor.org/rfc/rfc5737">https://www.rfc-editor.org/rfc/rfc5737</a></p>
+<p>Eastlake, D., &amp; Panitz, A. (1999). <em>Reserved top level DNS
+names</em> (RFC 2606). Internet Engineering Task Force. <a
+href="https://www.rfc-editor.org/rfc/rfc2606">https://www.rfc-editor.org/rfc/rfc2606</a></p>
+<p>UAE Government. (2021). <em>Federal Decree-Law No. 34 of 2021 on
+combatting rumours and cybercrimes</em>. The Official Portal of the UAE
+Government. <a
+href="https://u.ae/en/information-and-services/justice-safety-and-the-law/cyber-safety-and-digital-security/law-on-combatting-rumours-and-cybercrimes">https://u.ae/en/information-and-services/justice-safety-and-the-law/cyber-safety-and-digital-security/law-on-combatting-rumours-and-cybercrimes</a></p>
+<p>VirusTotal. (n.d.). <em>How it works</em>. VirusTotal documentation.
+Retrieved October 10, 2026, from <a
+href="https://docs.virustotal.com/docs/how-it-works">https://docs.virustotal.com/docs/how-it-works</a></p>
+<nav class="pn" aria-label="Lessons"><a href="S02-notes.html">← Session 02 notes</a><a href="S03-notes.html">Session 03 notes →</a></nav></main></body></html>

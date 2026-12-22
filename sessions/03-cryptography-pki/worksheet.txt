@@ -1,0 +1,26 @@
+Complete Lab 3 (OpenSSL, Hashing & Certificates) on your own isolated VM and submit this worksheet. Parts B–E need OpenSSL on a VM (Part E also needs outbound HTTPS). If you have no VM, Part A can be done with the offline evidence pack lab03_files.json; there is no offline equivalent for Parts B–E.
+
+Name: __________    Date: __________    Part A route (VM / evidence pack): __________
+
+Part A — Hashing and integrity
+- SHA-256 digest of message.txt: __________
+- Q1. Why did appending one line change the entire digest, and what security property does this demonstrate? __________
+
+Part B — AES encryption
+- Did encrypt then decrypt return the original text? (yes/no): ____
+- Q2. What are the roles of -salt and -pbkdf2, and why does a wrong passphrase recover no readable data? __________
+
+Part C — RSA signing
+- Verification result (Verified OK / Verification failure): __________
+- Q3. Which key signed and which key verified, and what three properties does a successful verification demonstrate? __________
+
+Part D — Hybrid intuition
+- Q4. In one sentence, how does TLS use asymmetric cryptography once and symmetric cryptography for the rest of the session? __________
+
+Part E — Certificate chain (VM only)
+- Issuing CA (issuer=): __________
+- Certificate expiry (notAfter): __________
+- Number of certificates in the presented chain: ____
+- Q5. Summarise what the chain of trust proved and where it ended. __________
+
+Declaration: I confirm all work was performed on my own isolated lab VM (or the provided synthetic pack) and that cleanup was run. Signed: __________

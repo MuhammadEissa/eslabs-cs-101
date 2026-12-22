@@ -1,0 +1,12 @@
+Al Noor Health (fictional) — secure architecture review scenario
+
+Al Noor Health runs a patient portal across an on-premises data centre and a
+public cloud tenant. Segments and sample documentation hosts:
+  - DMZ reverse proxy          192.0.2.20
+  - Application tier            192.0.2.30
+  - Database tier              192.0.2.40  (no inbound internet)
+  - Management / jump host     198.51.100.60
+
+Task: draw the trust zones, mark where TLS terminates, place the WAF, and list
+two resilience controls (backup + failover) for the database tier. Reference
+domains: portal.example, api.portal.example.

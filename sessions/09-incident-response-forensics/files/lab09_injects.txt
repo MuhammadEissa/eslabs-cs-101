@@ -1,0 +1,9 @@
+Lab 9 — Incident response tabletop injects (Al Noor Health, fictional)
+
+T+00  SIEM alert: 8 failed SSH logins then one success on lab-web01 (198.51.100.77).
+T+05  EDR flags /usr/bin/cat /etc/shadow run via sudo by the deploy account.
+T+08  New local account svc-backup created on lab-web01.
+T+15  Outbound connection attempt from lab-web01 to 203.0.113.45.
+T+30  Help desk reports a staff member received a phishing email (see Lab 2 pack).
+
+For each inject, record: detection source, phase (CompTIA incident response process), decision, and owner.

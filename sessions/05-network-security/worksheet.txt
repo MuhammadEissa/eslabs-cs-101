@@ -1,0 +1,27 @@
+Lab 05 worksheet: Packet Analysis, Port Scanning and Host Firewall
+
+Route used (delete one): VM lab (Parts A and B) / Evidence pack (lab05_packets.json + lab05_scan.txt)
+
+VM route: answer checkpoint questions 1-9 and paste the evidence listed at the end as text.
+1. In telnet-cooked.pcap, what are the client IP, server IP and server port? Which three flags/frames form the handshake?
+Answer:
+2. What username and password were sent, and in which frame numbers? Why could you read them?
+Answer:
+3. Name the secure protocol that should replace Telnet and its default port.
+Answer:
+4. In http.cap, which hostname was queried in frame 13, which DNS server answered, and which IP addresses were returned?
+Answer:
+5. Which later frame shows the client connecting to one of those IP addresses?
+Answer:
+6. In your baseline scan, which ports were open and which service versions were reported? Why is version information useful to an attacker and to a defender?
+Answer:
+7. After enabling ufw, what changed in the port states? Explain the difference between closed and filtered.
+Answer:
+8. Paste one UFW BLOCK log line and identify source IP, destination port and protocol.
+Answer:
+9. Is ufw a stateless or stateful firewall? How can you tell from the behaviour of your SSH session?
+Answer:
+
+Evidence (VM route), pasted as text: the contents of scan_before.txt and scan_after.txt, and the output of steps A5 (Telnet stream), A8 (DNS answers) and B8 (UFW BLOCK lines).
+
+Evidence-pack route: answer evidence-pack questions 1-9 from the lab page instead (client/server/port and handshake frames; cleartext credentials and frames; secure replacement; DNS query, server and answer; teardown frames; distinct hosts; open ports and versions; predicted re-scan after the ufw policy with closed vs filtered; two services to remove or restrict first).

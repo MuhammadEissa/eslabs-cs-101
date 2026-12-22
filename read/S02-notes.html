@@ -1,0 +1,1045 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Session 02 notes | Cybersecurity 101</title><meta name="description" content="Session 02: Threats, Threat Actors &amp; Social Engineering"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/02-threats-threat-actors-social-engineering/notes.md">View on GitHub</a></div></div><main><p class="ses">Session 02: Threats, Threat Actors &amp; Social Engineering</p><h1>Session 02 notes</h1><h2 id="overview">Overview</h2>
+<p>Session 2 moves from "what we protect" to "who attacks and how".
+Learners compare the main threat actors and what drives them, map the
+attack surfaces and threat vectors they use, and study
+social-engineering techniques in detail: phishing, vishing, smishing,
+business email compromise (BEC), pretexting, watering-hole attacks and
+typosquatting. The session then covers the main malware families and the
+indicators that suggest malicious activity, and introduces MITRE
+ATT&amp;CK as a shared language for describing attacker behaviour. A UAE
+case study on a BEC network arrested in Dubai links the theory to the
+region. In the lab, learners safely analyse a supplied phishing email:
+they read the authentication results (SPF, DKIM, DMARC), extract
+indicators of compromise (IOCs), check hashes without uploading files,
+and write a short report.</p>
+<ul>
+<li><strong>SY0-701 objectives covered:</strong> 2.1 Compare and
+contrast common threat actors and motivations; 2.2 Explain common threat
+vectors and attack surfaces; 2.4 Given a scenario, analyze indicators of
+malicious activity (malware and indicators) (CompTIA, 2023).</li>
+<li><strong>NICE work roles introduced:</strong> PD-WRL-001 Defensive
+Cybersecurity; PD-WRL-003 Incident Response; PD-WRL-006 Threat Analysis
+(introductory). Related knowledge statements: K0832 "Knowledge of
+cyberattack characteristics" and K0833 "Knowledge of cyberattack actor
+characteristics" (CISA, n.d.-a, n.d.-b).</li>
+<li><strong>Course learning outcomes (CLOs):</strong> CLO2 (identify
+threat actors, attack vectors, social-engineering techniques and malware
+types, and recommend mitigations).</li>
+</ul>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this session, learners will be able to:</p>
+<ol type="1">
+<li><strong>2.1 Compare</strong> threat actors (nation-state, organised
+crime, hacktivist, insider, unskilled attacker, shadow IT) by attributes
+and motivation.</li>
+<li><strong>2.2 Identify</strong> attack surfaces and threat vectors,
+including message-based, file-based, voice, removable media, supply
+chain and unsecure network vectors.</li>
+<li><strong>2.3 Recognise</strong> social-engineering techniques
+(phishing, vishing, smishing, BEC, pretexting, watering hole,
+typosquatting, brand impersonation) and recommend a mitigation for
+each.</li>
+<li><strong>2.4 Distinguish</strong> common malware types and the
+indicators of malicious activity they produce.</li>
+<li><strong>2.5 Map</strong> an observed attack step to a MITRE
+ATT&amp;CK tactic and technique.</li>
+<li><strong>2.6 Analyse</strong> a suspicious email's headers and
+content to extract IOCs and write a triage report.</li>
+</ol>
+<h2 id="1-threats-vulnerabilities-and-risk">1. Threats, vulnerabilities
+and risk</h2>
+<p>Before looking at attackers, fix three words that are often
+confused:</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Threat</strong></td>
+<td>Anything that could cause harm by exploiting a weakness</td>
+<td>A criminal group sending fake invoices</td>
+</tr>
+<tr class="even">
+<td><strong>Vulnerability</strong></td>
+<td>A weakness that a threat could exploit</td>
+<td>Finance staff who never verify bank-detail changes by phone</td>
+</tr>
+<tr class="odd">
+<td><strong>Risk</strong></td>
+<td>The likelihood that a threat exploits a vulnerability, combined with
+the impact</td>
+<td>High: frequent attacks and a large payment value at stake</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>threat actor</strong> is the person or group behind a
+threat. A <strong>threat vector</strong> (or attack vector) is the path
+the actor uses to reach the target, such as email or a USB stick. The
+<strong>attack surface</strong> is the sum of all points where an
+attacker could try to get in. Reducing the attack surface (for example,
+closing unused ports, removing old accounts, training staff) is one of
+the most effective defensive actions.</p>
+<h2 id="2-threat-actors-and-their-attributes">2. Threat actors and their
+attributes</h2>
+<p>SY0-701 asks you to compare actors on three attributes:
+<strong>internal or external</strong>, <strong>resources and
+funding</strong>, and <strong>level of sophistication</strong> (CompTIA,
+2023).</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Actor</th>
+<th>Internal/External</th>
+<th>Resources</th>
+<th>Sophistication</th>
+<th>Typical motivations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Nation-state</strong> (including advanced persistent
+threats, APTs)</td>
+<td>External</td>
+<td>Very high (government budgets)</td>
+<td>Very high; custom malware, zero-days</td>
+<td>Espionage, war, service disruption, political goals</td>
+</tr>
+<tr class="even">
+<td><strong>Organised crime</strong></td>
+<td>External</td>
+<td>High; run like a business</td>
+<td>Medium to high</td>
+<td>Financial gain (ransomware, BEC, fraud), blackmail</td>
+</tr>
+<tr class="odd">
+<td><strong>Hacktivist</strong></td>
+<td>External</td>
+<td>Low to medium</td>
+<td>Low to medium</td>
+<td>Philosophical or political beliefs; disruption; defacement;
+leaks</td>
+</tr>
+<tr class="even">
+<td><strong>Insider threat</strong></td>
+<td>Internal</td>
+<td>Has legitimate access</td>
+<td>Varies</td>
+<td>Revenge, financial gain, ideology; or simple carelessness</td>
+</tr>
+<tr class="odd">
+<td><strong>Unskilled attacker</strong> (formerly "script kiddie")</td>
+<td>External</td>
+<td>Low</td>
+<td>Low; uses ready-made tools</td>
+<td>Curiosity, status, disruption/chaos</td>
+</tr>
+<tr class="even">
+<td><strong>Shadow IT</strong></td>
+<td>Internal</td>
+<td>Business budget</td>
+<td>Usually low security awareness</td>
+<td>Not malicious: staff use unapproved apps or cloud services to "get
+work done", creating unmanaged risk</td>
+</tr>
+</tbody>
+</table></div>
+<p>Key points:</p>
+<ul>
+<li><strong>Nation-state actors</strong> are patient. An APT may stay
+hidden in a network for months, collecting data. Groups targeting the
+Gulf region's energy, government and telecommunications sectors have
+been documented for over a decade (see Shamoon in Session 1).</li>
+<li><strong>Organised crime</strong> is the actor most organisations
+will actually meet. Ransomware-as-a-Service (RaaS) lets developers rent
+their malware to "affiliates" who carry out attacks and share the
+profit.</li>
+<li><strong>Insiders</strong> are dangerous because they bypass
+perimeter controls. An insider may be <strong>malicious</strong>
+(deliberately stealing data) or <strong>unintentional</strong> (emailing
+a spreadsheet to the wrong person).</li>
+<li><strong>Shadow IT</strong> is listed as a threat actor because
+unknown systems cannot be patched, monitored or backed up.</li>
+</ul>
+<p><strong>Motivations</strong> listed in SY0-701 include data
+exfiltration, espionage, service disruption, blackmail, financial gain,
+philosophical/political beliefs, ethics (for example, "ethical" hackers
+who still act without permission), revenge, disruption/chaos and war
+(CompTIA, 2023). Understanding motivation helps you predict behaviour: a
+financially motivated group wants money quickly; an espionage group
+wants to stay hidden.</p>
+<h2 id="3-attack-surfaces-and-threat-vectors">3. Attack surfaces and
+threat vectors</h2>
+<p>SY0-701 objective 2.2 groups vectors as follows (CompTIA, 2023):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Vector group</th>
+<th>Examples</th>
+<th>Typical mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Message-based</strong></td>
+<td>Email, Short Message Service (SMS), instant messaging (WhatsApp,
+Teams)</td>
+<td>Email filtering, link rewriting, user awareness, reporting
+button</td>
+</tr>
+<tr class="even">
+<td><strong>Image-based</strong></td>
+<td>Malicious QR codes, images with embedded scripts</td>
+<td>Awareness ("quishing"), mobile security tools</td>
+</tr>
+<tr class="odd">
+<td><strong>File-based</strong></td>
+<td>Malicious Office documents, PDFs, HTML attachments, archives</td>
+<td>Attachment sandboxing, macro blocking, application allow lists</td>
+</tr>
+<tr class="even">
+<td><strong>Voice call</strong></td>
+<td>Fake bank or IT support calls</td>
+<td>Call-back verification procedures</td>
+</tr>
+<tr class="odd">
+<td><strong>Removable devices</strong></td>
+<td>USB drives left in car parks</td>
+<td>Disable autorun, block unknown USB storage</td>
+</tr>
+<tr class="even">
+<td><strong>Vulnerable software</strong></td>
+<td>Unpatched apps; client-based (agent installed) vs agentless
+scanning</td>
+<td>Patch management, vulnerability scanning</td>
+</tr>
+<tr class="odd">
+<td><strong>Unsupported systems and applications</strong></td>
+<td>End-of-life operating systems</td>
+<td>Upgrade, isolate (compensating control)</td>
+</tr>
+<tr class="even">
+<td><strong>Unsecure networks</strong></td>
+<td>Open Wi-Fi, weak wired port security, Bluetooth</td>
+<td>WPA3, network access control, disable unused ports</td>
+</tr>
+<tr class="odd">
+<td><strong>Open service ports</strong></td>
+<td>Internet-exposed Remote Desktop Protocol (RDP)</td>
+<td>Close or restrict ports, VPN with MFA</td>
+</tr>
+<tr class="even">
+<td><strong>Default credentials</strong></td>
+<td>Routers or cameras with "admin/admin"</td>
+<td>Change defaults at installation</td>
+</tr>
+<tr class="odd">
+<td><strong>Supply chain</strong></td>
+<td>Managed service providers (MSPs), vendors, suppliers</td>
+<td>Third-party risk management, least privilege for vendor access</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Supply chain</strong> risk deserves special attention: a
+supplier, managed service provider or software vendor with access to
+your systems is part of your attack surface. The 2026 Verizon Data
+Breach Investigations Report (DBIR) found that 31% of breaches now start
+with the exploitation of software vulnerabilities, ahead of stolen
+credentials as the most common way in (Verizon, 2026). The same report
+stresses that the most frequent causes of breaches still heavily involve
+the human element (social engineering, phishing and stolen credentials),
+which is why social engineering gets so much attention.</p>
+<h2 id="4-social-engineering-how-it-works">4. Social engineering: how it
+works</h2>
+<p><strong>Social engineering</strong> manipulates people into doing
+something that helps the attacker: clicking a link, revealing a
+password, or sending money. It works because it targets human tendencies
+rather than technical flaws. Common psychological levers are:</p>
+<ul>
+<li><strong>Authority:</strong> "This is the CEO."</li>
+<li><strong>Urgency:</strong> "Pay before 5 PM or a penalty
+applies."</li>
+<li><strong>Scarcity/fear:</strong> "Your account will be closed."</li>
+<li><strong>Familiarity/trust:</strong> using a known supplier's name or
+a colleague's compromised mailbox.</li>
+<li><strong>Social proof and helpfulness:</strong> "Your colleague
+already approved this; I just need your part."</li>
+</ul>
+<p>The UAE Cyber Security Council stated in April 2026 that more than
+75% of cyber breaches begin with phishing emails or fraudulent messages,
+and listed red flags such as pressure to act immediately and requests
+for advance payment (Gulf Today, 2026). Treat such single-figure
+headlines with care (methods differ between reports), but the message is
+consistent across sources: people are the most targeted entry point.</p>
+<h2 id="5-social-engineering-techniques">5. Social-engineering
+techniques</h2>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Technique</th>
+<th>Description</th>
+<th>Red flags</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Phishing</strong></td>
+<td>Fraudulent email that tricks users into clicking, opening or
+revealing data</td>
+<td>Unexpected request, mismatched sender, urgent tone, login page on
+odd domain</td>
+<td>Email filtering, awareness training, MFA, "Report phishing"
+button</td>
+</tr>
+<tr class="even">
+<td><strong>Spear phishing</strong></td>
+<td>Phishing targeted at a specific person or team using researched
+details</td>
+<td>Mentions real projects or names</td>
+<td>Same, plus reduced public exposure of staff details</td>
+</tr>
+<tr class="odd">
+<td><strong>Whaling</strong></td>
+<td>Spear phishing aimed at senior executives</td>
+<td>"Board", "legal", "confidential acquisition" themes</td>
+<td>Executive awareness, strict payment controls</td>
+</tr>
+<tr class="even">
+<td><strong>Vishing</strong></td>
+<td>Voice phishing by phone call, sometimes with AI-cloned voices</td>
+<td>Caller pressures you, refuses call-back</td>
+<td>Call back on a known number; never share one-time passwords
+(OTPs)</td>
+</tr>
+<tr class="odd">
+<td><strong>Smishing</strong></td>
+<td>SMS phishing</td>
+<td>Delivery fee, traffic fine or bank alert with a link</td>
+<td>Do not click; use official app or website</td>
+</tr>
+<tr class="even">
+<td><strong>Business email compromise (BEC)</strong></td>
+<td>Attacker uses a compromised or spoofed business email to redirect
+payments or obtain data</td>
+<td>"Our bank details have changed", "Keep this confidential"</td>
+<td>Out-of-band verification of payment changes, dual approval, DMARC,
+MFA</td>
+</tr>
+<tr class="odd">
+<td><strong>Pretexting</strong></td>
+<td>Attacker invents a believable scenario (pretext) to obtain
+information</td>
+<td>"I'm from IT, auditing your mailbox"</td>
+<td>Verify identity through a separate channel</td>
+</tr>
+<tr class="even">
+<td><strong>Impersonation / brand impersonation</strong></td>
+<td>Pretending to be a trusted person or brand (bank, courier,
+Microsoft)</td>
+<td>Logos and wording copied, sender domain wrong</td>
+<td>Check the actual domain, use bookmarks</td>
+</tr>
+<tr class="odd">
+<td><strong>Watering hole</strong></td>
+<td>Attacker compromises a website the target group often visits</td>
+<td>Legitimate site suddenly serving downloads</td>
+<td>Patching, browser isolation, web filtering</td>
+</tr>
+<tr class="even">
+<td><strong>Typosquatting</strong></td>
+<td>Registering look-alike domains (e.g.
+<code>rnicrosoft.example</code>,
+<code>gulf-freight-logistlcs</code>)</td>
+<td>One letter different, extra hyphen</td>
+<td>Domain monitoring, careful reading, link previews</td>
+</tr>
+<tr class="odd">
+<td><strong>Misinformation / disinformation</strong></td>
+<td>False information spread unintentionally (mis-) or deliberately
+(dis-)</td>
+<td>Viral claims without sources</td>
+<td>Verify with official sources</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>BEC deserves special attention.</strong> The FBI IC3 received
+24,768 BEC complaints in 2025, with adjusted losses of USD
+3,046,598,558, making BEC the second-costliest crime type it tracks
+after investment fraud (Federal Bureau of Investigation Internet Crime
+Complaint Center [FBI IC3], 2026). BEC often involves <strong>no malware
+at all</strong>: just convincing emails, which is why technical controls
+alone are not enough. The strongest control is a <strong>process
+control</strong>: any change to supplier bank details must be verified
+by calling the supplier on a phone number already on file (not one from
+the email), and large payments need two approvers.</p>
+<h2 id="6-email-authentication-spf-dkim-and-dmarc">6. Email
+authentication: SPF, DKIM and DMARC</h2>
+<p>Email was designed without built-in sender verification, so it is
+easy to forge the "From" address. Three standards help receiving servers
+judge whether a message really comes from the domain it claims:</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Standard</th>
+<th>What it checks</th>
+<th>Where it lives</th>
+<th>Result in headers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>SPF</strong> (Sender Policy Framework)</td>
+<td>Is the sending server's IP address authorised to send mail for the
+envelope sender (Return-Path) domain?</td>
+<td>DNS TXT record of the sending domain</td>
+<td><code>spf=pass</code>, <code>fail</code>, <code>softfail</code>,
+<code>neutral</code>, <code>none</code></td>
+</tr>
+<tr class="even">
+<td><strong>DKIM</strong> (DomainKeys Identified Mail)</td>
+<td>Was the message signed with the domain's private key and is it
+unaltered?</td>
+<td>Public key in DNS; signature in a <code>DKIM-Signature</code>
+header</td>
+<td><code>dkim=pass</code>, <code>fail</code>, <code>none</code></td>
+</tr>
+<tr class="odd">
+<td><strong>DMARC</strong> (Domain-based Message Authentication,
+Reporting and Conformance)</td>
+<td>Did SPF or DKIM pass <strong>and align</strong> with the visible
+From domain? What should the receiver do if not?</td>
+<td>DNS TXT record at <code>_dmarc.&lt;domain&gt;</code></td>
+<td><code>dmarc=pass</code> or <code>fail</code>, with policy
+<code>p=none</code>, <code>quarantine</code> or <code>reject</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Sources: Kitterman (2014) for SPF; Crocker et al. (2011) for DKIM;
+Herr and Levine (2026) for DMARC. In May 2026 the Internet Engineering
+Task Force (IETF) published Request for Comments (RFC) 9989, which makes
+DMARC a Proposed Standard and obsoletes the earlier informational RFC
+7489 (and RFC 9091) (Herr &amp; Levine, 2026). Existing records starting
+<code>v=DMARC1</code> still work; the old <code>pct</code> tag has been
+removed, so do not rely on it in new records.</p>
+<p>The receiving server records its checks in an
+<strong>Authentication-Results</strong> header (Kucherawy, 2019).
+Analysts read this header first. A typical failing result looks
+like:</p>
+<pre class="text"><code>Authentication-Results: mx1.example;
+    spf=fail smtp.mailfrom=billing@lookalike.example;
+    dkim=none (message not signed);
+    dmarc=fail (p=reject) header.from=realcompany.example</code></pre>
+<p><strong>Important limits.</strong></p>
+<ul>
+<li>A message can <strong>pass</strong> SPF, DKIM and DMARC and still be
+malicious if it comes from a typosquatted domain the attacker owns or
+from a genuinely compromised mailbox. Authentication proves <em>which
+domain</em> sent the email, not that the sender is honest.</li>
+<li>Only trust Authentication-Results headers added by <strong>your
+own</strong> mail server; attackers can insert fake ones lower in the
+message.</li>
+</ul>
+<h2 id="7-reading-email-headers">7. Reading email headers</h2>
+<p>Headers are read <strong>bottom-up</strong> for the path: each mail
+server adds a <code>Received:</code> line at the <strong>top</strong>,
+so the lowest <code>Received:</code> line is closest to the original
+sender.</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Header</th>
+<th>What to look for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>From:</code></td>
+<td>Display name vs actual address. Display names are free text and
+easily faked.</td>
+</tr>
+<tr class="even">
+<td><code>Reply-To:</code></td>
+<td>If different from From (especially a free webmail address), replies
+go to the attacker. Classic BEC sign.</td>
+</tr>
+<tr class="odd">
+<td><code>Return-Path:</code></td>
+<td>Envelope sender used for SPF. A look-alike domain here is
+suspicious.</td>
+</tr>
+<tr class="even">
+<td><code>Received:</code></td>
+<td>Hops and IP addresses; the first external hop shows the sending
+server.</td>
+</tr>
+<tr class="odd">
+<td><code>Authentication-Results:</code></td>
+<td>SPF, DKIM, DMARC verdicts from your server.</td>
+</tr>
+<tr class="even">
+<td><code>Message-ID:</code></td>
+<td>Domain inside often reveals the real sending system.</td>
+</tr>
+<tr class="odd">
+<td><code>Date:</code></td>
+<td>Odd times (e.g. 06:12 local time) may suggest a different time
+zone.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-malware-types">8. Malware types</h2>
+<p><strong>Malware</strong> is malicious software. SY0-701 objective 2.4
+lists the following (CompTIA, 2023):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>How it behaves</th>
+<th>Typical indicators</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Virus</strong></td>
+<td>Attaches to a host file and spreads when that file runs</td>
+<td>Modified executables, antivirus alerts</td>
+</tr>
+<tr class="even">
+<td><strong>Worm</strong></td>
+<td>Self-replicates across networks without user action, usually by
+exploiting vulnerabilities</td>
+<td>Sudden network scanning traffic, many hosts infected quickly</td>
+</tr>
+<tr class="odd">
+<td><strong>Trojan</strong></td>
+<td>Disguised as legitimate software; often installs a backdoor or
+remote access trojan (RAT)</td>
+<td>Unknown outbound connections, new services</td>
+</tr>
+<tr class="even">
+<td><strong>Ransomware</strong></td>
+<td>Encrypts (and often steals) data, then demands payment</td>
+<td>Mass file renaming, ransom notes, high disk activity, deleted shadow
+copies</td>
+</tr>
+<tr class="odd">
+<td><strong>Spyware</strong></td>
+<td>Secretly collects information about the user</td>
+<td>Unexpected data uploads, browser changes</td>
+</tr>
+<tr class="even">
+<td><strong>Keylogger</strong></td>
+<td>Records keystrokes to capture passwords and messages</td>
+<td>Unknown drivers or processes; credential misuse later</td>
+</tr>
+<tr class="odd">
+<td><strong>Logic bomb</strong></td>
+<td>Code that runs when a condition is met (date, event, account
+deleted)</td>
+<td>Damage triggered at a specific time; often inserted by insiders</td>
+</tr>
+<tr class="even">
+<td><strong>Rootkit</strong></td>
+<td>Hides itself and other malware deep in the operating system, often
+with administrator/kernel privileges</td>
+<td>Security tools disabled, missing logs, discrepancies between
+tools</td>
+</tr>
+<tr class="odd">
+<td><strong>Bloatware</strong></td>
+<td>Unwanted pre-installed software that wastes resources and may add
+vulnerabilities</td>
+<td>Performance drop, unnecessary services</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Ransomware in the UAE.</strong> A Sophos survey of 48 UAE
+organisations hit by ransomware (fieldwork January to March 2026) found
+the most common technical root causes were phishing (33%) and malicious
+email (29%), with exploited vulnerabilities at 19%; data was encrypted
+in 38% of attacks, and the mean recovery cost excluding ransoms was USD
+665,208 (Sophos, 2026). The sample is small, so treat the percentages as
+indicative, but they show again that email is a primary entry point. The
+FBI IC3 received more than 3,600 ransomware complaints in 2025 (FBI IC3,
+2026).</p>
+<p><strong>Modern ransomware uses "double extortion"</strong>: attackers
+steal data <em>before</em> encrypting it, then threaten to publish it if
+the victim refuses to pay. Backups restore availability but cannot undo
+the confidentiality breach.</p>
+<h2 id="9-other-attack-indicators">9. Other attack indicators</h2>
+<p>SY0-701 also lists <strong>indicators of malicious activity</strong>
+that analysts look for (CompTIA, 2023):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Indicator</th>
+<th>What it might mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Account lockouts</strong></td>
+<td>Password guessing (brute force or password spraying)</td>
+</tr>
+<tr class="even">
+<td><strong>Concurrent session usage</strong></td>
+<td>Same account logged in from two places at once: stolen
+credentials</td>
+</tr>
+<tr class="odd">
+<td><strong>Blocked content</strong></td>
+<td>Security tools stopping repeated malicious downloads or
+connections</td>
+</tr>
+<tr class="even">
+<td><strong>Impossible travel</strong></td>
+<td>Logins from Abu Dhabi and London 20 minutes apart</td>
+</tr>
+<tr class="odd">
+<td><strong>Resource consumption</strong></td>
+<td>High CPU, disk or bandwidth: crypto-mining, ransomware encryption,
+data exfiltration</td>
+</tr>
+<tr class="even">
+<td><strong>Resource inaccessibility</strong></td>
+<td>Files or services suddenly unavailable: ransomware, DoS</td>
+</tr>
+<tr class="odd">
+<td><strong>Out-of-cycle logging</strong></td>
+<td>Log entries at unusual times, e.g. admin activity at 03:00</td>
+</tr>
+<tr class="even">
+<td><strong>Missing logs</strong></td>
+<td>Gaps in logs: an attacker covering tracks</td>
+</tr>
+<tr class="odd">
+<td><strong>Published/documented indicators</strong></td>
+<td>Matches against threat intelligence feeds (known bad IPs, hashes,
+domains)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Indicators of compromise (IOCs)</strong> are specific
+artefacts that suggest an intrusion: IP addresses, domain names, URLs,
+file hashes, email addresses, registry keys. They are easy to share and
+block, but attackers can change them cheaply. Behaviours (how attackers
+operate) are harder for attackers to change, which is why frameworks
+like MITRE ATT&amp;CK focus on behaviour.</p>
+<h2 id="10-mitre-attck">10. MITRE ATT&amp;CK</h2>
+<p>MITRE ATT&amp;CK (Adversarial Tactics, Techniques and Common
+Knowledge) is a free, globally used knowledge base of attacker behaviour
+based on real-world observations (MITRE, n.d.-a). It is organised
+as:</p>
+<ul>
+<li><strong>Tactics</strong>: the attacker's goal at a stage ("why"),
+e.g. Initial Access.</li>
+<li><strong>Techniques and sub-techniques</strong>: how the goal is
+achieved ("how"), e.g. T1566 Phishing → T1566.001 Spearphishing
+Attachment.</li>
+<li><strong>Procedures</strong>: specific examples of how a group used a
+technique.</li>
+<li><strong>Groups, software, campaigns, mitigations and detection
+strategies.</strong></li>
+</ul>
+<p>ATT&amp;CK version 19, released 28 April 2026 (current point release
+v19.2), has <strong>15 Enterprise tactics</strong>. A notable change in
+v19 was splitting the old Defense Evasion tactic into
+<strong>Stealth</strong> (TA0005) and <strong>Defense
+Impairment</strong> (TA0112) (MITRE, 2026). If you use older study
+materials, you will see 14 tactics with Defense Evasion; both describe
+the same behaviours, organised differently.</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Tactic (ID)</th>
+<th>Attacker goal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Reconnaissance (TA0043)</td>
+<td>Gather information to plan the attack</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Resource Development (TA0042)</td>
+<td>Set up infrastructure: domains, accounts, tools</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Initial Access (TA0001)</td>
+<td>Get into the network</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Execution (TA0002)</td>
+<td>Run malicious code</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Persistence (TA0003)</td>
+<td>Keep access across reboots and password changes</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Privilege Escalation (TA0004)</td>
+<td>Gain higher permissions</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Stealth (TA0005)</td>
+<td>Avoid being noticed</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Defense Impairment (TA0112)</td>
+<td>Disable or weaken security tools</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Credential Access (TA0006)</td>
+<td>Steal account names and passwords</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Discovery (TA0007)</td>
+<td>Learn about the environment</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Lateral Movement (TA0008)</td>
+<td>Move to other systems</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Collection (TA0009)</td>
+<td>Gather data of interest</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>Command and Control (TA0011)</td>
+<td>Communicate with compromised systems</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>Exfiltration (TA0010)</td>
+<td>Steal data out of the network</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>Impact (TA0040)</td>
+<td>Manipulate, interrupt or destroy systems and data</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Worked example: mapping a BEC-with-phishing
+attack.</strong></p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Step observed</th>
+<th>Tactic</th>
+<th>Technique</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Attacker registers <code>gulf-freight-logistlcs.example</code></td>
+<td>Resource Development</td>
+<td>T1583.001 Acquire Infrastructure: Domains</td>
+</tr>
+<tr class="even">
+<td>Email with fake login page link sent to finance</td>
+<td>Initial Access</td>
+<td>T1566.002 Phishing: Spearphishing Link</td>
+</tr>
+<tr class="odd">
+<td>User opens HTML attachment</td>
+<td>Execution</td>
+<td>T1204.002 User Execution: Malicious File</td>
+</tr>
+<tr class="even">
+<td>Email pretends to be the real supplier</td>
+<td>Stealth</td>
+<td>T1684.001 Social Engineering: Impersonation</td>
+</tr>
+<tr class="odd">
+<td>Victim pays the fraudulent bank account</td>
+<td>Impact</td>
+<td>T1657 Financial Theft</td>
+</tr>
+</tbody>
+</table></div>
+<p>(Technique pages: MITRE, n.d.-b, n.d.-c, n.d.-d, n.d.-e, n.d.-f.) You
+do not need to memorise technique IDs for Security+, but you should be
+able to name the tactic for a described action.</p>
+<h2 id="11-defending-against-social-engineering-and-malware">11.
+Defending against social engineering and malware</h2>
+<p>Combine controls from all categories (defence in depth, Session
+1):</p>
+<ul>
+<li><strong>Technical:</strong> email filtering with attachment
+sandboxing; DMARC at <code>p=reject</code> for your own domains; MFA
+(preferably phishing-resistant, Session 4); endpoint detection and
+response (EDR); blocking macros from the internet; DNS filtering.</li>
+<li><strong>Managerial:</strong> payment verification policy; acceptable
+use policy; supplier onboarding rules.</li>
+<li><strong>Operational:</strong> awareness training with realistic
+simulations; a clear, blame-free reporting process; call-back
+procedures.</li>
+<li><strong>Physical:</strong> clean-desk policy; USB port controls;
+visitor escorts (against impersonation in person).</li>
+</ul>
+<p>The most valuable employee behaviour is <strong>reporting
+quickly</strong>. One report in the first minutes lets the Security
+Operations Centre (SOC) block a link for everyone.</p>
+<blockquote>
+<h3
+id="real-world-case-operation-fox-hunt-2--bec-network-arrested-in-dubai-2020">Real-world
+case: Operation "Fox Hunt 2" — BEC network arrested in Dubai (2020)</h3>
+<p><strong>What happened.</strong> On 25 June 2020, Dubai Police
+announced "Fox Hunt 2", synchronised raids by six special weapons and
+tactics (SWAT) teams that arrested 12 suspected international
+cybercriminals, including a suspect known online as "Ray Hushpuppi".
+Police said the gang was behind frauds worth about AED 1.6 billion (USD
+435 million) committed against victims outside the UAE, and seized more
+than AED 150 million in cash, 13 luxury cars, 21 computers, 47
+smartphones, 15 memory sticks and five hard disks holding 119,580 fraud
+files, along with the addresses of 1,926 victims (Khaleej Times, 2020).
+U.S. court records identify Hushpuppi as Ramon Olorunwa Abbas (U.S.
+Attorney's Office, Central District of California, 2022).</p>
+<p><strong>The schemes.</strong> Abbas was handed over to the United
+States, pleaded guilty to conspiracy to engage in money laundering and,
+in November 2022, was sentenced to 135 months in federal prison and
+ordered to pay USD 1,732,841 in restitution. Court records describe a
+BEC scheme that tricked a New York law firm into wiring about USD
+922,857 to a fraudster-controlled account, and a pretexting scheme in
+which a businessperson in Qatar, seeking a USD 15 million loan to build
+a school, was pressured into paying "fees" and "taxes" (U.S. Attorney's
+Office, Central District of California, 2022).</p>
+<p><strong>Mapping to this session.</strong></p>
+<ul>
+<li><em>Actor:</em> organised crime; motivation: financial gain.</li>
+<li><em>Techniques:</em> BEC, impersonation, pretexting, urgency ("pay
+the tax to release the loan").</li>
+<li><em>Vector:</em> message-based (email) and voice.</li>
+<li><em>Why controls failed:</em> payment instructions were trusted
+because they <em>looked</em> right. Out-of-band verification and dual
+approval would have broken the chain.</li>
+</ul>
+<p><strong>Regional lesson.</strong> The UAE can be a base for
+cybercriminals as well as a target, and UAE law enforcement actively
+investigates and cooperates internationally. For defenders, BEC is a
+<strong>process</strong> problem as much as a technical one.</p>
+<p><strong>Discussion.</strong> You are the finance manager of a UAE
+logistics company. Write three rules your team must follow before
+changing any supplier's bank details.</p>
+</blockquote>
+<h2 id="12-common-mistakes">12. Common mistakes</h2>
+<ul>
+<li><strong>Trusting the display name.</strong> "Gulf Freight Logistics
+– Accounts" can be typed by anyone; check the actual address and
+domain.</li>
+<li><strong>Assuming DMARC pass = safe.</strong> Attackers can own a
+look-alike domain with perfect SPF/DKIM/DMARC.</li>
+<li><strong>Uploading suspicious files to public scanners.</strong>
+Files submitted to VirusTotal may be shared with premium customers
+(VirusTotal, n.d.). Search the <strong>hash</strong> instead; never
+upload confidential or internal documents.</li>
+<li><strong>Clicking a link "just to check".</strong> Inspect links as
+text, defang them, and use safe lookups.</li>
+<li><strong>Confusing worms and viruses.</strong> Worms spread on their
+own over networks; viruses need a host file to be run.</li>
+<li><strong>Thinking insiders are always malicious.</strong> Many
+insider incidents are accidents; awareness and data loss prevention
+help.</li>
+<li><strong>Reading Received headers top-down.</strong> The original
+sender is at the <strong>bottom</strong>.</li>
+<li><strong>Blaming the user who clicked.</strong> Blame stops
+reporting. Thank reporters and fix processes.</li>
+</ul>
+<h2 id="13-key-terms">13. Key terms</h2>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Advanced persistent threat (APT)</td>
+<td>Skilled, well-resourced actor (often nation-state) that keeps
+long-term hidden access</td>
+</tr>
+<tr class="even">
+<td>Attack surface</td>
+<td>All points where an attacker could try to enter or extract data</td>
+</tr>
+<tr class="odd">
+<td>Business email compromise (BEC)</td>
+<td>Fraud using a compromised or spoofed business email to redirect
+payments or obtain data</td>
+</tr>
+<tr class="even">
+<td>Defang</td>
+<td>Modify an IOC so it cannot be clicked, e.g.
+<code>hxxp://bad[.]example</code></td>
+</tr>
+<tr class="odd">
+<td>DKIM</td>
+<td>Email standard that signs messages with a domain's private key</td>
+</tr>
+<tr class="even">
+<td>DMARC</td>
+<td>Email policy standard that checks SPF/DKIM alignment with the From
+domain and tells receivers how to handle failures</td>
+</tr>
+<tr class="odd">
+<td>Double extortion</td>
+<td>Ransomware tactic of stealing data before encrypting it</td>
+</tr>
+<tr class="even">
+<td>Indicator of compromise (IOC)</td>
+<td>Artefact (IP, domain, hash, URL) suggesting an intrusion</td>
+</tr>
+<tr class="odd">
+<td>Insider threat</td>
+<td>Threat from someone with legitimate access, malicious or
+accidental</td>
+</tr>
+<tr class="even">
+<td>MITRE ATT&amp;CK</td>
+<td>Knowledge base of attacker tactics and techniques</td>
+</tr>
+<tr class="odd">
+<td>Pretexting</td>
+<td>Creating a fabricated scenario to obtain information or action</td>
+</tr>
+<tr class="even">
+<td>Rootkit</td>
+<td>Malware that hides itself and others, often with kernel-level
+privilege</td>
+</tr>
+<tr class="odd">
+<td>Shadow IT</td>
+<td>Technology used without IT approval</td>
+</tr>
+<tr class="even">
+<td>Smishing / vishing</td>
+<td>Phishing by SMS / by voice call</td>
+</tr>
+<tr class="odd">
+<td>SPF</td>
+<td>Email standard listing which servers may send mail for a domain</td>
+</tr>
+<tr class="even">
+<td>Threat vector</td>
+<td>The path used to reach a target</td>
+</tr>
+<tr class="odd">
+<td>Typosquatting</td>
+<td>Registering look-alike domains to deceive users</td>
+</tr>
+<tr class="even">
+<td>Watering hole</td>
+<td>Compromising a website frequented by the target group</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="14-summary">14. Summary</h2>
+<ul>
+<li>Threat actors differ in location (internal/external), resources,
+sophistication and motivation; organised crime and insiders are the most
+common for typical organisations.</li>
+<li>Attack surfaces include message, file, voice, removable media,
+software, network and supply chain vectors; reduce them wherever
+possible.</li>
+<li>Social engineering exploits authority, urgency and trust; BEC causes
+billions in losses and is best stopped by verification processes.</li>
+<li>SPF, DKIM and DMARC show whether an email genuinely comes from a
+domain, but not whether the sender is honest.</li>
+<li>Know the malware types and the indicators they produce, from mass
+file renaming (ransomware) to missing logs (rootkits).</li>
+<li>MITRE ATT&amp;CK (v19, 15 Enterprise tactics) gives a shared
+language for attacker behaviour.</li>
+</ul>
+<h2 id="references">References</h2>
+<p>CISA. (n.d.-a). <em>K0832: Knowledge of cyberattack
+characteristics</em>. NICE Framework, National Initiative for
+Cybersecurity Careers and Studies. <a
+href="https://niccs.cisa.gov/tools/nice-framework/knowledge/k0832">https://niccs.cisa.gov/tools/nice-framework/knowledge/k0832</a></p>
+<p>CISA. (n.d.-b). <em>K0833: Knowledge of cyberattack actor
+characteristics</em>. NICE Framework, National Initiative for
+Cybersecurity Careers and Studies. <a
+href="https://niccs.cisa.gov/tools/nice-framework/knowledge/k0833">https://niccs.cisa.gov/tools/nice-framework/knowledge/k0833</a></p>
+<p>CompTIA. (2023). <em>CompTIA Security+ SY0-701 certification exam
+objectives</em> (Version 5.0). <a
+href="https://www.comptia.org/certifications/security">https://www.comptia.org/certifications/security</a></p>
+<p>Crocker, D., Hansen, T., &amp; Kucherawy, M. (Eds.). (2011).
+<em>DomainKeys Identified Mail (DKIM) signatures</em> (RFC 6376).
+Internet Engineering Task Force. <a
+href="https://www.rfc-editor.org/rfc/rfc6376">https://www.rfc-editor.org/rfc/rfc6376</a></p>
+<p>Federal Bureau of Investigation Internet Crime Complaint Center.
+(2026). <em>Internet crime report 2025</em>. <a
+href="https://www.ic3.gov/AnnualReport/Reports/2025">https://www.ic3.gov/AnnualReport/Reports/2025</a>_IC3Report.pdf</p>
+<p>Gulf Today. (2026, April 5). <em>UAE Cyber Security Council: 75% of
+cyber attacks start with phishing emails</em>. <a
+href="https://www.gulftoday.ae/business/2026/04/05/uae-cyber-security-council-75-of-cyber-attacks-start-with-phishing-emails">https://www.gulftoday.ae/business/2026/04/05/uae-cyber-security-council-75-of-cyber-attacks-start-with-phishing-emails</a></p>
+<p>Herr, T., &amp; Levine, J. (Eds.). (2026). <em>Domain-based Message
+Authentication, Reporting, and Conformance (DMARC)</em> (RFC 9989).
+Internet Engineering Task Force. <a
+href="https://www.rfc-editor.org/info/rfc9989">https://www.rfc-editor.org/info/rfc9989</a></p>
+<p>Khaleej Times. (2020, June 26). <em>Video: Dubai Police bust Dh1.6b
+online fraud plan, arrest "Hushpuppi" among 12 cybercriminals</em>. <a
+href="https://www.khaleejtimes.com/uae/crime/video-dubai-police-bust-dh1-6b-online-fraud-plan-arrest-hushpuppi-among-12-cybercriminals">https://www.khaleejtimes.com/uae/crime/video-dubai-police-bust-dh1-6b-online-fraud-plan-arrest-hushpuppi-among-12-cybercriminals</a></p>
+<p>Kitterman, S. (2014). <em>Sender Policy Framework (SPF) for
+authorizing use of domains in email, version 1</em> (RFC 7208). Internet
+Engineering Task Force. <a
+href="https://www.rfc-editor.org/rfc/rfc7208">https://www.rfc-editor.org/rfc/rfc7208</a></p>
+<p>Kucherawy, M. (2019). <em>Message header field for indicating message
+authentication status</em> (RFC 8601). Internet Engineering Task Force.
+<a
+href="https://www.rfc-editor.org/rfc/rfc8601">https://www.rfc-editor.org/rfc/rfc8601</a></p>
+<p>MITRE. (2026, April 28). <em>Updates – April 2026 (ATT&amp;CK
+v19)</em>. <a
+href="https://attack.mitre.org/resources/updates/updates-april-2026/">https://attack.mitre.org/resources/updates/updates-april-2026/</a></p>
+<p>MITRE. (n.d.-a). <em>MITRE ATT&amp;CK: Enterprise tactics</em>.
+Retrieved October 10, 2026, from <a
+href="https://attack.mitre.org/tactics/enterprise/">https://attack.mitre.org/tactics/enterprise/</a></p>
+<p>MITRE. (n.d.-b). <em>Phishing (T1566)</em>. MITRE ATT&amp;CK.
+Retrieved October 10, 2026, from <a
+href="https://attack.mitre.org/techniques/T1566/">https://attack.mitre.org/techniques/T1566/</a></p>
+<p>MITRE. (n.d.-c). <em>User execution (T1204)</em>. MITRE ATT&amp;CK.
+Retrieved October 10, 2026, from <a
+href="https://attack.mitre.org/techniques/T1204/">https://attack.mitre.org/techniques/T1204/</a></p>
+<p>MITRE. (n.d.-d). <em>Social engineering: Impersonation
+(T1684.001)</em>. MITRE ATT&amp;CK. Retrieved October 10, 2026, from <a
+href="https://attack.mitre.org/techniques/T1684/001/">https://attack.mitre.org/techniques/T1684/001/</a></p>
+<p>MITRE. (n.d.-e). <em>Financial theft (T1657)</em>. MITRE ATT&amp;CK.
+Retrieved October 10, 2026, from <a
+href="https://attack.mitre.org/techniques/T1657/">https://attack.mitre.org/techniques/T1657/</a></p>
+<p>MITRE. (n.d.-f). <em>Acquire infrastructure: Domains
+(T1583.001)</em>. MITRE ATT&amp;CK. Retrieved October 10, 2026, from <a
+href="https://attack.mitre.org/techniques/T1583/001/">https://attack.mitre.org/techniques/T1583/001/</a></p>
+<p>Sophos. (2026). <em>The state of ransomware in the United Arab
+Emirates 2026</em>. <a
+href="https://assets.sophos.com/X24WTUEQ/at/xm6cjn9k3rsbbvgmr6cxsrm4/sophos-state-of-ransomware-in-united-arab-emirates-2026.pdf">https://assets.sophos.com/X24WTUEQ/at/xm6cjn9k3rsbbvgmr6cxsrm4/sophos-state-of-ransomware-in-united-arab-emirates-2026.pdf</a></p>
+<p>U.S. Attorney's Office, Central District of California. (2022,
+November 7). <em>Nigerian man sentenced to over 11 years in federal
+prison for conspiring to launder tens of millions of dollars from
+scams</em> [Press release]. U.S. Department of Justice. <a
+href="https://www.justice.gov/usao-cdca/pr/nigerian-man-sentenced-over-11-years-federal-prison-conspiring-launder-tens-millions">https://www.justice.gov/usao-cdca/pr/nigerian-man-sentenced-over-11-years-federal-prison-conspiring-launder-tens-millions</a></p>
+<p>Verizon. (2026). <em>2026 data breach investigations report</em>. <a
+href="https://www.verizon.com/business/resources/reports/dbir/">https://www.verizon.com/business/resources/reports/dbir/</a></p>
+<p>VirusTotal. (n.d.). <em>How it works</em>. VirusTotal documentation.
+Retrieved October 10, 2026, from <a
+href="https://docs.virustotal.com/docs/how-it-works">https://docs.virustotal.com/docs/how-it-works</a></p>
+<nav class="pn" aria-label="Lessons"><a href="S01-lab.html">← Lab 01 — Build Your Cybersecurity Lab</a><a href="S02-lab.html">Lab 02 — Phishing Email Analysis →</a></nav></main></body></html>

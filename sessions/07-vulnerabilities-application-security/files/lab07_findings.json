@@ -1,0 +1,49 @@
+{
+  "synthetic": true,
+  "org": "Gulf Meridian Bank (fictional)",
+  "note": "CVE identifiers and vectors are public reference data; asset context is fictional.",
+  "findings": [
+    {
+      "id": "CVE-2021-44228",
+      "name": "Log4Shell",
+      "product": "Apache Log4j 2",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+    },
+    {
+      "id": "CVE-2014-0160",
+      "name": "Heartbleed",
+      "product": "OpenSSL",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+    },
+    {
+      "id": "CVE-2017-0144",
+      "name": "EternalBlue",
+      "product": "Microsoft SMBv1",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+    },
+    {
+      "id": "CVE-2023-34362",
+      "name": "MOVEit Transfer SQL injection",
+      "product": "Progress MOVEit Transfer",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+    },
+    {
+      "id": "CVE-2024-3400",
+      "name": "PAN-OS GlobalProtect command injection",
+      "product": "Palo Alto PAN-OS",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+    },
+    {
+      "id": "CVE-2023-4966",
+      "name": "Citrix Bleed (NVD score)",
+      "product": "Citrix NetScaler",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+    },
+    {
+      "id": "LAB-TLS-DEV",
+      "name": "Legacy TLS on developer test server (fictional)",
+      "product": "Internal dev server",
+      "vector": "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N"
+    }
+  ]
+}

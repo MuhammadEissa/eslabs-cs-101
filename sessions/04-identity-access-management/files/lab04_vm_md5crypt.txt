@@ -1,0 +1,6 @@
+analyst1:$1$cs101a01$bN8qGSZex8nGUkYcc3dYL.
+analyst2:$1$cs101a02$O4UXrAJTwnRxLnOFAJfGy1
+helpdesk:$1$cs101a03$ohugTiusQI8F70M6NjZNv/
+intern:$1$cs101a04$zS3ZwRSSJieZP5FiZTERs/
+backup_svc:$1$cs101a05$mmcTBt0qSkHZvrCHi6078/
+guest_test:$1$cs101a06$Uin9dVQMxjKMN5Q6L5xpq1

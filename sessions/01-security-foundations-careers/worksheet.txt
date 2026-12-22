@@ -1,0 +1,45 @@
+Lab 01 worksheet — Build your cybersecurity lab
+
+Complete Lab 01 (see the Lab 01 lesson in this session) on your own VMs, then copy this template into your answer and fill in every section. Paste terminal output as text; this practical does not accept images. Do not paste password hashes: shorten the /etc/shadow line to "root:...".
+
+1. Download integrity (Part B)
+- Kali image SHA256:
+- Matched the value on kali.org? (yes/no)
+- Ubuntu ISO SHA256:
+- Matched the line in SHA256SUMS? (yes/no)
+
+2. Network (steps 16–17)
+- Ubuntu `ip -br a` output:
+- Kali `ip -br a` output:
+- Ping summary line (Kali to Ubuntu):
+
+3. Integrity with a hash (step 19)
+- Both sha256sum lines:
+
+4. Confidentiality and least privilege (step 20)
+- Output of `ls -l /etc/shadow`:
+- Output of `cat /etc/shadow`:
+- First line from `sudo head -n 1 /etc/shadow` (shortened to "root:..."):
+
+5. Accounting (step 21)
+- The auth.log or journal line that shows your sudo command:
+
+6. Change management (steps 23–25)
+- Your change log line:
+- `ls ~/cs101/notes` output after restoring S01-baseline:
+
+7. Checkpoint questions
+Q1. Record the SHA256 hashes you calculated for the Kali image and Ubuntu ISO. Did they match the published values? Which CIA goal does this check protect?
+Q2. What IP addresses did your Ubuntu and Kali VMs receive? What is the network prefix?
+Q3. Why did `cat /etc/shadow` fail while `sudo head -n 1 /etc/shadow` worked? Name the security principle(s) shown.
+Q4. In step 19, how many characters of the hash changed after adding one word? What does this tell you about using hashes for integrity?
+Q5. Which entry in /var/log/auth.log (or the journal) proves you used sudo? Which "A" in AAA does this support?
+Q6. Classify a VM snapshot as a security control: category and type. Explain.
+Q7. Write a one-sentence backout plan for "upgrade Kali to the next release".
+
+8. Stretch task (optional)
+- Three Kali tool categories and a NICE work role for each:
+- Two other hashing commands found with `apropos hash`:
+
+9. Confirmation
+- Both VMs are powered off with snapshot S01-baseline in place: (yes/no)

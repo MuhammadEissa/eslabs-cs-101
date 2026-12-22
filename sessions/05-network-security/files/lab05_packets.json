@@ -1,0 +1,93 @@
+{
+  "synthetic": true,
+  "note": "Synthetic capture summary; documentation IPs only (RFC 5737).",
+  "packets": [
+    {
+      "frame": 1,
+      "src": "198.51.100.50",
+      "dst": "192.0.2.10",
+      "proto": "TCP",
+      "srcport": 1550,
+      "dstport": 23,
+      "flags": "SYN"
+    },
+    {
+      "frame": 2,
+      "src": "192.0.2.10",
+      "dst": "198.51.100.50",
+      "proto": "TCP",
+      "srcport": 23,
+      "dstport": 1550,
+      "flags": "SYN,ACK"
+    },
+    {
+      "frame": 3,
+      "src": "198.51.100.50",
+      "dst": "192.0.2.10",
+      "proto": "TCP",
+      "srcport": 1550,
+      "dstport": 23,
+      "flags": "ACK"
+    },
+    {
+      "frame": 13,
+      "src": "198.51.100.50",
+      "dst": "198.51.100.53",
+      "proto": "DNS",
+      "srcport": 34210,
+      "dstport": 53,
+      "query": "portal.example"
+    },
+    {
+      "frame": 17,
+      "src": "198.51.100.53",
+      "dst": "198.51.100.50",
+      "proto": "DNS",
+      "srcport": 53,
+      "dstport": 34210,
+      "answer": "192.0.2.10"
+    },
+    {
+      "frame": 31,
+      "src": "198.51.100.50",
+      "dst": "192.0.2.10",
+      "proto": "TELNET",
+      "srcport": 1550,
+      "dstport": 23,
+      "cleartext": {
+        "field": "login",
+        "value": "fake"
+      }
+    },
+    {
+      "frame": 38,
+      "src": "198.51.100.50",
+      "dst": "192.0.2.10",
+      "proto": "TELNET",
+      "srcport": 1550,
+      "dstport": 23,
+      "cleartext": {
+        "field": "password",
+        "value": "user"
+      }
+    },
+    {
+      "frame": 89,
+      "src": "192.0.2.10",
+      "dst": "198.51.100.50",
+      "proto": "TCP",
+      "srcport": 23,
+      "dstport": 1550,
+      "flags": "FIN,ACK"
+    },
+    {
+      "frame": 91,
+      "src": "198.51.100.50",
+      "dst": "192.0.2.10",
+      "proto": "TCP",
+      "srcport": 1550,
+      "dstport": 23,
+      "flags": "FIN,ACK"
+    }
+  ]
+}

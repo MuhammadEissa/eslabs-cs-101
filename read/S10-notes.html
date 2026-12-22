@@ -1,0 +1,1072 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Session 10 notes | Cybersecurity 101</title><meta name="description" content="Session 10: Governance, Risk &amp; Compliance"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/10-governance-risk-compliance/notes.md">View on GitHub</a></div></div><main><p class="ses">Session 10: Governance, Risk &amp; Compliance</p><h1>Session 10 notes</h1><h2 id="overview">Overview</h2>
+<p>This final session connects the technical skills from Sessions 1–9 to
+the way organisations actually direct, fund and prove their security:
+governance, risk management and compliance (GRC). Learners study the
+security document hierarchy, data and security roles, qualitative and
+quantitative risk analysis (SLE, ARO, ALE), risk treatment, third-party
+risk, audits, security awareness, and the frameworks and regulations
+they will meet in UAE workplaces: NIST CSF 2.0, ISO/IEC 27001:2022, PCI
+DSS v4.0.1, the EU General Data Protection Regulation (GDPR), the UAE
+Personal Data Protection Law (PDPL), Central Bank of the UAE (CBUAE)
+requirements and the Abu Dhabi Healthcare Information and Cyber Security
+Standard (ADHICS) V2. A shortened lab builds a risk register for a
+fictional Abu Dhabi clinic. The course closes with a Security+ study
+roadmap, career paths mapped to the NICE Framework, and the 50-item
+final exam. On the academy, the final exam is not part of this session:
+it is the separate <strong>Final exam</strong> module at the end of the
+course. Complete this session's notes, lab and quiz first, then open the
+Final exam module.</p>
+<ul>
+<li><strong>SY0-701 objectives covered:</strong> 5.1 (security
+governance), 5.2 (risk management process), 5.3 (third-party risk), 5.4
+(security compliance), 5.5 (audits and assessments), 5.6 (security
+awareness practices).</li>
+<li><strong>NICE work roles:</strong> OG-WRL-002 Cybersecurity Policy
+and Planning; OG-WRL-008 Privacy Compliance; OG-WRL-012 Security Control
+Assessment; OG-WRL-016 Technology Program Auditing; career mapping
+across all course roles.</li>
+<li><strong>Course learning outcomes:</strong> CLO7 (primary), CLO8
+(primary).</li>
+</ul>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this session, learners will be able to:</p>
+<ul>
+<li><strong>10.1</strong> <strong>Differentiate</strong> policies,
+standards, procedures and guidelines, and <strong>identify</strong> the
+responsibilities of data owners, controllers, processors and
+custodians.</li>
+<li><strong>10.2</strong> <strong>Calculate</strong> single loss
+expectancy (SLE), annualised loss expectancy (ALE) and the value of a
+safeguard from given asset values, exposure factors and annualised rates
+of occurrence.</li>
+<li><strong>10.3</strong> <strong>Select</strong> an appropriate risk
+treatment (avoid, transfer, mitigate, accept), including for third-party
+(vendor) risks, and <strong>record</strong> it in a risk register with
+owner, appetite and residual risk.</li>
+<li><strong>10.4</strong> <strong>Compare</strong> NIST CSF 2.0, ISO/IEC
+27001:2022 and PCI DSS v4.0.1 by purpose, structure and type (framework,
+certifiable standard, contractual standard), and
+<strong>distinguish</strong> internal audits, external audits and
+attestation.</li>
+<li><strong>10.5</strong> <strong>Explain</strong> key obligations of
+the UAE PDPL and sector regulation (CBUAE, ADHICS V2) and their impact
+on everyday security work.</li>
+<li><strong>10.6</strong> <strong>Plan</strong> a personal Security+
+study schedule and career path using NICE Framework work roles.</li>
+</ul>
+<h2 id="101-what-grc-means">10.1 What GRC means</h2>
+<p><strong>Governance</strong> is how an organisation's leadership sets
+direction, assigns accountability and oversees security. <strong>Risk
+management</strong> is how the organisation identifies, analyses and
+treats the uncertainties that could harm its objectives.
+<strong>Compliance</strong> is how it demonstrates that it meets laws,
+regulations, contracts and its own policies. The three are linked:
+governance decides how much risk is acceptable, risk management finds
+and treats the risks, and compliance proves that agreed controls are in
+place.</p>
+<p>NIST Cybersecurity Framework (CSF) 2.0, released on 26 February 2024,
+added <strong>Govern (GV)</strong> as a sixth Function and placed it at
+the centre of the framework, because cybersecurity decisions are
+business decisions (National Institute of Standards and Technology
+[NIST], 2024). For an entry-level analyst, GRC explains <em>why</em> you
+are asked to collect a log, close a vulnerability within 15 days, or
+attend awareness training.</p>
+<h2 id="102-the-security-document-hierarchy">10.2 The security document
+hierarchy</h2>
+<p>Organisations express their security intent through a hierarchy of
+documents (CompTIA, 2023):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Document</th>
+<th>Purpose</th>
+<th>Mandatory?</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Policy</strong></td>
+<td>High-level statement of management intent and rules; approved by
+senior management</td>
+<td>Yes</td>
+<td>"All access to information systems shall follow least
+privilege."</td>
+</tr>
+<tr class="even">
+<td><strong>Standard</strong></td>
+<td>Specific, measurable requirements that support a policy</td>
+<td>Yes</td>
+<td>"Passwords must be at least 14 characters; MFA required for all
+remote access."</td>
+</tr>
+<tr class="odd">
+<td><strong>Procedure</strong></td>
+<td>Step-by-step instructions to perform a task</td>
+<td>Yes (for those who perform it)</td>
+<td>"How to create a new user account in Active Directory."</td>
+</tr>
+<tr class="even">
+<td><strong>Guideline</strong></td>
+<td>Recommendations and best practice; flexible</td>
+<td>No</td>
+<td>"Consider using a password manager."</td>
+</tr>
+</tbody>
+</table></div>
+<p>Common policies named in SY0-701 5.1 include the acceptable use
+policy (AUP), information security policy, business continuity, disaster
+recovery, incident response, software development life cycle (SDLC) and
+change management policies (CompTIA, 2023). Policies should be reviewed
+regularly (commonly annually), approved by an accountable executive,
+communicated to staff, and enforced.</p>
+<p><strong>External considerations</strong> that shape governance
+include regulatory, legal, industry, local/regional, national and global
+requirements. In the UAE, a hospital in Abu Dhabi must consider federal
+law (the PDPL where applicable, the health information and
+communications technology (ICT) law), emirate-level requirements (ADHICS
+V2 from the Department of Health – Abu Dhabi, DoH), and global standards
+it chooses to adopt (such as ISO/IEC 27001).</p>
+<p><strong>Governance structures</strong> include boards, committees
+(for example an information security steering committee), government
+entities and centralised or decentralised models. Monitoring and
+revision keep documents current as threats, technology and laws
+change.</p>
+<h2 id="103-roles-and-responsibilities-for-data-and-systems">10.3 Roles
+and responsibilities for data and systems</h2>
+<p>SY0-701 lists four data roles (CompTIA, 2023):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>Responsibility</th>
+<th>Example in a clinic</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Owner</strong></td>
+<td>Senior person accountable for the data; decides classification and
+who may access it</td>
+<td>Medical Director for patient records</td>
+</tr>
+<tr class="even">
+<td><strong>Controller</strong></td>
+<td>Determines the purposes and means of processing personal data (a
+legal concept in privacy law)</td>
+<td>The clinic as a legal entity</td>
+</tr>
+<tr class="odd">
+<td><strong>Processor</strong></td>
+<td>Processes personal data on behalf of the controller</td>
+<td>An outsourced billing company</td>
+</tr>
+<tr class="even">
+<td><strong>Custodian / steward</strong></td>
+<td>Implements and operates the controls day to day (backups, access
+configuration, quality)</td>
+<td>IT administrator; health information management staff</td>
+</tr>
+</tbody>
+</table></div>
+<p>Other roles: the <strong>data subject</strong> (the person the data
+is about, such as the patient), the <strong>data protection officer
+(DPO)</strong>, the <strong>chief information security officer
+(CISO)</strong>, and <strong>users</strong>, who follow policy. A common
+exam trap: the custodian implements controls but does not decide who
+should have access; the owner decides.</p>
+<h2 id="104-the-risk-management-process">10.4 The risk management
+process</h2>
+<p>Risk is commonly described as the combination of
+<strong>likelihood</strong> that a threat exploits a vulnerability and
+the <strong>impact</strong> if it does. SY0-701 5.2 describes the
+process (CompTIA, 2023):</p>
+<ol type="1">
+<li><strong>Risk identification</strong> — find assets, threats,
+vulnerabilities (Sessions 2 and 7 gave you the tools).</li>
+<li><strong>Risk assessment</strong> — ad hoc, one-time, recurring or
+continuous.</li>
+<li><strong>Risk analysis</strong> — qualitative or quantitative.</li>
+<li><strong>Risk register</strong> — record risks, owners, ratings and
+treatments.</li>
+<li><strong>Risk treatment (strategies)</strong> — avoid, transfer,
+mitigate, accept.</li>
+<li><strong>Risk reporting</strong> — communicate to management.</li>
+</ol>
+<p>Key governance terms:</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Risk appetite</strong></td>
+<td>The amount and type of risk an organisation is willing to pursue or
+retain to achieve objectives (e.g., expansionary, conservative,
+neutral)</td>
+</tr>
+<tr class="even">
+<td><strong>Risk tolerance</strong></td>
+<td>The acceptable variation around the appetite for a specific risk or
+objective</td>
+</tr>
+<tr class="odd">
+<td><strong>Risk threshold</strong></td>
+<td>The level at which a risk must be escalated or treated</td>
+</tr>
+<tr class="even">
+<td><strong>Inherent risk</strong></td>
+<td>Risk before controls are applied</td>
+</tr>
+<tr class="odd">
+<td><strong>Residual risk</strong></td>
+<td>Risk remaining after controls are applied</td>
+</tr>
+<tr class="even">
+<td><strong>Risk owner</strong></td>
+<td>The person accountable for managing a specific risk</td>
+</tr>
+<tr class="odd">
+<td><strong>Key risk indicator (KRI)</strong></td>
+<td>A metric that warns a risk is increasing (e.g., number of unpatched
+critical servers)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="105-qualitative-risk-analysis">10.5 Qualitative risk
+analysis</h2>
+<p><strong>Qualitative</strong> analysis rates likelihood and impact on
+a scale (for example 1–5) and combines them, usually by multiplication,
+into a risk score shown in a <strong>heat map</strong>. It is fast and
+works when you lack reliable financial data.</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Likelihood ↓ / Impact →</th>
+<th>1 Negligible</th>
+<th>2 Minor</th>
+<th>3 Moderate</th>
+<th>4 Major</th>
+<th>5 Severe</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>5 Almost certain</strong></td>
+<td>5</td>
+<td>10</td>
+<td>15</td>
+<td>20</td>
+<td>25</td>
+</tr>
+<tr class="even">
+<td><strong>4 Likely</strong></td>
+<td>4</td>
+<td>8</td>
+<td>12</td>
+<td>16</td>
+<td>20</td>
+</tr>
+<tr class="odd">
+<td><strong>3 Possible</strong></td>
+<td>3</td>
+<td>6</td>
+<td>9</td>
+<td>12</td>
+<td>15</td>
+</tr>
+<tr class="even">
+<td><strong>2 Unlikely</strong></td>
+<td>2</td>
+<td>4</td>
+<td>6</td>
+<td>8</td>
+<td>10</td>
+</tr>
+<tr class="odd">
+<td><strong>1 Rare</strong></td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>Example banding (each organisation defines its own): 1–4 Low, 5–9
+Medium, 10–16 High, 20–25 Critical. Weakness: scores are subjective, so
+two analysts may rate the same risk differently. Define each scale level
+clearly (for example, "Major impact = patient care disrupted for more
+than 4 hours").</p>
+<h2 id="106-quantitative-risk-analysis-sle-aro-and-ale">10.6
+Quantitative risk analysis: SLE, ARO and ALE</h2>
+<p><strong>Quantitative</strong> analysis expresses risk in money. You
+need four values (CompTIA, 2023):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Asset value (AV)</strong></td>
+<td>Value of the asset, including replacement, data, lost revenue</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><strong>Exposure factor (EF)</strong></td>
+<td>Percentage of the asset value lost in one occurrence (0–1)</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td><strong>Single loss expectancy (SLE)</strong></td>
+<td>Expected loss from one occurrence</td>
+<td><strong>SLE = AV × EF</strong></td>
+</tr>
+<tr class="even">
+<td><strong>Annualised rate of occurrence (ARO)</strong></td>
+<td>Expected number of occurrences per year</td>
+<td>1 per 4 years = 0.25</td>
+</tr>
+<tr class="odd">
+<td><strong>Annualised loss expectancy (ALE)</strong></td>
+<td>Expected loss per year</td>
+<td><strong>ALE = SLE × ARO</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Worked example 1 — laptop theft.</strong> A clinic doctor's
+laptop is worth AED 6,000. Theft happens on average twice a year across
+the clinic's laptops (ARO = 2). Each theft loses the whole laptop (EF =
+1.0).</p>
+<ul>
+<li>SLE = 6,000 × 1.0 = <strong>AED 6,000</strong></li>
+<li>ALE = 6,000 × 2 = <strong>AED 12,000 per year</strong></li>
+</ul>
+<p><strong>Worked example 2 — partial loss.</strong> A file server worth
+AED 200,000 (hardware + data + downtime) is expected to lose 25% of its
+value if flooded (EF = 0.25). Flooding is expected once every 20 years
+(ARO = 0.05).</p>
+<ul>
+<li>SLE = 200,000 × 0.25 = <strong>AED 50,000</strong></li>
+<li>ALE = 50,000 × 0.05 = <strong>AED 2,500 per year</strong></li>
+</ul>
+<p><strong>Is a control worth it?</strong> Compare the ALE before and
+after the control with the annual cost of the control:</p>
+<blockquote>
+<p><strong>Value of safeguard = ALE(before) − ALE(after) − annual cost
+of control</strong></p>
+</blockquote>
+<p>If the result is positive, the control is cost-justified on financial
+grounds. In example 2, a flood sensor and raised flooring costing AED
+4,000 per year that reduces EF to 0.05 gives ALE(after) = 200,000 × 0.05
+× 0.05 = AED 500. Value = 2,500 − 500 − 4,000 = <strong>−AED
+2,000</strong>, so the control is not justified on numbers alone.
+Management may still choose it for safety, regulatory or reputational
+reasons, which numbers do not capture well. That is why most
+organisations combine quantitative and qualitative analysis.</p>
+<p>Related business impact analysis (BIA) metrics from Session 9 —
+recovery time objective (RTO), recovery point objective (RPO), mean time
+to repair (MTTR) and mean time between failures (MTBF) — also appear in
+SY0-701 5.2 (CompTIA, 2023).</p>
+<h2 id="107-risk-treatment-and-the-risk-register">10.7 Risk treatment
+and the risk register</h2>
+<p>There are four main treatment strategies (CompTIA, 2023):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Strategy</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Avoid</strong></td>
+<td>Stop the activity that creates the risk</td>
+<td>Do not offer an online portal until it can be secured</td>
+</tr>
+<tr class="even">
+<td><strong>Transfer</strong> (share)</td>
+<td>Shift financial impact to a third party</td>
+<td>Cyber insurance; outsourcing with contractual liability</td>
+</tr>
+<tr class="odd">
+<td><strong>Mitigate</strong> (reduce)</td>
+<td>Apply controls to lower likelihood or impact</td>
+<td>Multi-factor authentication (MFA), encryption, backups</td>
+</tr>
+<tr class="even">
+<td><strong>Accept</strong></td>
+<td>Consciously retain the risk, documented and approved by the risk
+owner</td>
+<td>Accept low risk of a legacy kiosk until replacement next year</td>
+</tr>
+</tbody>
+</table></div>
+<p>SY0-701 also mentions <strong>exemptions</strong> and
+<strong>exceptions</strong>: formal, time-limited approval not to meet a
+requirement, usually with compensating controls. Transferring risk does
+not transfer accountability: if your outsourced provider leaks patient
+data, your organisation still answers to the regulator and patients.</p>
+<p>A <strong>risk register</strong> is the living record of risks.
+Typical columns: ID, asset, threat, vulnerability, likelihood, impact,
+inherent score, existing controls, treatment, planned controls, owner,
+due date, residual score, status. You will build one in Lab 10.</p>
+<h2 id="108-third-party-vendor-risk">10.8 Third-party (vendor) risk</h2>
+<p>Many incidents start at suppliers. SY0-701 5.3 covers vendor
+assessment (penetration testing evidence, right-to-audit clauses,
+independent assessments, supply chain analysis), vendor selection (due
+diligence, conflict of interest), agreement types and ongoing monitoring
+(CompTIA, 2023).</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Agreement</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Service-level agreement (SLA)</strong></td>
+<td>Defines measurable service levels (e.g., 99.9% availability, 4-hour
+response)</td>
+</tr>
+<tr class="even">
+<td><strong>Memorandum of understanding (MOU) / agreement
+(MOA)</strong></td>
+<td>Records intent and responsibilities between parties; MOU often not
+legally binding</td>
+</tr>
+<tr class="odd">
+<td><strong>Master service agreement (MSA)</strong></td>
+<td>Overall terms for future work; detailed in statements of work</td>
+</tr>
+<tr class="even">
+<td><strong>Statement of work (SOW) / work order (WO)</strong></td>
+<td>Specific deliverables, timeline and cost</td>
+</tr>
+<tr class="odd">
+<td><strong>Non-disclosure agreement (NDA)</strong></td>
+<td>Protects confidential information</td>
+</tr>
+<tr class="even">
+<td><strong>Business partners agreement (BPA)</strong></td>
+<td>Defines how business partners work together, share profits and
+responsibilities</td>
+</tr>
+</tbody>
+</table></div>
+<p>Good practice: classify vendors by risk (for example, a vendor with
+access to patient data is high risk), send security questionnaires,
+request independent assurance (ISO/IEC 27001 certificate, audit
+reports), include security and breach-notification clauses in contracts,
+and review vendors periodically.</p>
+<h2 id="109-compliance-audits-and-assessments">10.9 Compliance, audits
+and assessments</h2>
+<p><strong>Compliance reporting</strong> may be internal (to management
+and the board) or external (to regulators, customers, card brands).
+Consequences of non-compliance include fines, sanctions, reputational
+damage, loss of licence and contractual impacts (CompTIA, 2023).
+<strong>Due diligence</strong> is investigating and understanding risks;
+<strong>due care</strong> is acting on that knowledge to protect the
+organisation.</p>
+<p>SY0-701 5.5 distinguishes (CompTIA, 2023):</p>
+<ul>
+<li><strong>Attestation:</strong> a formal statement that something is
+true, often signed by management or an auditor.</li>
+<li><strong>Internal audit:</strong> performed by the organisation's own
+independent audit function or committee; also
+<strong>self-assessments</strong>.</li>
+<li><strong>External audit:</strong> by an independent third party, for
+regulatory or certification purposes (e.g., an ISO/IEC 27001
+certification body, a DoH-appointed ADHICS auditor).</li>
+<li><strong>Penetration testing:</strong> physical, offensive,
+defensive, integrated; known, partially known or unknown environment;
+passive and active reconnaissance.</li>
+</ul>
+<p>Auditors test that controls are <strong>designed</strong> properly
+and <strong>operating</strong> effectively, and they need
+<strong>evidence</strong>: approved documents, system configurations,
+logs, tickets, interview notes. "We do it but don't write it down"
+usually counts as non-compliance. This is the daily work of the NICE
+roles OG-WRL-012 Security Control Assessment and OG-WRL-016 Technology
+Program Auditing.</p>
+<h2 id="1010-frameworks-and-standards-you-will-meet">10.10 Frameworks
+and standards you will meet</h2>
+<p><strong>NIST CSF 2.0 (2024).</strong> A voluntary framework usable by
+organisations of any size and sector, not only critical infrastructure
+(NIST, 2024). It has six Functions: <strong>Govern, Identify, Protect,
+Detect, Respond, Recover</strong>, broken into Categories and
+Subcategories. Organisations use <strong>Profiles</strong> (current and
+target) and <strong>Tiers</strong> (1 Partial to 4 Adaptive) to describe
+their posture and maturity. You saw in Session 9 how NIST SP 800-61 Rev.
+3 uses CSF 2.0 for incident response (Nelson et al., 2025).</p>
+<p><strong>ISO/IEC 27001:2022.</strong> An international,
+<strong>certifiable</strong> standard for an information security
+management system (ISMS). Clauses 4–10 contain the management system
+requirements (context, leadership, planning, support, operation,
+performance evaluation, improvement); Annex A lists <strong>93 controls
+in four themes</strong>: organisational (37), people (8), physical (14)
+and technological (34), down from 114 controls in the 2013 edition
+(Sundaram, 2024; International Organization for Standardization [ISO],
+2022). ISO/IEC 27002:2022 gives implementation guidance for those
+controls. Organisations select applicable controls in a
+<strong>Statement of Applicability (SoA)</strong> based on their risk
+assessment. The transition period for certificates from the 2013 edition
+ended on 31 October 2025 (Sundaram, 2024).</p>
+<p><strong>PCI DSS v4.0.1.</strong> The Payment Card Industry Data
+Security Standard, published by the PCI Security Standards Council (PCI
+SSC), applies to entities that store, process or transmit cardholder
+data. Version 4.0.1, a limited revision, was published in June 2024;
+v4.0 was retired on 31 December 2024, and the requirements that were
+"future-dated" in v4.0 became mandatory after 31 March 2025 (PCI
+Security Standards Council [PCI SSC], 2024; usd AG, n.d.). It has 12
+principal requirements grouped under six goals (for example, "Protect
+Account Data"). Compliance is enforced through contracts with card
+brands and acquiring banks rather than by law.</p>
+<p><strong>GDPR.</strong> The European Union's General Data Protection
+Regulation (Regulation (EU) 2016/679) applies to processing of personal
+data of people in the EU, including by organisations outside the EU in
+certain cases. It requires personal data breaches to be notified to the
+supervisory authority within 72 hours where feasible (Art. 33) and
+allows fines up to EUR 20 million or 4% of worldwide annual turnover,
+whichever is higher, for the most serious infringements (Art. 83)
+(European Parliament &amp; Council of the European Union, 2016). UAE
+organisations serving EU residents may fall under it.</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>NIST CSF 2.0</th>
+<th>ISO/IEC 27001:2022</th>
+<th>PCI DSS v4.0.1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Type</td>
+<td>Voluntary framework</td>
+<td>Certifiable international standard</td>
+<td>Contractual industry standard</td>
+</tr>
+<tr class="even">
+<td>Scope</td>
+<td>Any organisation's cybersecurity risk</td>
+<td>ISMS scope defined by organisation</td>
+<td>Cardholder data environment</td>
+</tr>
+<tr class="odd">
+<td>Structure</td>
+<td>6 Functions → Categories → Subcategories</td>
+<td>Clauses 4–10 + Annex A (93 controls, 4 themes)</td>
+<td>12 requirements under 6 goals</td>
+</tr>
+<tr class="even">
+<td>Proof</td>
+<td>Self-assessment / profiles</td>
+<td>Third-party certification audit</td>
+<td>Report on Compliance (RoC) or Self-Assessment Questionnaire
+(SAQ)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1011-uae-data-protection-the-pdpl">10.11 UAE data protection:
+the PDPL</h2>
+<p><strong>Federal Decree-Law No. 45 of 2021 on the Protection of
+Personal Data</strong> (PDPL) is the UAE's federal data protection law.
+It was issued in September 2021 and came into force on 2 January 2022
+(UAE Government, 2021). Key points for security staff (Bird &amp; Bird,
+2021):</p>
+<ul>
+<li><strong>Scope and exclusions.</strong> It applies to processing of
+personal data in the UAE and of data subjects in the UAE, but excludes,
+among others, government data and entities, personal health data and
+banking/credit data that have their own legislation, and free zones with
+their own data protection laws (the Dubai International Financial
+Centre, DIFC, and Abu Dhabi Global Market, ADGM). This is a summary from
+legal commentary, not the wording of the law; read the official text
+before quoting the scope.</li>
+<li><strong>Legal basis and consent.</strong> Consent is the main basis,
+with listed exceptions such as performance of a contract and public
+health (Arts. 4–6).</li>
+<li><strong>Security of processing.</strong> Controllers and processors
+must apply appropriate technical and organisational measures to protect
+personal data.</li>
+<li><strong>Breach notification (Art. 9).</strong> The controller must
+notify the UAE Data Office upon becoming aware of a breach that would
+prejudice the privacy, confidentiality and security of personal data;
+processors must inform the controller without delay. Data subjects may
+also need to be informed.</li>
+<li><strong>Data protection officer (Arts. 10–11).</strong> Required in
+specified cases, such as high-risk processing or large-scale processing
+of sensitive data.</li>
+<li><strong>Data subject rights (Arts. 13–18).</strong> Including
+access, correction, erasure, restriction, objection and data
+portability.</li>
+<li><strong>Cross-border transfers (Arts. 22–23).</strong> Permitted to
+countries with adequate protection or under specified exceptions.</li>
+</ul>
+<p><strong>Status of the Executive Regulations.</strong> The law
+expected implementing Executive Regulations, and the six-month
+compliance period runs from their publication. DLA Piper reported that,
+as of 6 January 2025, the Executive Regulations had not yet been
+published (DLA Piper, 2025). Treat any specific notification deadline or
+penalty amount as unconfirmed until the official text is published, and
+check the UAE Data Office and the official UAE legislation portal for
+the current status.</p>
+<p>Health data has its own federal law: <strong>Federal Law No. 2 of
+2019</strong> on the use of information and communications technology in
+health fields, which restricts storing, processing or transferring
+health data outside the UAE except as permitted, and requires retention
+for at least 25 years from the last procedure (Al Tamimi &amp; Company,
+2019).</p>
+<h2 id="1012-sector-regulation-cbuae-and-adhics-v2">10.12 Sector
+regulation: CBUAE and ADHICS V2</h2>
+<p><strong>Central Bank of the UAE (CBUAE).</strong> CBUAE regulates
+licensed financial institutions (LFIs) such as banks, finance companies
+and stored value facility providers. Its regulations, standards and
+notices are published on the CBUAE Rulebook (Central Bank of the UAE
+[CBUAE], n.d.). Expect requirements on information security governance,
+outsourcing, business continuity, consumer protection and incident
+reporting. According to a consultancy summary, a CBUAE notice dated June
+2024 asked LFIs to target full compliance with the UAE Information
+Assurance (IA) Regulation and to submit at least an annual
+self-assessment (MBG Corporate Services, n.d.); this has not been
+confirmed against the notice text on the Rulebook, so treat it as
+reported, not as settled, and check the Rulebook for current CBUAE cyber
+requirements.</p>
+<p><strong>ADHICS V2 (Abu Dhabi healthcare).</strong> The DoH first
+launched ADHICS in 2019 as a mandatory standard for healthcare
+facilities in Abu Dhabi (Department of Health – Abu Dhabi [DoH], 2019),
+and in November 2020 launched the <strong>AAMEN</strong> audit programme
+to check compliance (DoH, 2020). The revised <strong>ADHICS V2</strong>
+(reference DOH/SD/ICSO/ADHICS/V2/2024) was published in May 2024 and
+effective from August 2024 (DoH, 2024). Key features:</p>
+<ul>
+<li>Applies to any entity handling health information, including
+healthcare facilities, payers, and healthcare technology and service
+providers.</li>
+<li><strong>Section A</strong> covers governance: governance structure,
+risk management, Statement of Applicability, asset classification,
+compliance and audit.</li>
+<li><strong>Section B</strong> contains control domains such as Human
+Resources Security, Asset Management, Physical and Environmental
+Security, Access Control, and Communications and Operations Management,
+among others.</li>
+<li>Controls are categorised as <strong>Basic, Transitional,
+Advanced</strong> and <strong>Service Provider</strong>, linked to the
+type and size of entity (for example, Advanced for hospitals with 21 or
+more beds and for payers).</li>
+</ul>
+<p>For an entry-level analyst in an Abu Dhabi clinic, ADHICS V2 explains
+why you see access reviews, asset registers, awareness records and
+incident reports: these are the evidence auditors will ask for.</p>
+<h2 id="1013-security-awareness-practices">10.13 Security awareness
+practices</h2>
+<p>People remain a primary attack vector (Session 2). SY0-701 5.6 covers
+phishing campaigns (simulations, recognising and responding to
+phishing), anomalous behaviour recognition (risky, unexpected,
+unintentional), user guidance and training (policy/handbooks,
+situational awareness, insider threat, password management, removable
+media, social engineering, operational security, hybrid/remote work),
+and reporting and monitoring of the programme (initial and recurring),
+with development and execution phases (CompTIA, 2023).</p>
+<p>A good programme measures outcomes, not attendance: phishing report
+rates, time to report, repeat-clicker trends, and incidents caused by
+user error. Training should be short, relevant, in the learner's
+language, and supportive rather than punitive, so staff report mistakes
+quickly.</p>
+<h2 id="case-study-careem-data-breach-2018">Case study: Careem data
+breach (2018)</h2>
+<p>Dubai-headquartered ride-hailing company Careem announced on 23 April
+2018 that it had identified a cyber incident on 14 January 2018
+involving unauthorised access to a computer system storing customer and
+captain (driver) account information. A company spokesperson said 14
+million of its 20 million registered users were affected. Data included
+names, email addresses, phone numbers and trip data; Careem said it had
+no evidence that passwords or credit card numbers were compromised, and
+no evidence of fraud or misuse (Khaleej Times, 2018).</p>
+<p><strong>GRC lessons:</strong></p>
+<ol type="1">
+<li>The roughly three-month gap between identification and public
+disclosure was widely discussed; today, breach notification duties such
+as PDPL Art. 9 (UAE Data Office) and GDPR Art. 33 (72 hours) make
+documented notification decisions a governance requirement.</li>
+<li>Personal data inventories and classification determine who must be
+notified.</li>
+<li>Incident response, legal and communications teams need pre-agreed
+decision authority (Session 9).</li>
+</ol>
+<p>Note: the PDPL was not in force in 2018; the case illustrates why
+such laws were introduced, not a violation of them.</p>
+<h2 id="1014-common-mistakes">10.14 Common mistakes</h2>
+<ul>
+<li><strong>Confusing policy and procedure.</strong> Policies state
+<em>what</em> and <em>why</em>; procedures state <em>how</em>.</li>
+<li><strong>Thinking the custodian decides access.</strong> The owner
+decides; the custodian implements.</li>
+<li><strong>Mixing ARO and EF.</strong> EF is a percentage of the asset
+lost per event; ARO is events per year. "Once every 4 years" is ARO
+0.25, not 4.</li>
+<li><strong>Forgetting the control cost</strong> when judging
+cost-effectiveness.</li>
+<li><strong>Believing transfer removes accountability.</strong>
+Insurance pays money; it does not satisfy the regulator or restore
+trust.</li>
+<li><strong>Accepting risk informally.</strong> Acceptance must be
+documented and approved by the risk owner, with a review date.</li>
+<li><strong>Treating compliance as security.</strong> Passing an audit
+shows controls existed at a point in time; it does not prove you are
+secure.</li>
+<li><strong>Assuming one framework fits all.</strong> A UAE bank may
+need CBUAE requirements, PCI DSS for cards and ISO/IEC 27001 for
+certification at the same time; map controls once and reuse
+evidence.</li>
+<li><strong>Quoting law from blogs.</strong> Always check the official
+legal text and seek legal advice for compliance decisions.</li>
+</ul>
+<h2 id="1015-key-terms">10.15 Key terms</h2>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Governance</td>
+<td>Leadership direction, accountability and oversight of security</td>
+</tr>
+<tr class="even">
+<td>Policy / standard / procedure / guideline</td>
+<td>Intent / measurable requirement / step-by-step how /
+recommendation</td>
+</tr>
+<tr class="odd">
+<td>Data owner</td>
+<td>Accountable for data, decides classification and access</td>
+</tr>
+<tr class="even">
+<td>Data controller / processor</td>
+<td>Decides purpose and means of processing / processes on controller's
+behalf</td>
+</tr>
+<tr class="odd">
+<td>Data custodian</td>
+<td>Implements and operates controls for data</td>
+</tr>
+<tr class="even">
+<td>Risk appetite / tolerance</td>
+<td>Risk willing to pursue / acceptable variation</td>
+</tr>
+<tr class="odd">
+<td>Inherent / residual risk</td>
+<td>Risk before / after controls</td>
+</tr>
+<tr class="even">
+<td>SLE</td>
+<td>Single loss expectancy = AV × EF</td>
+</tr>
+<tr class="odd">
+<td>ARO</td>
+<td>Annualised rate of occurrence</td>
+</tr>
+<tr class="even">
+<td>ALE</td>
+<td>Annualised loss expectancy = SLE × ARO</td>
+</tr>
+<tr class="odd">
+<td>Risk register</td>
+<td>Living record of identified risks, owners and treatments</td>
+</tr>
+<tr class="even">
+<td>Avoid / transfer / mitigate / accept</td>
+<td>The four risk treatment strategies</td>
+</tr>
+<tr class="odd">
+<td>SLA / MOU / MSA / SOW / NDA / BPA</td>
+<td>Common third-party agreement types</td>
+</tr>
+<tr class="even">
+<td>Attestation</td>
+<td>Formal statement that something is true</td>
+</tr>
+<tr class="odd">
+<td>SoA</td>
+<td>Statement of Applicability (ISO/IEC 27001, ADHICS)</td>
+</tr>
+<tr class="even">
+<td>ISMS</td>
+<td>Information security management system</td>
+</tr>
+<tr class="odd">
+<td>PDPL</td>
+<td>UAE Federal Decree-Law No. 45 of 2021 on the Protection of Personal
+Data</td>
+</tr>
+<tr class="even">
+<td>ADHICS V2</td>
+<td>Abu Dhabi Healthcare Information and Cyber Security Standard,
+version 2 (2024)</td>
+</tr>
+<tr class="odd">
+<td>CBUAE / LFI</td>
+<td>Central Bank of the UAE / licensed financial institution</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1016-security-study-roadmap">10.16 Security+ study roadmap</h2>
+<p>Cybersecurity 101 covers every SY0-701 domain at foundation depth; it
+is not full exam preparation. A realistic plan for a learner who studies
+about 8–10 hours a week is 8–10 weeks after this course:</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Weeks</th>
+<th>Focus</th>
+<th>Activities</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Plan</td>
+<td>Download the official exam objectives; self-rate each objective
+red/amber/green</td>
+</tr>
+<tr class="even">
+<td>2–3</td>
+<td>Domain 1 + 2 (General concepts; Threats)</td>
+<td>Re-read Sessions 1–3, 7; flashcards for acronyms</td>
+</tr>
+<tr class="odd">
+<td>4–5</td>
+<td>Domain 3 (Architecture)</td>
+<td>Sessions 5–6; draw network and cloud diagrams from memory</td>
+</tr>
+<tr class="even">
+<td>6–7</td>
+<td>Domain 4 (Security operations, the largest domain)</td>
+<td>Sessions 4, 8, 9; repeat labs; practise performance-based style
+tasks</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td>Domain 5 (Program management)</td>
+<td>Session 10; practise SLE/ALE calculations</td>
+</tr>
+<tr class="even">
+<td>9–10</td>
+<td>Practice and review</td>
+<td>Timed practice exams; review every wrong answer against the
+objectives</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Which exam version?</strong> SY0-701 (Security+ V7) is the
+live exam at the time of writing (CompTIA, 2023). CompTIA's Security+ V8
+page states that the next version, SY0-801 (Security+ V8), "is expected
+to launch on or around November 17, 2026" (CompTIA, n.d.); earlier
+instructor-network updates had pointed to a preview around late October
+2026, so treat any preview date as unconfirmed. When this course was
+checked on 12 October 2026, CompTIA's public pages did not yet state a
+retirement date for SY0-701, and unofficial sources currently disagree,
+so do not rely on them. Exam versions normally overlap for a period
+before the older one retires. <strong>Check CompTIA's official Security+
+page before booking to decide which version to sit, and use the matching
+objectives document.</strong></p>
+<h2 id="1017-career-paths-and-the-nice-framework">10.17 Career paths and
+the NICE Framework</h2>
+<p>The NICE Workforce Framework for Cybersecurity describes work in
+terms of work roles and the tasks, knowledge and skills they need
+(Petersen et al., 2020). The roles below match the skills you practised
+in this course (NICE Framework Components v2.2.0; NIST, 2026):</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>NICE work role</th>
+<th>What the job looks like</th>
+<th>Where this course touched it</th>
+<th>Typical next steps</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PD-WRL-001 Defensive Cybersecurity</td>
+<td>SOC analyst monitoring alerts and defending networks</td>
+<td>Sessions 5, 8</td>
+<td>Security+, then a SIEM vendor or analyst-level certification</td>
+</tr>
+<tr class="even">
+<td>PD-WRL-003 Incident Response</td>
+<td>Responding to and containing incidents</td>
+<td>Session 9</td>
+<td>IR tabletop practice, IR-focused training</td>
+</tr>
+<tr class="odd">
+<td>PD-WRL-002 Digital Forensics</td>
+<td>Collecting and analysing digital evidence</td>
+<td>Session 9</td>
+<td>Forensics tools and courses</td>
+</tr>
+<tr class="even">
+<td>PD-WRL-006 Threat Analysis</td>
+<td>Tracking threat actors, hunting</td>
+<td>Sessions 2, 9</td>
+<td>MITRE ATT&amp;CK, threat intelligence courses</td>
+</tr>
+<tr class="odd">
+<td>PD-WRL-007 Vulnerability Analysis</td>
+<td>Scanning, assessing and prioritising vulnerabilities</td>
+<td>Session 7</td>
+<td>Hands-on labs, scanning tools</td>
+</tr>
+<tr class="even">
+<td>DD-WRL-001 Cybersecurity Architecture</td>
+<td>Designing secure systems and networks</td>
+<td>Sessions 5, 6</td>
+<td>Cloud provider security courses</td>
+</tr>
+<tr class="odd">
+<td>OG-WRL-002 Cybersecurity Policy and Planning</td>
+<td>Writing policies, strategy, plans</td>
+<td>Session 10</td>
+<td>GRC training, ISO/IEC 27001 courses</td>
+</tr>
+<tr class="even">
+<td>OG-WRL-008 Privacy Compliance</td>
+<td>Privacy programmes, PDPL/GDPR compliance</td>
+<td>Session 10</td>
+<td>Privacy certifications and law courses</td>
+</tr>
+<tr class="odd">
+<td>OG-WRL-012 Security Control Assessment</td>
+<td>Testing whether controls work</td>
+<td>Sessions 7, 10</td>
+<td>Audit and assessment practice</td>
+</tr>
+<tr class="even">
+<td>OG-WRL-016 Technology Program Auditing</td>
+<td>IT/IS audits against standards and regulation</td>
+<td>Session 10</td>
+<td>IT audit certifications, ADHICS/ISO audit experience</td>
+</tr>
+</tbody>
+</table></div>
+<p>Practical advice: build a portfolio from your lab worksheets
+(sanitised), write short blog posts on what you learned, join local
+security communities, and target entry roles (SOC analyst tier 1, IT
+auditor associate, GRC analyst, IT support with security duties). Your
+lab skills are only legal to practise on systems you own or are
+authorised to test.</p>
+<h2 id="1018-summary">10.18 Summary</h2>
+<ul>
+<li>Governance sets direction, risk management treats uncertainty,
+compliance proves it.</li>
+<li>Policies (what/why) → standards (measurable) → procedures (how) →
+guidelines (optional).</li>
+<li>Owners decide; custodians implement; controllers decide purposes;
+processors act for controllers.</li>
+<li>SLE = AV × EF; ALE = SLE × ARO; a control is cost-justified if ALE
+reduction exceeds its annual cost.</li>
+<li>Treat risks by avoiding, transferring, mitigating or accepting,
+recorded in a risk register with an owner.</li>
+<li>NIST CSF 2.0 (6 Functions), ISO/IEC 27001:2022 (93 Annex A controls,
+4 themes), PCI DSS v4.0.1 (12 requirements) serve different
+purposes.</li>
+<li>UAE context: PDPL (in force 2 January 2022; check Executive
+Regulations status), Federal Law No. 2 of 2019 for health data, CBUAE
+for financial institutions, ADHICS V2 for Abu Dhabi health
+entities.</li>
+<li>Check CompTIA's site to choose between SY0-701 and SY0-801, and use
+NICE work roles to plan your career.</li>
+<li>When you have finished this session's notes, Lab 10 and the Session
+10 quiz, go to the <strong>Final exam</strong> module at the end of the
+course. It holds the 50-item final exam (three parts, pass mark
+65%).</li>
+</ul>
+<h2 id="references">References</h2>
+<p>Al Tamimi &amp; Company. (2019). <em>The Federal Law regulating the
+use of information and communication technology in the UAE healthcare
+sector</em>. <a
+href="https://www.tamimi.com/law-update-articles/the-federal-law-regulating-the-use-of-information-and-communication-technology-in-the-uae-healthcare-sector/"><span>https://www.tamimi.com/law-update-articles/the-federal-law-regulating-the-use-of-information-and-communication-technology-in-the-uae-healthcare-sector/</span></a></p>
+<p>DLA Piper. (2025). <em>Data protection laws of the world: United Arab
+Emirates</em>. <a
+href="https://www.dlapiperdataprotection.com/index.html?t=law&amp;c=AE"><span>https://www.dlapiperdataprotection.com/index.html?t=law&amp;c=AE</span></a></p>
+<p>Bird &amp; Bird. (2021). <em>How does the new UAE Federal Decree Law
+on Personal Data Protection compare against the GDPR?</em> <a
+href="https://www.twobirds.com/en/insights/2021/uae/how-does-the-new-uae-federal-decree-law-on-personal-data-protection-compare-against-the-gdpr"><span>https://www.twobirds.com/en/insights/2021/uae/how-does-the-new-uae-federal-decree-law-on-personal-data-protection-compare-against-the-gdpr</span></a></p>
+<p>Central Bank of the UAE. (n.d.). <em>CBUAE Rulebook</em>. <a
+href="https://rulebook.centralbank.ae/"><span>https://rulebook.centralbank.ae/</span></a></p>
+<p>Clyde &amp; Co. (2022, March). <em>UAE updates cybercrime law</em>.
+<a
+href="https://www.clydeco.com/en/insights/2022/03/uae-updates-cybercrime-law"><span>https://www.clydeco.com/en/insights/2022/03/uae-updates-cybercrime-law</span></a></p>
+<p>CompTIA. (2023). <em>CompTIA Security+ SY0-701 certification exam
+objectives</em> (Version 5.0). <a
+href="https://www.comptia.org/certifications/security"><span>https://www.comptia.org/certifications/security</span></a></p>
+<p>CompTIA. (n.d.). <em>CompTIA Security+ V8</em>. <a
+href="https://www.comptia.org/en/certifications/security/v8/"><span>https://www.comptia.org/en/certifications/security/v8/</span></a></p>
+<p>Department of Health – Abu Dhabi. (2019). <em>Department of Health
+launches Abu Dhabi Healthcare Information and Cyber Security
+Standard</em>. <a
+href="https://www.doh.gov.ae/en/news/department-of-health-launches-abu-dhabi-healthcare-information-and-cyber-security"><span>https://www.doh.gov.ae/en/news/department-of-health-launches-abu-dhabi-healthcare-information-and-cyber-security</span></a></p>
+<p>Department of Health – Abu Dhabi. (2020). <em>DoH launches AAMEN
+audit programme</em>. <a
+href="https://doh.gov.ae/en/news/DoH-launches-AAMEN-audit-programme"><span>https://doh.gov.ae/en/news/DoH-launches-AAMEN-audit-programme</span></a></p>
+<p>Department of Health – Abu Dhabi. (2024). <em>Abu Dhabi Healthcare
+Information and Cyber Security Standard (ADHICS) V2</em>
+(DOH/SD/ICSO/ADHICS/V2/2024). <a
+href="https://www.doh.gov.ae/-/media/78A323607B4C4ACAA58D0C9ACCFB3D59.ashx"><span>https://www.doh.gov.ae/-/media/78A323607B4C4ACAA58D0C9ACCFB3D59.ashx</span></a></p>
+<p>European Parliament &amp; Council of the European Union. (2016).
+<em>Regulation (EU) 2016/679 (General Data Protection Regulation)</em>.
+<a
+href="https://eur-lex.europa.eu/eli/reg/2016/679/oj"><span>https://eur-lex.europa.eu/eli/reg/2016/679/oj</span></a></p>
+<p>International Organization for Standardization. (2022). <em>ISO/IEC
+27001:2022 Information security, cybersecurity and privacy protection —
+Information security management systems — Requirements</em>. <a
+href="https://www.iso.org/standard/27001"><span>https://www.iso.org/standard/27001</span></a></p>
+<p>Khaleej Times. (2018, April 24). <em>Dubai's Careem admits to data
+breach of 14 million users</em>. <a
+href="https://www.khaleejtimes.com/nation/dubai//dubais-careem-admits-to-data-breach-of-14-million-users"><span>https://www.khaleejtimes.com/nation/dubai//dubais-careem-admits-to-data-breach-of-14-million-users</span></a></p>
+<p>MBG Corporate Services. (n.d.). <em>UAE Information Assurance
+Regulation assessment and reporting in line with a latest circular from
+CBUAE</em>. <a
+href="https://mbgcorp.com/ae/insights/uae-information-assurance-regulation-assessment-and-reporting-in-line-with-a-latest-circular-from-cbuae"><span>https://mbgcorp.com/ae/insights/uae-information-assurance-regulation-assessment-and-reporting-in-line-with-a-latest-circular-from-cbuae</span></a></p>
+<p>National Institute of Standards and Technology. (2024). <em>The NIST
+Cybersecurity Framework (CSF) 2.0</em> (NIST CSWP 29). <a
+href="https://doi.org/10.6028/NIST.CSWP.29"><span>https://doi.org/10.6028/NIST.CSWP.29</span></a></p>
+<p>National Institute of Standards and Technology. (2026, April 28).
+<em>NICE releases NICE Framework Components v2.2.0</em>. <a
+href="https://www.nist.gov/news-events/news/2026/04/nice-releases-nice-framework-components-v220"><span>https://www.nist.gov/news-events/news/2026/04/nice-releases-nice-framework-components-v220</span></a></p>
+<p>Nelson, A., Rekhi, S., Souppaya, M., &amp; Scarfone, K. (2025).
+<em>Incident response recommendations and considerations for
+cybersecurity risk management: A CSF 2.0 community profile</em> (NIST
+Special Publication 800-61 Rev. 3). National Institute of Standards and
+Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-61r3"><span>https://doi.org/10.6028/NIST.SP.800-61r3</span></a></p>
+<p>PCI Security Standards Council. (2024). <em>Payment Card Industry
+Data Security Standard: Requirements and testing procedures</em>
+(Version 4.0.1). <a
+href="https://www.pcisecuritystandards.org/document_library/"><span>https://www.pcisecuritystandards.org/document_library/</span></a></p>
+<p>Petersen, R., Santos, D., Wetzel, K., Smith, M., &amp; Witte, G.
+(2020). <em>Workforce framework for cybersecurity (NICE Framework)</em>
+(NIST Special Publication 800-181 Rev. 1). National Institute of
+Standards and Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-181r1"><span>https://doi.org/10.6028/NIST.SP.800-181r1</span></a></p>
+<p>Sundaram, J. (2024). Navigating the ISO/IEC 27001:2022 transition: A
+90-day challenge. <em>ISACA Journal, 3</em>. <a
+href="https://www.isaca.org/resources/isaca-journal/issues/2024/volume-3/navigating-the-iso-iec-27001-2022-transition-a-90-day-challenge"><span>https://www.isaca.org/resources/isaca-journal/issues/2024/volume-3/navigating-the-iso-iec-27001-2022-transition-a-90-day-challenge</span></a></p>
+<p>UAE Government. (2021). <em>Federal Decree-Law No. 45 of 2021
+regarding the protection of personal data</em>. <a
+href="https://uaelegislation.gov.ae/en/legislations/1972"><span>https://uaelegislation.gov.ae/en/legislations/1972</span></a></p>
+<p>usd AG. (n.d.). <em>PCI DSS v4.0.1</em>. <a
+href="https://www.usd.de/en/pci-payment-security/pci-dss-v4-0-1/"><span>https://www.usd.de/en/pci-payment-security/pci-dss-v4-0-1/</span></a></p>
+<nav class="pn" aria-label="Lessons"><a href="S09-lab.html">← Lab 09 — Ransomware Tabletop Exercise, Timeline &amp; Chain of Custody</a><a href="S10-lab.html">Lab 10 — Mini Risk Assessment for a Small Abu Dhabi Clinic →</a></nav></main></body></html>

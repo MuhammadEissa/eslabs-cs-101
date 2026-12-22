@@ -1,0 +1,38 @@
+Lab 9 — Ransomware Tabletop Exercise, Timeline & Chain of Custody (Dune Harbour Logistics LLC, fictional)
+
+Complete the lab in the "Lab 09" lesson, then submit this worksheet. Work only on your own isolated lab VM for the hashing task. Do not use real organisation names or real data.
+
+PART 1 — Incident timeline (all times in GST, UTC+4, and UTC)
+Add at least one row per inject (8 or more rows).
+# | Date/time (GST) | Date/time (UTC) | Source (log, person, tool) | Event / observation | Action taken / decision | By (role) | IR phase
+1 |
+2 |
+3 |
+...
+
+PART 2 — Chain-of-custody forms
+Complete one form for item 1 (FIN-WS-07 laptop) and one for item 2 (ERP memory image file).
+Case / incident number:
+Organisation: Dune Harbour Logistics LLC (fictional)
+Section A — Evidence item: item number; description (make, model, serial number, or file name); type; location collected from; collected by (name, role); date and time collected (with time zone); collection method / tool used; hash algorithm; hash value at collection; condition / notes (seals, damage, power state).
+Section B — Transfer log (every change of hands): # | date/time (TZ) | released by (name, signature) | received by (name, signature) | purpose of transfer | storage location after transfer | hash verified? (Y/N, value)
+Section C — Final disposition: disposition (returned / retained under legal hold / destroyed); authorised by (name, role, signature); date and time.
+
+PART 3 — Evidence hashing
+Paste the contents of evidence_hashes.sha256 and the output of `sha256sum -c` before and after tampering.
+
+PART 4 — Checkpoint questions
+1. At which inject did the situation become a confirmed incident, and why?
+2. List the containment actions your team chose at Inject 3 and justify isolating rather than powering off (or vice versa).
+3. Using the order of volatility, which evidence should be collected first from the ERP server, and why?
+4. After Inject 4, what were your realistic RTO and RPO for the ERP system? What should they have been, and what control would close the gap?
+5. Write the root cause of this incident using the 5 Whys (at least four "whys").
+6. What was the output of `sha256sum -c` before and after tampering? Explain what this proves.
+7. Identify two gaps in the handling of the FIN-WS-07 laptop before Inject 6 and how a chain-of-custody process fixes them.
+8. List five lessons-learned actions, each with an owner role and a target date.
+9. Map your team's actions to the CompTIA seven phases and to the CSF 2.0 Functions (one table).
+
+PART 5 — Stretch (optional)
+One-page ransomware playbook: trigger conditions, severity criteria, first five containment actions, evidence to collect, notification decision points (DPO, executive, law enforcement, customers), closure criteria.
+
+Confirm you ran the cleanup step (rm -rf ~/lab9).

@@ -1,0 +1,25 @@
+Complete Lab 4 (Linux Identity, Permissions & Why Weak Hashes Fail) on your own isolated VM and submit this worksheet. Parts A–D need the VM. Part E can be done on the VM (John the Ripper against lab04_vm_md5crypt.txt) or, if you have no VM, with the offline evidence pack (lab04_hashes.txt + lab04_wordlist.txt); both routes earn the same Part E marks.
+
+Name: __________    Date: __________    Part E route (VM / evidence pack): __________
+
+Part A — Users and groups
+- Output confirming alice and bob exist and alice is in analysts: __________
+- Q1. Which AAA component does creating alice and assigning her to analysts support — identification, authorisation, or both? Explain. __________
+
+Part B — File permissions
+- ls -l report.txt mode after chmod 660: __________
+- Q2. Can a user NOT in analysts read report.txt? Which access-control model is this? __________
+
+Part C — sudo and privilege
+- Confirmation alice has sudo and bob does not: __________
+- Q3. Why is adding a user to sudo preferable to sharing the root password (reference least privilege and audit)? __________
+
+Part D — Password policy
+- chage -l output after the policy change: __________
+- Q4. Which TWO changes does current NIST SP 800-63B-4 guidance favour over forced 90-day rotation and complexity rules? __________
+
+Part E — Why weak hashes fail (defensive)
+- The recovered test passwords (from the provided file or evidence pack): __________
+- Q5. These hashes were already salted per user, yet they fell almost immediately. What did the salt protect against, and what did it not? Name the policy change and the storage change that would have stopped them falling so quickly, and the single control that makes a cracked password useless. __________
+
+Declaration: I confirm all work was performed on my own isolated lab VM (or the provided synthetic pack), only on the provided fake test hashes, and that cleanup was run. Signed: __________

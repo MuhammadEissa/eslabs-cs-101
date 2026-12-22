@@ -1,0 +1,40 @@
+Lab 10 — Mini Risk Assessment for a Small Abu Dhabi Clinic (Ghaf Grove Family Clinic, fictional)
+
+Complete the lab in the "Lab 10" lesson, then paste this worksheet as text, with the risk register as a pasted table or CSV lines (one row per risk). All figures are illustrative; do not use real organisations or patient data.
+
+PART 1 — Risk register (one row per risk, R1–R7)
+ID | Asset | Threat | Vulnerability | Likelihood (1–5) | Impact (1–5) | Inherent score | Band | ALE before (AED) | Treatment (A/T/M/Ac) | Planned controls | Control cost/yr (AED) | ALE after (AED) | Residual score | Risk owner | Due date | Status
+R1 |
+R2 |
+R3 |
+R4 |
+R5 | ... | ALE before: n/a | ... | ALE after: n/a
+R6 | ... | ALE before: n/a | ... | ALE after: n/a
+R7 | ... | ALE before: n/a | ... | ALE after: n/a
+Use the heat map in notes 10.5 (score = likelihood × impact; example bands 1–4 Low, 5–9 Medium, 10–16 High, 20–25 Critical).
+
+PART 2 — Quantitative working for R1–R4 (show each step)
+Risk | SLE before = AV × EF | ALE before = SLE × ARO | SLE after | ALE after | Annual control cost | Value of safeguard = ALE before − ALE after − annual cost
+R1 Ransomware |
+R2 Laptop theft |
+R3 Invoice fraud |
+R4 Overheating/power |
+
+PART 3 — Regulatory link (three risks)
+Risk | Requirement area (ADHICS V2 domain or PDPL obligation) | Evidence an auditor would request
+
+PART 4 — Checkpoint questions
+1. What are the SLE and ALE for R1 before the control?
+2. What is the value of the safeguard for R2? Is the control cost-justified?
+3. For R3, why does the control change the ARO but not the EF?
+4. The R4 control has a negative safeguard value. Give two non-financial reasons the clinic might still implement it, or a cheaper alternative.
+5. Which risk would you treat by transfer, and what does transfer not cover?
+6. Which risk(s) involve personal health data, and which UAE laws or standards are relevant?
+7. Rank R1–R7 in order of priority and justify your top two.
+8. Which two findings would an ADHICS auditor most likely raise, and what evidence would close them?
+
+PART 5 — Career plan (homework)
+Target NICE work role: | Two skills from this course that support it: | One gap: | Dated weekly Security+ plan (adapted from the 10-week roadmap in notes 10.16):
+
+PART 6 — Stretch (optional)
+Third-party risk entry for the outsourced IT company: five contract clauses you would add, and the vendor evidence you would request annually.

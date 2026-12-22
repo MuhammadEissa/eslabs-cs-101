@@ -1,0 +1,54 @@
+Return-Path: <billing@gulf-freight-logistlcs.example>
+Received: from mx1.eslabs-lab.example (mx1.eslabs-lab.example [192.0.2.10])
+	by mailstore.eslabs-lab.example (Postfix) with LMTP id 9C11E2A0F3
+	for <finance@eslabs-lab.example>; Tue, 14 Apr 2026 06:12:43 +0400 (+04)
+Received: from mail.gulf-freight-logistlcs.example (unknown [198.51.100.23])
+	by mx1.eslabs-lab.example (Postfix) with ESMTP id 4F2A1C0042
+	for <finance@eslabs-lab.example>; Tue, 14 Apr 2026 06:12:41 +0400 (+04)
+Authentication-Results: mx1.eslabs-lab.example;
+	spf=fail (domain of gulf-freight-logistlcs.example does not designate 198.51.100.23 as permitted sender) smtp.mailfrom=billing@gulf-freight-logistlcs.example;
+	dkim=none (message not signed);
+	dmarc=fail (p=reject dis=quarantine) header.from=gulffreightlogistics.example
+X-Spam-Flag: YES
+From: "Gulf Freight Logistics - Accounts" <accounts@gulffreightlogistics.example>
+Reply-To: accounts.gfl@freemail-box.example
+To: finance@eslabs-lab.example
+Subject: URGENT: Updated bank details - overdue invoice INV-2026-0418
+Date: Tue, 14 Apr 2026 06:12:39 +0400
+Message-ID: <20260414021239.77AB1@mail.gulf-freight-logistlcs.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="==BOUNDARY_ESL_01=="
+
+--==BOUNDARY_ESL_01==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Dear Finance Team,
+
+Please note our bank has changed due to an internal audit. Invoice
+INV-2026-0418 (AED 184,500) is now 30 days overdue and our system will
+apply a late penalty today at 5 PM.
+
+Kindly review the invoice here and confirm the new beneficiary details:
+http://gulffreight-invoices.example/portal/INV-2026-0418
+
+The invoice copy is also attached. Do not call our office as the lines
+are under maintenance; reply to this email only.
+
+Regards,
+Sara M.
+Accounts Receivable, Gulf Freight Logistics
+
+--==BOUNDARY_ESL_01==
+Content-Type: text/html; name="INV-2026-0418.html"
+Content-Disposition: attachment; filename="INV-2026-0418.html"
+Content-Transfer-Encoding: base64
+
+PGh0bWw+PGhlYWQ+PHRpdGxlPlNlY3VyZSBEb2N1bWVudCBQb3J0YWw8L3RpdGxlPjwvaGVhZD4K
+PGJvZHk+PGgyPkd1bGYgRnJlaWdodCBMb2dpc3RpY3MgLSBTaGFyZWQgSW52b2ljZTwvaDI+Cjxw
+PllvdXIgc2Vzc2lvbiBoYXMgZXhwaXJlZC4gU2lnbiBpbiB3aXRoIHlvdXIgTWljcm9zb2Z0IDM2
+NSBhY2NvdW50IHRvIHZpZXcgSU5WLTIwMjYtMDQxOC48L3A+Cjxmb3JtIGFjdGlvbj0iaHR0cDov
+LzIwMy4wLjExMy40NS9tMzY1L2xvZ2luLnBocCIgbWV0aG9kPSJwb3N0Ij4KPGlucHV0IG5hbWU9
+ImVtYWlsIj48aW5wdXQgbmFtZT0icGFzcyIgdHlwZT0icGFzc3dvcmQiPjxidXR0b24+VmlldyBk
+b2N1bWVudDwvYnV0dG9uPjwvZm9ybT4KPC9ib2R5PjwvaHRtbD4K
+--==BOUNDARY_ESL_01==--

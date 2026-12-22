@@ -1,0 +1,1007 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Session 05 notes | Cybersecurity 101</title><meta name="description" content="Session 05: Network Security"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/05-network-security/notes.md">View on GitHub</a></div></div><main><p class="ses">Session 05: Network Security</p><h1>Session 05 notes</h1><h2 id="overview">Overview</h2>
+<p>Almost every attack in this course, from phishing to ransomware,
+travels across a network at some point, so defenders must understand how
+traffic moves and where it can be observed, filtered and protected. This
+session refreshes the OSI (Open Systems Interconnection) and TCP/IP
+(Transmission Control Protocol/Internet Protocol) models, maps common
+ports and protocols to their secure alternatives, and introduces the
+core network security controls: firewalls, segmentation, VPNs (virtual
+private networks), IDS/IPS (intrusion detection and prevention systems),
+NAC (network access control) and wireless security. Learners then
+examine common network attacks (DoS/DDoS, on-path and DNS attacks)
+through a real UAE-targeted DNS hijacking campaign. In the lab, learners
+read packets in Wireshark, scan their own lab VM with nmap and harden it
+with a host firewall.</p>
+<ul>
+<li><strong>SY0-701 objectives:</strong> 3.1 (network infrastructure
+concepts: physical isolation, logical segmentation, SDN), 3.2 (apply
+security principles to secure enterprise infrastructure), 4.1 (wireless
+security settings), 4.5 (firewall rules, IDS/IPS, secure protocols, DNS
+filtering, NAC), 2.4 (network attack indicators) (CompTIA, 2023).</li>
+<li><strong>NICE work roles (v2.2.0):</strong> PD-WRL-001 Defensive
+Cybersecurity; PD-WRL-007 Vulnerability Analysis; DD-WRL-001
+Cybersecurity Architecture (introductory).</li>
+<li><strong>Course learning outcomes:</strong> CLO4 (configure basic
+network security controls), CLO5 (analyse network traffic).</li>
+</ul>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this session, learners will be able to:</p>
+<ul>
+<li><strong>5.1</strong> <strong>Map</strong> common protocols to their
+OSI/TCP-IP layer, default port and secure alternative.</li>
+<li><strong>5.2</strong> <strong>Compare</strong> firewall types
+(stateless, stateful, NGFW, WAF) and <strong>select</strong> an
+appropriate placement using zones, a screened subnet (DMZ) and
+VLANs.</li>
+<li><strong>5.3</strong> <strong>Explain</strong> how VPNs/IPsec,
+IDS/IPS, NAC and WPA3 protect data and network access.</li>
+<li><strong>5.4</strong> <strong>Analyse</strong> a packet capture in
+Wireshark to identify a TCP three-way handshake, DNS resolution and
+cleartext credentials.</li>
+<li><strong>5.5</strong> <strong>Configure</strong> host firewall rules
+with ufw and <strong>verify</strong> their effect using an nmap scan of
+the learner's own lab VM.</li>
+<li><strong>5.6</strong> <strong>Identify</strong> indicators of
+DoS/DDoS, on-path and DNS attacks and <strong>recommend</strong>
+mitigations.</li>
+</ul>
+<h2 id="student-notes">Student Notes</h2>
+<h3 id="51-why-network-security-matters">5.1 Why network security
+matters</h3>
+<p>A network is the set of paths that data takes between systems.
+Attackers use those paths to reach targets, move between systems once
+inside ("lateral movement") and send stolen data out ("exfiltration").
+Defenders use the same paths to observe, filter and protect traffic.
+Network security is therefore one layer of defence in depth (Session 1):
+it does not replace secure endpoints, identity controls or secure
+applications, but it reduces what an attacker can reach and increases
+the chance of detection.</p>
+<p>Three questions drive almost every network security decision:</p>
+<ol type="1">
+<li><strong>Who should be able to talk to whom?</strong> (segmentation
+and firewall rules)</li>
+<li><strong>Can anyone read or alter the conversation?</strong> (secure
+protocols, encryption, VPNs)</li>
+<li><strong>Would we notice if something abnormal happened?</strong>
+(IDS/IPS, logging, traffic analysis)</li>
+</ol>
+<p>Zero trust (Session 1) adds a fourth principle: no network location
+is trusted by default. Being "inside" the corporate network should not,
+on its own, grant access to anything (Rose et al., 2020).</p>
+<h3 id="52-osi-and-tcpip-refresher">5.2 OSI and TCP/IP refresher</h3>
+<p>Networking is described in layers. Each layer has one job and passes
+data to the layer above or below it. The <strong>OSI model</strong> has
+seven layers and is a teaching and troubleshooting reference; the
+<strong>TCP/IP model</strong> has four layers and describes how the
+internet actually works.</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>OSI layer</th>
+<th>TCP/IP layer</th>
+<th>What it does</th>
+<th>Examples</th>
+<th>Security controls that operate here</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7 Application</td>
+<td>Application</td>
+<td>Services users and apps talk to</td>
+<td>HTTP, DNS, SMTP, SSH</td>
+<td>WAF, proxy, NGFW application rules, DNS filtering</td>
+</tr>
+<tr class="even">
+<td>6 Presentation</td>
+<td>Application</td>
+<td>Data format, encoding, encryption</td>
+<td>TLS (often placed here or at 5–7), JPEG</td>
+<td>TLS encryption</td>
+</tr>
+<tr class="odd">
+<td>5 Session</td>
+<td>Application</td>
+<td>Manages sessions between apps</td>
+<td>RPC, NetBIOS sessions</td>
+<td>Session timeouts</td>
+</tr>
+<tr class="even">
+<td>4 Transport</td>
+<td>Transport</td>
+<td>End-to-end delivery, ports</td>
+<td>TCP, UDP</td>
+<td>Stateful firewall, port-based rules</td>
+</tr>
+<tr class="odd">
+<td>3 Network</td>
+<td>Internet</td>
+<td>Logical addressing and routing</td>
+<td>IPv4, IPv6, ICMP, IPsec</td>
+<td>Router ACLs, IPsec VPN</td>
+</tr>
+<tr class="even">
+<td>2 Data link</td>
+<td>Link</td>
+<td>Local delivery using MAC addresses</td>
+<td>Ethernet, Wi-Fi (802.11), VLAN tags (802.1Q)</td>
+<td>Port security, 802.1X, VLANs</td>
+</tr>
+<tr class="odd">
+<td>1 Physical</td>
+<td>Link</td>
+<td>Bits on cable or radio</td>
+<td>Copper, fibre, radio</td>
+<td>Locked comms rooms, cable protection</td>
+</tr>
+</tbody>
+</table></div>
+<p>A simple memory aid for OSI from layer 1 upward: "Please Do Not Throw
+Sausage Pizza Away".</p>
+<p><strong>TCP versus UDP.</strong> TCP (Transmission Control Protocol)
+is connection-oriented: it sets up a session, numbers every byte and
+re-sends lost data. UDP (User Datagram Protocol) is connectionless: it
+sends datagrams with no handshake and no delivery guarantee, which makes
+it fast and suitable for DNS queries, voice and video (Eddy, 2022).</p>
+<p><strong>The TCP three-way handshake.</strong> Before any TCP data
+flows, the two sides agree on starting sequence numbers:</p>
+<ol type="1">
+<li>Client → Server: <strong>SYN</strong> ("I want to talk; my sequence
+starts at X").</li>
+<li>Server → Client: <strong>SYN-ACK</strong> ("OK; mine starts at Y; I
+acknowledge X+1").</li>
+<li>Client → Server: <strong>ACK</strong> ("I acknowledge Y+1").</li>
+</ol>
+<p>A connection ends with FIN/ACK exchanges, or abruptly with RST
+(reset). You will see all of these in the lab. Knowing the handshake
+explains several security tools: a stateful firewall tracks it, nmap's
+SYN scan abuses it, and a SYN flood attack exhausts servers by never
+completing it.</p>
+<p><strong>Ports.</strong> A port number (0–65535) identifies which
+service on a host should receive the data. Ports 0–1023 are "well-known"
+ports reserved for standard services. An IP address plus a port plus a
+protocol (for example 192.168.56.101:22/TCP) identifies one service
+endpoint.</p>
+<h3 id="53-common-ports-and-protocols-and-their-secure-alternatives">5.3
+Common ports and protocols, and their secure alternatives</h3>
+<p>Many older protocols were designed for trusted networks and send
+everything, including passwords, in <strong>cleartext</strong>. Anyone
+who can capture the traffic can read it. Security+ expects you to know
+the insecure protocol, its port and the secure replacement (CompTIA,
+2023).</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Purpose</th>
+<th>Insecure protocol (port)</th>
+<th>Secure alternative (port)</th>
+<th>Why the alternative is better</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Remote shell</td>
+<td>Telnet (23/TCP)</td>
+<td>SSH (22/TCP)</td>
+<td>Encrypts the session and supports key-based authentication</td>
+</tr>
+<tr class="even">
+<td>File transfer</td>
+<td>FTP (20, 21/TCP)</td>
+<td>SFTP (22/TCP, runs over SSH) or FTPS (989, 990/TCP, FTP over
+TLS)</td>
+<td>Credentials and files encrypted</td>
+</tr>
+<tr class="odd">
+<td>Web</td>
+<td>HTTP (80/TCP)</td>
+<td>HTTPS (443/TCP, HTTP over TLS)</td>
+<td>Confidentiality, integrity and server authentication</td>
+</tr>
+<tr class="even">
+<td>Email sending</td>
+<td>SMTP (25/TCP)</td>
+<td>SMTP with STARTTLS (587/TCP submission) or SMTPS (465/TCP)</td>
+<td>Encrypts mail in transit between client and server</td>
+</tr>
+<tr class="odd">
+<td>Email retrieval</td>
+<td>POP3 (110/TCP), IMAP (143/TCP)</td>
+<td>POP3S (995/TCP), IMAPS (993/TCP)</td>
+<td>Encrypts mailbox logins and content</td>
+</tr>
+<tr class="even">
+<td>Directory</td>
+<td>LDAP (389/TCP)</td>
+<td>LDAPS (636/TCP)</td>
+<td>Protects directory queries and bind credentials</td>
+</tr>
+<tr class="odd">
+<td>Name resolution</td>
+<td>DNS (53/UDP and TCP)</td>
+<td>DNSSEC (integrity), DNS over HTTPS (443) / DNS over TLS (853)
+(privacy)</td>
+<td>DNSSEC proves answers are authentic; DoH/DoT hide queries from
+eavesdroppers</td>
+</tr>
+<tr class="even">
+<td>Network management</td>
+<td>SNMPv1/v2c (161, 162/UDP)</td>
+<td>SNMPv3</td>
+<td>Adds authentication and encryption</td>
+</tr>
+<tr class="odd">
+<td>Time</td>
+<td>NTP (123/UDP)</td>
+<td>NTP with authentication / NTS (Network Time Security)</td>
+<td>Prevents forged time, which breaks logs and certificates</td>
+</tr>
+<tr class="even">
+<td>Remote desktop</td>
+<td>RDP (3389/TCP) exposed directly to the internet</td>
+<td>RDP only through a VPN or gateway with MFA and NLA (Network Level
+Authentication)</td>
+<td>RDP itself encrypts, but internet exposure invites brute force</td>
+</tr>
+<tr class="odd">
+<td>Windows file sharing</td>
+<td>SMBv1 (445/TCP)</td>
+<td>SMBv3 with signing/encryption</td>
+<td>SMBv1 is obsolete and was exploited by WannaCry-era malware</td>
+</tr>
+</tbody>
+</table></div>
+<p>Protocol names in the table: FTP (File Transfer Protocol), SFTP (SSH
+File Transfer Protocol), FTPS (FTP over TLS), SMTP (Simple Mail Transfer
+Protocol), POP3 (Post Office Protocol 3), IMAP (Internet Message Access
+Protocol), LDAP (Lightweight Directory Access Protocol), DNS (Domain
+Name System), DoH/DoT (DNS over HTTPS/TLS), SNMP (Simple Network
+Management Protocol), NTP (Network Time Protocol), RDP (Remote Desktop
+Protocol), SMB (Server Message Block), TFTP (Trivial FTP), ICMP
+(Internet Control Message Protocol).</p>
+<p>Note on DNSSEC (DNS Security Extensions): it adds digital signatures
+to DNS records so a resolver can verify the answer came from the real
+zone owner and was not altered. It does <strong>not</strong> encrypt
+queries (Arends et al., 2005). DoH and DoT encrypt queries but do not
+prove the records are authentic. They solve different problems.</p>
+<p>Note on TLS (Transport Layer Security): TLS 1.3 is the current
+version (Rescorla, 2018). SSL and TLS 1.0/1.1 are deprecated and should
+be disabled.</p>
+<p><strong>Worked example.</strong> An auditor finds a hospital's
+medical-imaging server accepting FTP logins on port 21 from the whole
+internal network. Risk: any compromised workstation on the same network
+can capture radiologists' credentials as they log in. Recommendation:
+replace FTP with SFTP, restrict the server to the imaging VLAN (Section
+5.5) and log all logins. You will see exactly how readable a cleartext
+login is in Lab 5.</p>
+<h3 id="54-firewalls">5.4 Firewalls</h3>
+<p>A <strong>firewall</strong> enforces rules about which traffic may
+pass between networks or into a host. Rules are evaluated in order, and
+almost every firewall ends with an <strong>implicit deny</strong>:
+anything not explicitly allowed is dropped. A rule typically names
+source, destination, protocol, port and action (allow/deny) (Scarfone
+&amp; Hoffman, 2009).</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Works at</th>
+<th>How it decides</th>
+<th>Strengths</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Packet filter (stateless)</td>
+<td>Layers 3–4</td>
+<td>Each packet checked alone against an ACL (access control list)</td>
+<td>Fast, simple, used in routers</td>
+<td>No memory of connections; must open return traffic explicitly</td>
+</tr>
+<tr class="even">
+<td>Stateful firewall</td>
+<td>Layers 3–4</td>
+<td>Tracks each connection in a state table; return traffic for an
+allowed session is permitted automatically</td>
+<td>Much harder to fool than stateless</td>
+<td>Does not understand application content</td>
+</tr>
+<tr class="odd">
+<td>NGFW (next-generation firewall)</td>
+<td>Layers 3–7</td>
+<td>Identifies applications and users, not just ports; often includes
+IPS, URL filtering, TLS inspection</td>
+<td>Can block "Facebook chat" while allowing "Facebook", or detect SSH
+on port 443</td>
+<td>Cost, complexity; TLS inspection raises privacy questions</td>
+</tr>
+<tr class="even">
+<td>WAF (web application firewall)</td>
+<td>Layer 7 (HTTP/S)</td>
+<td>Inspects web requests for attacks such as SQL injection and XSS</td>
+<td>Protects web apps you cannot patch quickly</td>
+<td>Only protects web traffic; needs tuning</td>
+</tr>
+<tr class="odd">
+<td>UTM (unified threat management)</td>
+<td>Layers 3–7</td>
+<td>Several functions (firewall, IPS, antivirus, VPN) in one box</td>
+<td>Good for small sites</td>
+<td>Single point of failure; performance</td>
+</tr>
+<tr class="even">
+<td>Host-based firewall</td>
+<td>On the endpoint</td>
+<td>Rules per host (Windows Defender Firewall, Linux ufw/nftables
+(Canonical, n.d.-a))</td>
+<td>Protects laptops on untrusted networks; limits lateral movement</td>
+<td>Must be managed on every host</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Layer 4 versus Layer 7.</strong> SY0-701 uses these terms
+(CompTIA, 2023). A layer 4 firewall sees "TCP to port 443"; a layer 7
+firewall sees "HTTPS to a file-sharing site, uploading a 2 GB file".</p>
+<p><strong>Fail-open versus fail-closed.</strong> When a security device
+fails, does traffic keep flowing unprotected (fail-open, favours
+availability) or stop (fail-closed, favours confidentiality)? A hospital
+might choose fail-open for a link carrying clinical systems; a bank's
+payment gateway might choose fail-closed. This is a design decision, not
+a default.</p>
+<p><strong>Worked example: reading a rule set.</strong></p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Source</th>
+<th>Destination</th>
+<th>Protocol/Port</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Any</td>
+<td>Web server 203.0.113.10</td>
+<td>TCP/443</td>
+<td>Allow</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Admin VLAN 10.10.5.0/24</td>
+<td>Web server 203.0.113.10</td>
+<td>TCP/22</td>
+<td>Allow</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Any</td>
+<td>Any</td>
+<td>Any</td>
+<td>Deny (implicit)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Question: an admin connects via SSH from home (not via VPN). Result:
+rule 2 does not match the source, so rule 3 denies it. That is correct
+behaviour; admins should connect via VPN into the admin VLAN first.</p>
+<h3 id="55-segmentation-zones-screened-subnet-dmz-and-vlans">5.5
+Segmentation, zones, screened subnet (DMZ) and VLANs</h3>
+<p><strong>Segmentation</strong> divides a network into zones so that a
+compromise in one zone does not automatically reach the others. Traffic
+between zones passes through a control point (a firewall or ACL) where
+it can be filtered and logged.</p>
+<p>Typical zones:</p>
+<ul>
+<li><strong>Internet (untrusted).</strong></li>
+<li><strong>Screened subnet / DMZ (demilitarised zone):</strong> hosts
+that must be reachable from the internet, such as a public web server,
+mail relay or reverse proxy. If one is compromised, the attacker is
+still separated from internal systems by another firewall.</li>
+<li><strong>Internal zones:</strong> user workstations, servers,
+management, and sensitive zones such as payment card data or medical
+devices.</li>
+<li><strong>Management network:</strong> used only for administering
+devices; often reached through a <strong>jump server</strong> (a
+hardened host that admins log into first).</li>
+</ul>
+<p><strong>VLANs (virtual LANs, IEEE 802.1Q)</strong> separate traffic
+logically on the same physical switches. Each VLAN is its own broadcast
+domain; traffic between VLANs must be routed, which means it can be
+filtered. VLANs alone are not a security boundary: they become one when
+inter-VLAN routing is controlled by ACLs or a firewall.</p>
+<p>Other segmentation concepts in SY0-701 (CompTIA, 2023):</p>
+<ul>
+<li><strong>Physical isolation / air gap:</strong> no network connection
+at all (common for some OT systems and offline backups).</li>
+<li><strong>Logical segmentation:</strong> VLANs, subnets, ACLs.</li>
+<li><strong>SDN (software-defined networking):</strong> the control
+plane (decisions) is separated from the data plane (forwarding) and
+managed centrally by software, which allows segmentation policies to be
+deployed consistently.</li>
+<li><strong>Microsegmentation:</strong> very fine-grained rules, often
+per workload, used in zero trust architectures.</li>
+</ul>
+<p><strong>Worked example (GCC-style clinic network).</strong></p>
+<ul>
+<li>VLAN 10 Reception PCs; VLAN 20 Doctors' workstations; VLAN 30
+Medical devices (infusion pumps, imaging); VLAN 40 Servers (EMR,
+electronic medical record); VLAN 99 Management; DMZ for the
+patient-portal reverse proxy.</li>
+<li>Rule idea: VLAN 30 devices may only talk to the EMR integration
+server on specific ports; no internet access; no inbound connections
+from VLAN 10. Health-sector rules expect network segregation of this
+kind: ADHICS V2 control CO 12.2 (Segregation in Networks) requires
+entities to segregate networks by criticality, maintain security zones
+with controlled data-flow paths, and segregate medical device and remote
+patient monitoring networks from the corporate network (Department of
+Health – Abu Dhabi, 2024).</li>
+</ul>
+<h3
+id="56-network-appliances-proxies-load-balancers-jump-servers-and-sensors">5.6
+Network appliances: proxies, load balancers, jump servers and
+sensors</h3>
+<ul>
+<li><strong>Forward proxy:</strong> sits between internal users and the
+internet; can filter URLs, cache content and log browsing.
+<strong>Reverse proxy:</strong> sits in front of web servers; hides
+their addresses, terminates TLS and can host a WAF.</li>
+<li><strong>Load balancer:</strong> spreads traffic across several
+servers for availability and performance (revisited in Session 6).</li>
+<li><strong>Jump server (jump box/bastion host):</strong> the single,
+hardened, heavily logged entry point into a sensitive zone.</li>
+<li><strong>Sensors and taps:</strong> collect copies of traffic for IDS
+or monitoring. A device is <strong>inline</strong> if traffic flows
+through it (it can block) or <strong>passive</strong> if it receives a
+copy via a <strong>TAP</strong> (test access point) or a
+<strong>SPAN</strong> (switched port analyser)/mirror port (it can only
+alert) (CompTIA, 2023).</li>
+</ul>
+<h3 id="57-vpns-ipsec-and-secure-remote-access">5.7 VPNs, IPsec and
+secure remote access</h3>
+<p>A <strong>VPN (virtual private network)</strong> creates an encrypted
+tunnel across an untrusted network.</p>
+<ul>
+<li><strong>Remote-access VPN:</strong> a user's device to the
+organisation. <strong>Site-to-site VPN:</strong> office to office, or
+office to cloud, usually between firewalls.</li>
+<li><strong>Full tunnel</strong> sends all the user's traffic through
+the VPN (more control, more bandwidth); <strong>split tunnel</strong>
+sends only corporate traffic through it (less load, but the device talks
+to the internet directly).</li>
+<li><strong>TLS-based VPNs</strong> run over TCP/443 and pass easily
+through most networks.</li>
+<li><strong>IPsec (Internet Protocol Security)</strong> protects traffic
+at layer 3 (Kent &amp; Seo, 2005):
+<ul>
+<li><strong>AH (Authentication Header):</strong> integrity and
+authentication, <strong>no encryption</strong>.</li>
+<li><strong>ESP (Encapsulating Security Payload):</strong> encryption
+plus integrity; the one normally used.</li>
+<li><strong>Transport mode</strong> protects the payload only
+(host-to-host). <strong>Tunnel mode</strong> wraps the whole original IP
+packet (gateway-to-gateway, typical for site-to-site VPNs).</li>
+<li><strong>IKE (Internet Key Exchange)</strong> negotiates keys and
+security associations (Barker et al., 2020).</li>
+</ul></li>
+</ul>
+<p>Newer architectures appear in SY0-701: <strong>SD-WAN</strong>
+(software-defined wide area network) steers branch traffic intelligently
+over several links, and <strong>SASE</strong> (secure access service
+edge) delivers networking and security (secure web gateway, cloud access
+security broker, zero trust network access, firewall-as-a-service) from
+the cloud close to the user (CompTIA, 2023). Zero trust network access
+(ZTNA) grants access per application after checking identity and device
+health, rather than placing the user "on the network" (Rose et al.,
+2020).</p>
+<h3 id="58-ids-and-ips">5.8 IDS and IPS</h3>
+<p>An <strong>IDS (intrusion detection system)</strong> monitors traffic
+or host activity and <strong>alerts</strong>. An <strong>IPS (intrusion
+prevention system)</strong> sits inline and can <strong>block</strong>
+(Scarfone &amp; Mell, 2007).</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>IDS</th>
+<th>IPS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Placement</td>
+<td>Passive (TAP/SPAN copy)</td>
+<td>Inline</td>
+</tr>
+<tr class="even">
+<td>Action</td>
+<td>Alert</td>
+<td>Alert and block/drop/reset</td>
+</tr>
+<tr class="odd">
+<td>Risk of a false positive</td>
+<td>An unnecessary alert</td>
+<td>A legitimate business transaction blocked</td>
+</tr>
+</tbody>
+</table></div>
+<p>Detection methods:</p>
+<ul>
+<li><strong>Signature-based:</strong> matches known attack patterns.
+Accurate for known threats, blind to new ones; signatures must be
+updated.</li>
+<li><strong>Anomaly/behaviour-based:</strong> learns a baseline of
+normal and alerts on deviation. Can catch new attacks but produces more
+false positives.</li>
+<li><strong>Heuristic/reputation-based:</strong> rules of thumb, threat
+intelligence feeds.</li>
+</ul>
+<p>Detection outcomes you must know: <strong>true positive</strong>
+(real attack, alert), <strong>false positive</strong> (no attack,
+alert), <strong>true negative</strong> (no attack, no alert),
+<strong>false negative</strong> (real attack, <strong>no</strong> alert,
+the most dangerous). <strong>NIDS/NIPS</strong> watch the network;
+<strong>HIDS/HIPS</strong> watch one host. Open-source examples include
+Snort, Suricata and Zeek (a network security monitor).</p>
+<h3 id="59-network-access-control-and-port-security">5.9 Network access
+control and port security</h3>
+<p><strong>NAC (network access control)</strong> checks a device
+<strong>before</strong> it is allowed onto the network: Is the user
+authenticated? Is the device corporate-owned, patched and running
+endpoint protection? Non-compliant devices can be placed into a
+quarantine/remediation VLAN. NAC can be <strong>agent-based</strong>
+(software on the device, permanent or dissolvable) or
+<strong>agentless</strong> (CompTIA, 2023).</p>
+<p><strong>IEEE 802.1X</strong> is the standard for port-based access
+control. Three roles: the <strong>supplicant</strong> (the device), the
+<strong>authenticator</strong> (switch or wireless access point) and the
+<strong>authentication server</strong> (usually RADIUS, Remote
+Authentication Dial-In User Service). The switch port stays closed until
+the server says yes. 802.1X carries <strong>EAP (Extensible
+Authentication Protocol)</strong> methods such as EAP-TLS
+(certificate-based, strongest) and PEAP (Institute of Electrical and
+Electronics Engineers [IEEE], 2020).</p>
+<p><strong>Port security</strong> on switches can also limit the number
+of MAC addresses per port and disable unused ports.</p>
+<h3 id="510-wireless-security">5.10 Wireless security</h3>
+<p>Wi-Fi broadcasts over radio, so anyone within range can attempt to
+capture traffic or connect.</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Standard</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>WEP</td>
+<td>Broken; never use</td>
+<td>Weak RC4 implementation</td>
+</tr>
+<tr class="even">
+<td>WPA</td>
+<td>Deprecated</td>
+<td>Interim fix (TKIP)</td>
+</tr>
+<tr class="odd">
+<td>WPA2</td>
+<td>Still common</td>
+<td>AES-CCMP; Personal mode (pre-shared key, PSK) is vulnerable to
+offline guessing of weak passphrases</td>
+</tr>
+<tr class="even">
+<td>WPA3</td>
+<td>Current (Wi-Fi Alliance, 2018 onward)</td>
+<td><strong>SAE (Simultaneous Authentication of Equals)</strong>
+replaces PSK and resists offline dictionary attacks; forward secrecy;
+Enterprise mode offers a 192-bit security option; <strong>Enhanced Open
+(OWE)</strong> encrypts open hotspots (Wi-Fi Alliance, n.d.)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Abbreviations: TKIP (Temporal Key Integrity Protocol); AES-CCMP
+(Advanced Encryption Standard with Counter Mode CBC-MAC Protocol); OWE
+(Opportunistic Wireless Encryption); SSID (service set identifier, the
+network name).</p>
+<p><strong>Personal vs Enterprise.</strong> Personal mode uses one
+shared password for everyone. Enterprise mode uses 802.1X/RADIUS so each
+user or device authenticates individually and can be revoked
+individually.</p>
+<p>Other wireless controls: <strong>site surveys and heat maps</strong>
+(to place access points so signal does not leak into the car park),
+disabling WPS (Wi-Fi Protected Setup), separate guest SSIDs on isolated
+VLANs, and wireless IDS to spot <strong>rogue access points</strong> and
+<strong>evil twins</strong> (attacker access points that copy a
+legitimate network name) (Souppaya &amp; Scarfone, 2012).</p>
+<h3 id="511-network-attacks-and-their-indicators">5.11 Network attacks
+and their indicators</h3>
+<p>SY0-701 objective 2.4 asks you to recognise indicators of network
+attacks (CompTIA, 2023).</p>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Attack</th>
+<th>How it works</th>
+<th>Indicators</th>
+<th>Mitigations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>DoS</strong> (denial of service)</td>
+<td>One source overwhelms a service (e.g., SYN flood: many SYNs, no
+final ACK) (MITRE, n.d.-b)</td>
+<td>Many half-open connections; service slow/unavailable</td>
+<td>SYN cookies, rate limiting, firewall state limits</td>
+</tr>
+<tr class="even">
+<td><strong>DDoS</strong> (distributed DoS)</td>
+<td>Many sources (often a botnet) at once</td>
+<td>Traffic spike from many IPs; bandwidth saturation</td>
+<td>ISP/cloud scrubbing, CDN, anycast, upstream filtering</td>
+</tr>
+<tr class="odd">
+<td><strong>Reflected / amplified DDoS</strong></td>
+<td>Attacker spoofs the victim's IP and sends small requests to open
+servers (DNS, NTP, memcached) that send much larger replies to the
+victim (Cybersecurity and Infrastructure Security Agency [CISA],
+2014)</td>
+<td>Floods of unsolicited UDP responses from port 53/123</td>
+<td>Disable open resolvers/unused services; BCP 38 anti-spoofing
+filtering; DDoS protection service</td>
+</tr>
+<tr class="even">
+<td><strong>On-path</strong> (formerly man-in-the-middle)</td>
+<td>Attacker positions between two parties to read or alter traffic,
+e.g., ARP poisoning, rogue access point, evil twin (MITRE, n.d.-a)</td>
+<td>Duplicate MAC for the gateway IP; certificate warnings; unexpected
+default gateway</td>
+<td>TLS everywhere, HSTS, Dynamic ARP Inspection, 802.1X, VPN on public
+Wi-Fi</td>
+</tr>
+<tr class="odd">
+<td><strong>Credential replay</strong></td>
+<td>Captured credentials or session tokens reused</td>
+<td>Logins from unusual locations with valid credentials</td>
+<td>Encrypted protocols, MFA, short-lived tokens</td>
+</tr>
+<tr class="even">
+<td><strong>DNS poisoning / spoofing</strong></td>
+<td>Fake records inserted into a resolver cache or hosts file</td>
+<td>Correct name resolving to an unexpected IP</td>
+<td>DNSSEC validation, patched resolvers, randomised source ports</td>
+</tr>
+<tr class="odd">
+<td><strong>DNS hijacking</strong></td>
+<td>Attacker changes the authoritative records (via a stolen registrar
+or DNS provider account)</td>
+<td>Records changed without a change ticket; new TLS certificates issued
+for your domain</td>
+<td>Registrar lock, MFA on DNS accounts, Certificate Transparency
+monitoring (CISA, 2019)</td>
+</tr>
+<tr class="even">
+<td><strong>DNS tunnelling</strong></td>
+<td>Data hidden inside DNS queries for exfiltration or
+command-and-control</td>
+<td>Very long or high-entropy subdomains; unusual volume of TXT
+queries</td>
+<td>DNS filtering and monitoring</td>
+</tr>
+</tbody>
+</table></div>
+<p>Abbreviations in this table: ARP (Address Resolution Protocol, which
+maps IP addresses to MAC, media access control, addresses); HSTS (HTTP
+Strict Transport Security); CDN (content delivery network); BCP 38 (IETF
+Best Current Practice 38 on ingress filtering).</p>
+<p>Large-scale DDoS often uses compromised IoT (Internet of Things)
+devices. The Mirai botnet, built mainly from cameras and routers with
+default passwords, was used in 2016 against the DNS provider Dyn,
+disrupting many well-known websites (Antonakakis et al., 2017). The
+lesson links back to Session 4: default credentials on cheap devices
+become a network-wide availability problem.</p>
+<h3 id="512-dns-filtering-and-secure-dns-operations">5.12 DNS filtering
+and secure DNS operations</h3>
+<p><strong>DNS filtering</strong> blocks resolution of known-malicious
+or unwanted domains (malware, phishing, newly registered domains).
+Because almost every connection starts with a DNS lookup, it is a cheap
+and effective early control (CompTIA, 2023). Secure DNS operations also
+include protecting registrar accounts with MFA, using registry/registrar
+locks, monitoring Certificate Transparency logs for unexpected
+certificates, and logging resolver queries so that the security
+operations centre (SOC) can investigate. The case below shows why.</p>
+<blockquote>
+<p><strong>Real-world case: DNSpionage — DNS redirection against UAE and
+Lebanese domains (2018)</strong></p>
+<p>In November 2018, Cisco Talos reported a campaign it named DNSpionage
+(Mercer &amp; Rascagneres, 2018). Between September and November 2018
+the attackers redirected DNS records for several government and private
+hostnames in Lebanon and the UAE, including hostnames under
+adpolice.gov.ae, mgov.ae and apc.gov.ae, plus the email domain of a
+Lebanese airline. Hostnames used for email and VPN were pointed, for
+short periods, to an attacker-controlled IP address.</p>
+<p><strong>Why it matters for network security:</strong> shortly before
+each redirection, the attackers obtained a valid TLS certificate from
+Let's Encrypt for the targeted name. Users therefore saw no certificate
+warning, and the attackers were in a position to collect credentials.
+Talos noted it could not confirm whether the redirections ultimately
+succeeded.</p>
+<p><strong>Response:</strong> in January 2019 the US Cybersecurity and
+Infrastructure Security Agency issued Emergency Directive 19-01,
+requiring federal agencies to audit DNS records, change DNS account
+passwords, enable MFA on DNS management accounts and monitor Certificate
+Transparency logs (CISA, 2019).</p>
+<p><strong>Lessons:</strong> (1) TLS proves you reached <em>whoever
+holds a valid certificate for that name</em>; if DNS is hijacked, that
+can be the attacker. (2) DNS and registrar accounts are critical assets
+that deserve privileged-account protection. (3) Monitoring Certificate
+Transparency and DNS changes provides early warning.</p>
+<p><strong>Discussion:</strong> Which of today's controls (DNSSEC, MFA,
+NGFW, IDS, DNS filtering, change management) would have prevented,
+detected or limited this attack, and why?</p>
+</blockquote>
+<h3 id="513-seeing-the-network-packet-capture-and-scanning">5.13 Seeing
+the network: packet capture and scanning</h3>
+<p>Two tools give defenders direct visibility.</p>
+<p><strong>Wireshark</strong> (current stable branch 4.6; 4.6.9 released
+23 September 2026) captures and decodes packets (Wireshark Foundation,
+2026; Wireshark Foundation, n.d.-b). Useful features:</p>
+<ul>
+<li><strong>Display filters</strong> such as <code>dns</code>,
+<code>http.request</code>, <code>telnet</code>,
+<code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code> (only
+first SYN packets), <code>ip.addr == 192.168.0.1</code>.</li>
+<li><strong>Follow → TCP Stream</strong>, which reassembles the
+conversation into readable text. With cleartext protocols this shows
+credentials.</li>
+<li><strong>Statistics → Conversations</strong> and <strong>Protocol
+Hierarchy</strong> for a quick overview.</li>
+</ul>
+<p><strong>Nmap</strong> (current release 7.991, August 2026;
+distribution packages may lag, e.g., Ubuntu 24.04 ships 7.94) discovers
+hosts, open ports and service versions (Lyon, n.d.-a). Port states you
+will see:</p>
+<ul>
+<li><strong>open:</strong> a service is accepting connections.</li>
+<li><strong>closed:</strong> the host answered (TCP RST) but nothing is
+listening.</li>
+<li><strong>filtered:</strong> no answer, or an ICMP error; a firewall
+is probably dropping the probe (Lyon, n.d.-b).</li>
+</ul>
+<p>Common options: <code>-sT</code> (full TCP connect scan, no root
+needed), <code>-sS</code> (SYN "half-open" scan, needs root),
+<code>-sV</code> (service/version detection), <code>-p</code> (port
+list), <code>-Pn</code> (skip host discovery).</p>
+<p><strong>Ethics.</strong> Scanning or capturing traffic on networks
+you do not own or have written permission to test can be a crime. In the
+UAE, Federal Decree-Law No. 34 of 2021 criminalises unauthorised access
+to information systems (United Arab Emirates, 2021). In this course you
+scan <strong>only your own lab VM</strong>.</p>
+<h3 id="514-common-mistakes">5.14 Common mistakes</h3>
+<ul>
+<li>Treating a VLAN as a security boundary without filtering inter-VLAN
+routing.</li>
+<li>Leaving "temporary" any-any allow rules in a firewall and never
+reviewing them.</li>
+<li>Assuming HTTPS means the site is legitimate (DNS hijacking with
+valid certificates proves otherwise).</li>
+<li>Confusing DNSSEC (authenticity of records) with DoH/DoT (privacy of
+queries).</li>
+<li>Exposing RDP or SSH management ports directly to the internet.</li>
+<li>Placing an IPS inline without tuning, then disabling it after it
+blocks business traffic.</li>
+<li>Using WPA2/WPA3-Personal with one shared passphrase for a whole
+company instead of Enterprise mode.</li>
+<li>Forgetting that a host firewall must also allow the services you
+need, and locking yourself out of a remote server (always allow SSH
+before enabling ufw remotely).</li>
+<li>Ignoring IPv6: a host firewall that only filters IPv4 leaves IPv6
+open.</li>
+</ul>
+<h3 id="515-key-terms">5.15 Key terms</h3>
+<div class="t"><table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ACL (access control list)</td>
+<td>Ordered list of allow/deny rules applied to traffic</td>
+</tr>
+<tr class="even">
+<td>Implicit deny</td>
+<td>Final rule that blocks anything not explicitly allowed</td>
+</tr>
+<tr class="odd">
+<td>Stateful firewall</td>
+<td>Firewall that tracks connection state and allows return traffic
+automatically</td>
+</tr>
+<tr class="even">
+<td>NGFW</td>
+<td>Next-generation firewall with application and user awareness</td>
+</tr>
+<tr class="odd">
+<td>WAF</td>
+<td>Web application firewall that inspects HTTP/S for attacks</td>
+</tr>
+<tr class="even">
+<td>Screened subnet (DMZ)</td>
+<td>Zone for internet-facing services, isolated from internal
+networks</td>
+</tr>
+<tr class="odd">
+<td>VLAN</td>
+<td>Logical layer 2 network separation on shared switches (802.1Q)</td>
+</tr>
+<tr class="even">
+<td>Jump server</td>
+<td>Hardened host used as the controlled entry point to a sensitive
+zone</td>
+</tr>
+<tr class="odd">
+<td>IPsec ESP</td>
+<td>IPsec protocol providing encryption and integrity</td>
+</tr>
+<tr class="even">
+<td>IDS / IPS</td>
+<td>Detects and alerts / detects and blocks intrusions</td>
+</tr>
+<tr class="odd">
+<td>False negative</td>
+<td>Real attack that produced no alert</td>
+</tr>
+<tr class="even">
+<td>NAC</td>
+<td>Checks identity and device posture before granting network
+access</td>
+</tr>
+<tr class="odd">
+<td>802.1X</td>
+<td>Port-based network access control standard using EAP and RADIUS</td>
+</tr>
+<tr class="even">
+<td>WPA3-SAE</td>
+<td>Wi-Fi authentication that resists offline password guessing</td>
+</tr>
+<tr class="odd">
+<td>On-path attack</td>
+<td>Attacker intercepts or alters traffic between two parties</td>
+</tr>
+<tr class="even">
+<td>DNSSEC</td>
+<td>Digital signatures that prove DNS records are authentic</td>
+</tr>
+<tr class="odd">
+<td>SYN flood</td>
+<td>DoS attack that leaves many half-open TCP connections</td>
+</tr>
+<tr class="even">
+<td>Amplification attack</td>
+<td>Reflected DDoS that turns small spoofed requests into large
+responses</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="516-summary">5.16 Summary</h3>
+<ul>
+<li>Network security answers three questions: who can talk to whom, can
+anyone read or alter it, and would we notice.</li>
+<li>Know the layers, the TCP handshake and the common ports; replace
+cleartext protocols with secure alternatives.</li>
+<li>Firewalls range from stateless filters to NGFWs and WAFs; every rule
+set should end in implicit deny and be reviewed.</li>
+<li>Segment networks into zones (DMZ, internal, management, sensitive)
+and control traffic between them.</li>
+<li>VPNs/IPsec protect data in transit; ZTNA and SASE move access
+decisions to identity and device health.</li>
+<li>IDS alerts, IPS blocks; false negatives are the most dangerous
+outcome.</li>
+<li>NAC and 802.1X control who joins the network; WPA3 and Enterprise
+mode secure Wi-Fi.</li>
+<li>DDoS, on-path and DNS attacks have recognisable indicators; DNS and
+registrar accounts are critical assets.</li>
+</ul>
+<h2 id="references">References</h2>
+<p>Antonakakis, M., April, T., Bailey, M., Bernhard, M., Bursztein, E.,
+Cochran, J., Durumeric, Z., Halderman, J. A., Invernizzi, L., Kallitsis,
+M., Kumar, D., Lever, C., Ma, Z., Mason, J., Menscher, D., Seaman, C.,
+Sullivan, N., Thomas, K., &amp; Zhou, Y. (2017). Understanding the Mirai
+botnet. In <em>Proceedings of the 26th USENIX Security Symposium</em>
+(pp. 1093–1110). USENIX Association. <a
+href="https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/antonakakis">https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/antonakakis</a></p>
+<p>Arends, R., Austein, R., Larson, M., Massey, D., &amp; Rose, S.
+(2005). <em>DNS security introduction and requirements</em> (RFC 4033).
+Internet Engineering Task Force. <a
+href="https://www.rfc-editor.org/rfc/rfc4033">https://www.rfc-editor.org/rfc/rfc4033</a></p>
+<p>Barker, E., Dang, Q., Frankel, S., Scarfone, K., &amp; Wouters, P.
+(2020). <em>Guide to IPsec VPNs</em> (NIST Special Publication 800-77
+Rev. 1). National Institute of Standards and Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-77r1">https://doi.org/10.6028/NIST.SP.800-77r1</a></p>
+<p>Canonical. (n.d.-a). <em>Firewalls</em> [Ubuntu Server
+documentation]. Retrieved October 10, 2026, from <a
+href="https://documentation.ubuntu.com/server/how-to/security/firewalls/">https://documentation.ubuntu.com/server/how-to/security/firewalls/</a></p>
+<p>Canonical. (n.d.-b). <em>ufw(8)</em> [Ubuntu 24.04 LTS manual page].
+Retrieved October 10, 2026, from <a
+href="https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html">https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html</a></p>
+<p>CompTIA. (2023). <em>CompTIA Security+ SY0-701 exam objectives</em>
+(Version 5.0). <a
+href="https://www.comptia.org/certifications/security">https://www.comptia.org/certifications/security</a></p>
+<p>Cybersecurity and Infrastructure Security Agency. (2014).
+<em>UDP-based amplification attacks</em> (Alert TA14-017A). <a
+href="https://www.cisa.gov/news-events/alerts/2014/01/17/udp-based-amplification-attacks">https://www.cisa.gov/news-events/alerts/2014/01/17/udp-based-amplification-attacks</a></p>
+<p>Cybersecurity and Infrastructure Security Agency. (2019).
+<em>Emergency Directive 19-01: Mitigate DNS infrastructure
+tampering</em>. <a
+href="https://www.cisa.gov/emergency-directive-19-01">https://www.cisa.gov/emergency-directive-19-01</a></p>
+<p>Department of Health – Abu Dhabi. (2024). <em>Abu Dhabi Healthcare
+Information and Cyber Security Standard (ADHICS) V2</em>
+(DOH/SD/ICSO/ADHICS/V2/2024). <a
+href="https://www.doh.gov.ae/-/media/78A323607B4C4ACAA58D0C9ACCFB3D59.ashx">https://www.doh.gov.ae/-/media/78A323607B4C4ACAA58D0C9ACCFB3D59.ashx</a></p>
+<p>Eddy, W. (Ed.). (2022). <em>Transmission Control Protocol (TCP)</em>
+(RFC 9293). Internet Engineering Task Force. <a
+href="https://www.rfc-editor.org/rfc/rfc9293">https://www.rfc-editor.org/rfc/rfc9293</a></p>
+<p>Institute of Electrical and Electronics Engineers. (2020). <em>IEEE
+standard for local and metropolitan area networks—Port-based network
+access control</em> (IEEE Std 802.1X-2020). <a
+href="https://standards.ieee.org/ieee/802.1X/7345/">https://standards.ieee.org/ieee/802.1X/7345/</a></p>
+<p>Kent, S., &amp; Seo, K. (2005). <em>Security architecture for the
+Internet Protocol</em> (RFC 4301). Internet Engineering Task Force. <a
+href="https://www.rfc-editor.org/rfc/rfc4301">https://www.rfc-editor.org/rfc/rfc4301</a></p>
+<p>Lyon, G. (n.d.-a). <em>Nmap changelog</em>. Nmap.org. Retrieved
+October 10, 2026, from <a
+href="https://nmap.org/changelog.html">https://nmap.org/changelog.html</a></p>
+<p>Lyon, G. (n.d.-b). <em>Port scanning basics</em>. In <em>Nmap
+reference guide</em>. Retrieved October 10, 2026, from <a
+href="https://nmap.org/book/man-port-scanning-basics.html">https://nmap.org/book/man-port-scanning-basics.html</a></p>
+<p>Mercer, W., &amp; Rascagneres, P. (2018, November 27). <em>DNSpionage
+campaign targets Middle East</em>. Cisco Talos Intelligence Group. <a
+href="https://blog.talosintelligence.com/dnspionage-campaign-targets-middle-east/">https://blog.talosintelligence.com/dnspionage-campaign-targets-middle-east/</a></p>
+<p>MITRE. (n.d.-a). <em>Adversary-in-the-middle</em> (T1557). MITRE
+ATT&amp;CK. Retrieved October 10, 2026, from <a
+href="https://attack.mitre.org/techniques/T1557/">https://attack.mitre.org/techniques/T1557/</a></p>
+<p>MITRE. (n.d.-b). <em>Network denial of service</em> (T1498). MITRE
+ATT&amp;CK. Retrieved October 10, 2026, from <a
+href="https://attack.mitre.org/techniques/T1498/">https://attack.mitre.org/techniques/T1498/</a></p>
+<p>Rescorla, E. (2018). <em>The Transport Layer Security (TLS) protocol
+version 1.3</em> (RFC 8446). Internet Engineering Task Force. <a
+href="https://www.rfc-editor.org/rfc/rfc8446">https://www.rfc-editor.org/rfc/rfc8446</a></p>
+<p>Rose, S., Borchert, O., Mitchell, S., &amp; Connelly, S. (2020).
+<em>Zero trust architecture</em> (NIST Special Publication 800-207).
+National Institute of Standards and Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-207">https://doi.org/10.6028/NIST.SP.800-207</a></p>
+<p>Scarfone, K., &amp; Hoffman, P. (2009). <em>Guidelines on firewalls
+and firewall policy</em> (NIST Special Publication 800-41 Rev. 1).
+National Institute of Standards and Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-41r1">https://doi.org/10.6028/NIST.SP.800-41r1</a></p>
+<p>Scarfone, K., &amp; Mell, P. (2007). <em>Guide to intrusion detection
+and prevention systems (IDPS)</em> (NIST Special Publication 800-94).
+National Institute of Standards and Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-94">https://doi.org/10.6028/NIST.SP.800-94</a></p>
+<p>Souppaya, M., &amp; Scarfone, K. (2012). <em>Guidelines for securing
+wireless local area networks (WLANs)</em> (NIST Special Publication
+800-153). National Institute of Standards and Technology. <a
+href="https://doi.org/10.6028/NIST.SP.800-153">https://doi.org/10.6028/NIST.SP.800-153</a></p>
+<p>United Arab Emirates. (2021). <em>Federal Decree-Law No. 34 of 2021
+on combatting rumours and cybercrimes</em>. <a
+href="https://uaelegislation.gov.ae/en/legislations/1526">https://uaelegislation.gov.ae/en/legislations/1526</a></p>
+<p>Wi-Fi Alliance. (n.d.). <em>Wi-Fi CERTIFIED WPA3</em>. Retrieved
+October 10, 2026, from <a
+href="https://www.wi-fi.org/discover-wi-fi/security">https://www.wi-fi.org/discover-wi-fi/security</a></p>
+<p>Wireshark Foundation. (n.d.-a). <em>Sample captures</em>. Wireshark
+Wiki. Retrieved October 10, 2026, from <a
+href="https://wiki.wireshark.org/SampleCaptures">https://wiki.wireshark.org/SampleCaptures</a></p>
+<p>Wireshark Foundation. (n.d.-b). <em>Wireshark user's guide</em>.
+Retrieved October 10, 2026, from <a
+href="https://www.wireshark.org/docs/wsug_html_chunked/">https://www.wireshark.org/docs/wsug_html_chunked/</a></p>
+<p>Wireshark Foundation. (2026, September 23). <em>Wireshark 4.6.9 and
+4.4.19 released</em>. <a
+href="https://www.wireshark.org/news/20260923.html">https://www.wireshark.org/news/20260923.html</a></p>
+<nav class="pn" aria-label="Lessons"><a href="S04-lab.html">← Lab 04 — Linux Identity, Permissions &amp; Why Weak Hashes Fail</a><a href="S05-lab.html">Lab 05 — Packet Analysis, Port Scanning and Host Firewall →</a></nav></main></body></html>

@@ -1,0 +1,13 @@
+# Synthetic nmap -sV output; documentation hosts only (RFC 5737). synthetic data.
+
+Nmap scan report for host-web (192.0.2.10)
+Host is up (0.00042s latency).
+PORT   STATE SERVICE VERSION
+22/tcp open  ssh     OpenSSH 9.6p1
+23/tcp open  telnet  Linux telnetd
+80/tcp open  http    Apache httpd 2.4.58
+
+Nmap scan report for host-analyst (198.51.100.50)
+Host is up (0.00051s latency).
+PORT     STATE SERVICE       VERSION
+3389/tcp open  ms-wbt-server Microsoft Terminal Services
