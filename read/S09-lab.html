@@ -1,8 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lab 09 — Ransomware Tabletop Exercise, Timeline &amp; Chain of Custody | Cybersecurity 101</title><meta name="description" content="Session 09: Incident Response &amp; Forensics"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../assets/read.css"></head><body><div class="bar"><div><a href="../index.html">Cybersecurity 101</a><a href="https://github.com/MuhammadEissa/eslabs-cs-101/blob/main/sessions/09-incident-response-forensics/lab.md">View on GitHub</a></div></div><main><p class="ses">Session 09: Incident Response &amp; Forensics</p><h1>Lab 09 — Ransomware Tabletop Exercise, Timeline &amp; Chain of Custody</h1><div class="files"><h2>Files for this practice</h2><ul><li><a href="../sessions/09-incident-response-forensics/files/lab09_injects.txt" download>Lab 9 extra practice — follow-up inject cards (Al Noor Health, fictional)</a></li><li><a href="../sessions/09-incident-response-forensics/files/lab09_roles.txt" download>Lab 9 extra practice — team role cards</a></li><li><a href="../sessions/09-incident-response-forensics/worksheet.txt" download>Worksheet to fill in</a></li></ul></div><h2 id="objectives">Objectives</h2>
-<p>Work in a small team to respond to a simulated ransomware incident at
-a fictional UAE company, make and justify decisions at each phase of the
-incident response process, build an incident timeline, complete a
-chain-of-custody form, and hash evidence files to prove integrity.</p>
+<p>Respond to a simulated ransomware incident at a fictional UAE
+company, taking each role in the response team in turn. Make and justify
+decisions at each phase of the incident response process, build an
+incident timeline, complete a chain-of-custody form, and hash evidence
+files to prove integrity.</p>
 <p>By the end of this lab you will have:</p>
 <ul>
 <li>Worked through eight timed injects and recorded a decision, owner
@@ -15,17 +16,17 @@ that a single change is detected.</li>
 <li>Written a root cause using the 5 Whys and a list of lessons-learned
 actions with owners.</li>
 </ul>
-<p><strong>Time:</strong> 75 minutes (plus a 10-minute break at the
-instructor's discretion). <strong>Prerequisites:</strong> Sessions 3
-(hashing) and 8 (logs). Ubuntu Desktop 24.04 LTS lab virtual machine
-(VM) from Lab 1. <strong>Environment:</strong> Ubuntu lab VM (terminal);
-printed or digital lab worksheet; the instructor's inject cards; teams
-of 4–6, each member taking a role card.</p>
+<p><strong>Time:</strong> 75 minutes. Take a break whenever you need
+one, for example after Inject 4. <strong>Prerequisites:</strong>
+Sessions 3 (hashing) and 8 (logs). Ubuntu Desktop 24.04 LTS lab virtual
+machine (VM) from Lab 1. <strong>Environment:</strong> Ubuntu lab VM
+(terminal); the <strong>Lab 09 deliverable</strong> worksheet; the role
+cards and injects below.</p>
 <h2 id="safety">Safety</h2>
 <ul>
-<li>This is a <strong>discussion-based exercise</strong>. You will not
-touch any real system except your own isolated lab VM for the hashing
-task.</li>
+<li>This is a <strong>tabletop exercise</strong> that you do on paper.
+You will not touch any real system except your own isolated lab VM for
+the hashing task.</li>
 <li>Run the hashing commands only on your own lab VM, on the isolated
 lab network you built in Lab 1. Never on a work or university machine,
 and never on a system you do not own.</li>
@@ -71,9 +72,9 @@ that every hour the ERP is down delays shipments. The CEO is travelling.
 It is a Thursday evening; Friday is a short working day for this company
 and most staff are off until Monday.</p>
 <h3 id="role-cards">Role cards</h3>
-<p>Each team member takes one role (combine roles if your team is
-small). If you are working through this lab on your own, take each role
-in turn and answer that role's key question at every inject.</p>
+<p>You work through this exercise on your own and play the whole
+response team. At every inject, take each role in turn and answer that
+role's key question.</p>
 <div class="t"><table>
 <thead>
 <tr class="header">
@@ -121,9 +122,11 @@ stance</td>
 </tbody>
 </table></div>
 <h3 id="injects">Injects</h3>
-<p>The instructor releases one inject at a time. Times are scenario
-times in Gulf Standard Time (GST, UTC+4). Each inject has discussion
-questions; record decisions and times on the timeline template.</p>
+<p>Read one inject at a time, and write down your decisions before you
+read the next: in a real incident you would not know what comes later.
+Times are scenario times in Gulf Standard Time (GST, UTC+4). Each inject
+has questions to answer; record decisions and times on the timeline
+template.</p>
 <p><strong>Inject 1 — Thursday 19:40 GST (exercise minute 0–6).</strong>
 The EDR console raises a "high" alert on workstation FIN-WS-07
 (Finance): a PowerShell process launched from an Excel file downloaded
@@ -197,15 +200,17 @@ paper records. Operations is running, slowly. The COO asks: "Can we
 close this incident now?" <em>Questions:</em> What criteria must be met
 before closing? What goes into the lessons-learned report? List at least
 five improvements with owners.</p>
-<h3 id="step-1--form-teams-and-assign-roles-5-min">Step 1 — Form teams
-and assign roles (5 min)</h3>
-<p>Read the scenario background and your role card. Appoint one
-note-taker for the timeline.</p>
+<h3 id="step-1--read-the-scenario-and-the-roles-5-min">Step 1 — Read the
+scenario and the roles (5 min)</h3>
+<p>Read the scenario background and all six role cards. Open your
+worksheet at the timeline, ready to take notes.</p>
 <h3 id="step-2--work-through-injects-18-50-min">Step 2 — Work through
 Injects 1–8 (50 min)</h3>
-<p>For each inject, discuss for the allotted time, agree decisions, and
-record entries on the <strong>timeline template</strong>. The Incident
-Lead makes final calls; the Executive Sponsor makes business calls.</p>
+<p>For each inject, use the suggested minutes to answer the questions
+from each role's point of view, decide, and record entries on the
+<strong>timeline template</strong>. Where the roles disagree, the
+Incident Lead makes the final technical call and the Executive Sponsor
+makes the business call. Note which role made each decision.</p>
 <h3 id="step-3--evidence-hashing-task-10-min">Step 3 — Evidence hashing
 task (10 min)</h3>
 <p>Do this during or right after Inject 6, on your own Ubuntu lab
@@ -223,16 +228,16 @@ cd ~/lab9/copy &amp;&amp; sha256sum -c ~/lab9/evidence/evidence_hashes.sha256
 echo &quot;tampered&quot; &gt;&gt; fw_extract.log
 sha256sum -c ~/lab9/evidence/evidence_hashes.sha256</code></pre>
 <p><code>203.0.113.45</code> is from a documentation-only IP range (RFC
-5737), not a real host. If your instructor provides the evidence files
-in the instructor pack, hash those instead of creating your own. Record
-the hashes on the chain-of-custody form.</p>
+5737), not a real host. Record the hashes on the chain-of-custody
+form.</p>
 <h3 id="step-4--complete-the-chain-of-custody-form-5-min">Step 4 —
 Complete the chain-of-custody form (5 min)</h3>
 <p>Complete the form for two items: the FIN-WS-07 laptop and the ERP
 memory image file.</p>
-<h3 id="step-5--team-debrief-5-min">Step 5 — Team debrief (5 min)</h3>
-<p>Each team presents its single most important decision and its top
-three lessons learned.</p>
+<h3 id="step-5--debrief-5-min">Step 5 — Debrief (5 min)</h3>
+<p>Write down your single most important decision and your top three
+lessons learned. Use the lessons in checkpoint question 8. The decision
+is for your own review; you do not submit it.</p>
 <h3 id="timeline-template">Timeline template</h3>
 <p>Record all times in GST (UTC+4) and also convert to UTC in the second
 column.</p>
@@ -490,7 +495,7 @@ questions (answer on your worksheet)</h3>
 <ol type="1">
 <li>At which inject did the situation become a confirmed incident, and
 why?</li>
-<li>List the containment actions your team chose at Inject 3 and justify
+<li>List the containment actions you chose at Inject 3 and justify
 isolating rather than powering off (or vice versa).</li>
 <li>Using the order of volatility, which evidence should be collected
 first from the ERP server, and why?</li>
@@ -505,8 +510,8 @@ tampering? Explain what this proves.</li>
 Inject 6 and how a chain-of-custody process fixes them.</li>
 <li>List five lessons-learned actions, each with an owner role and a
 target date.</li>
-<li>Map your team's actions to the CompTIA seven phases and to the CSF
-2.0 Functions (one table).</li>
+<li>Map your actions to the CompTIA seven phases and to the CSF 2.0
+Functions (one table).</li>
 </ol>
 <h3 id="stretch-task">Stretch task</h3>
 <p>Draft a one-page <strong>ransomware playbook</strong> for Dune
@@ -525,16 +530,14 @@ authentication log).</p>
 For each one, record the detection source, the phase, your decision and
 the owner. Use the CompTIA phase names from the Session 9 notes for the
 phase column.</li>
-<li><code>lab09_roles.txt</code> — five team roles for the drill
-(Incident Commander, Technical Lead, Communications Lead, Scribe,
+<li><code>lab09_roles.txt</code> — five roles for the drill (Incident
+Commander, Technical Lead, Communications Lead, Scribe,
 Legal/Compliance).</li>
 </ul>
 <p>This drill is optional practice. Your Lab 9 deliverable is based on
 the Dune Harbour Logistics exercise above.</p>
 <h3 id="cleanup">Cleanup</h3>
 <pre class="bash"><code>rm -rf ~/lab9</code></pre>
-<p>Return printed inject cards to the instructor. Do not keep or share
-role cards outside the class.</p>
 <h2 id="deliverable-checklist">Deliverable checklist</h2>
 <p>Submit one worksheet through the <strong>Lab 09 deliverable</strong>
 practical. Include:</p>

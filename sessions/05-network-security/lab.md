@@ -10,7 +10,7 @@ Analyse a public sample packet capture in Wireshark to identify a TCP handshake,
 
 ## Safety
 
-- You may scan **only** your own Ubuntu Desktop 24.04 LTS lab VM on the VirtualBox **host-only** network. Do not scan the classroom network, your home router, your employer's systems or any internet host, not even "just to test".
+- You may scan **only** your own Ubuntu Desktop 24.04 LTS lab VM on the VirtualBox **host-only** network. Do not scan your home network or router, your employer's systems or any internet host, not even "just to test".
 - The packet captures used are public educational samples published by the Wireshark project. Do not capture traffic on any network you do not own.
 - In the UAE, Federal Decree-Law No. 34 of 2021 on Combatting Rumours and Cybercrimes criminalises unauthorised access to information systems. Authorisation must be explicit and in writing in a real job; in this course, the lab scope above is your authorisation.
 - Take the `Before-Lab5` snapshot before you change anything, so you can always roll back.
@@ -37,7 +37,7 @@ Analyse a public sample packet capture in Wireshark to identify a TCP handshake,
 | telnet-cooked.pcap | `https://wiki.wireshark.org/uploads/__moin_import__/attachments/SampleCaptures/telnet-cooked.pcap` | 9,244 bytes | `ae870805f1e5f6a2621b1f6e1e0229b47cc96d917f42c215acbcfcd46f9d72fc` |
 | http.cap | `https://wiki.wireshark.org/uploads/27707187aeb30df68e70c8fb9d614981/http.cap` | 25,803 bytes | `25a72bdf10339f2c29916920c8b9501d294923108de8f29b19aba7cc001ab60d` |
 
-Both files are listed on the Wireshark SampleCaptures wiki page (Wireshark Foundation, n.d.-a): [https://wiki.wireshark.org/SampleCaptures](https://wiki.wireshark.org/SampleCaptures). The instructor also provides them on the course USB/LMS in case the wiki is unreachable.
+Both files are listed on the Wireshark SampleCaptures wiki page (Wireshark Foundation, n.d.-a): [https://wiki.wireshark.org/SampleCaptures](https://wiki.wireshark.org/SampleCaptures). If the wiki is unreachable, try again later. If you still cannot download the files, do the whole lab with the evidence pack at the end of this lesson and answer its questions instead.
 
 ### Part A — Wireshark analysis (Kali VM)
 
@@ -59,7 +59,7 @@ ae870805f1e5f6a2621b1f6e1e0229b47cc96d917f42c215acbcfcd46f9d72fc  telnet-cooked.
 25a72bdf10339f2c29916920c8b9501d294923108de8f29b19aba7cc001ab60d  http.cap
 ```
 
-(If your Kali VM has no internet access, copy the files from the instructor share instead and still verify the hashes. You practised this integrity check in Lab 3.)
+(If your Kali VM has no internet access, download the files on your host, copy them into the VM and still verify the hashes. You practised this integrity check in Lab 3.)
 
 **A3. Open the Telnet capture.**
 

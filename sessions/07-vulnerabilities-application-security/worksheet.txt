@@ -56,8 +56,7 @@ Two sentences on what each input adds:
 
 Step 17. LAB-TLS-DEV (CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N): each metric in words; base score; severity; why an analyst's score can differ from the scanner's 5.3 for F10:
 
-PART C — Prioritised remediation plan (pairs)
-Partner's name:
+PART C — Prioritised remediation plan
 | Order | Finding | Tier (P1–P4) | Reasoning (note where CVSS alone would differ) | Remediation action | Owner role |
 | 1 | | | | | |
 | 2 | | | | | |

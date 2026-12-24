@@ -36,9 +36,9 @@ your only authorised target (United Arab Emirates, 2021).</li>
 </ul>
 </blockquote>
 <h2 id="real-tool-procedure">Real-tool procedure</h2>
-<p><strong>Time:</strong> 75 minutes, matching the lesson plan (briefing
-10 min, Part A 20 min with the image pre-pulled, Part B 25 min, Part C
-20 min).</p>
+<p><strong>Time:</strong> about 75 minutes (reading and setup 10 min,
+Part A 20 min, Part B 25 min, Part C 20 min), plus the time to download
+the Juice Shop image.</p>
 <p><strong>Prerequisites:</strong> Lab 1 (Ubuntu VM with snapshot and
 NAT network adapter for internet access); Session 07 notes, Sections
 7.3, 7.12 and 7.13.</p>
@@ -74,10 +74,6 @@ bound to <code>127.0.0.1:3000</code></td>
 <td>Worksheet</td>
 <td>The <strong>Lab 07 deliverable</strong> in this course (tables for
 Parts A, B and C)</td>
-</tr>
-<tr class="even">
-<td>Group size</td>
-<td>Parts A and B individual; Part C in pairs</td>
 </tr>
 </tbody>
 </table></div>
@@ -116,9 +112,11 @@ configuration control (A02).</p>
 <li><strong>Open the application.</strong> In Firefox on the VM, browse
 to <code>http://localhost:3000</code>. Dismiss the welcome banner and
 cookie notice.</li>
-<li><strong>Open the Score Board.</strong> Your instructor will give you
-the Score Board address for this lab (finding it is itself an optional
-challenge in Juice Shop). The Score Board lists every challenge with its
+<li><strong>Open the Score Board.</strong> Browse to
+<code>http://localhost:3000/#/score-board</code>. (Finding this page is
+itself a Juice Shop challenge, so the menu may not show it at first. If
+the address does not work in your version, ask in this lesson's
+discussion area.) The Score Board lists every challenge with its
 <strong>category</strong>, <strong>difficulty (stars)</strong>,
 <strong>description</strong> and a <strong>hint</strong> link. The
 layout varies between Juice Shop versions.</li>
@@ -282,8 +280,8 @@ action.</li>
 example
 <code>https://api.first.org/data/v1/epss?cve=CVE-2014-0160</code>).
 Firefox shows the JSON response; record the <code>epss</code> value,
-<code>percentile</code> and <code>date</code>. Do not copy values from a
-classmate or the internet; use today's values.</li>
+<code>percentile</code> and <code>date</code>. Do not copy values from
+another learner or an article; use today's values.</li>
 <li><strong>Reflect.</strong> Rank the six CVEs by (a) CVSS only and (b)
 KEV plus EPSS. Did the order change? Write two sentences on what each
 input adds.</li>
@@ -300,8 +298,8 @@ and record the base score and severity. Part C lists the same weakness
 analyst who knows the environment might score it so differently from a
 scanner.</li>
 </ol>
-<h3 id="part-c--prioritised-remediation-plan-pairs-20-min">Part C —
-Prioritised remediation plan (pairs, 20 min)</h3>
+<h3 id="part-c--prioritised-remediation-plan-20-min">Part C —
+Prioritised remediation plan (20 min)</h3>
 <p><strong>Scenario: Falcon Freight Logistics LLC (fictional),
 Dubai.</strong> A 600-employee logistics company exchanges shipping
 documents with customers online. The quarterly authenticated
@@ -467,8 +465,10 @@ what leaked session tokens mean for F3).</li>
 exception request (5–7 lines) with: finding, business reason, risk
 owner, compensating controls (at least three, from Section 7.14), expiry
 date and the long-term fix.</li>
-<li><strong>Report-back.</strong> Each pair presents its top three and
-its exception in 60 seconds.</li>
+<li><strong>Self-check.</strong> Explain your top three and your
+exception aloud in 60 seconds, as if to a manager. Then check that every
+P1 item meets both P1 conditions, and that your exception has all six
+parts listed in step 21.</li>
 </ol>
 <h3 id="checkpoint-questions-answer-on-the-worksheet">Checkpoint
 questions (answer on the worksheet)</h3>
@@ -510,9 +510,8 @@ sudo docker image rm bkimminich/juice-shop
 sudo docker ps -a</code></pre>
 <p>Expected: the final command prints only the header line and lists no
 <code>juice-shop</code> container. Alternatively, restore the
-<code>Before-Lab7</code> snapshot. Keep Docker installed only if your
-instructor says it is needed for later sessions; otherwise
-<code>sudo apt remove -y docker.io</code>.</p>
+<code>Before-Lab7</code> snapshot. Later labs do not use Docker, so you
+can also remove it: <code>sudo apt remove -y docker.io</code>.</p>
 <h2 id="no-lab-vm-use-the-evidence-pack">No lab VM? Use the evidence
 pack</h2>
 <p>If you cannot run the Ubuntu VM or Docker, you can still complete

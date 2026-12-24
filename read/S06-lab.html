@@ -33,7 +33,7 @@ only authorised target.</li>
 always roll back.</li>
 </ul>
 <h2 id="real-tool-procedure">Real-tool procedure</h2>
-<p><strong>Time:</strong> 75 minutes (Part A workshop 30 min, Part B
+<p><strong>Time:</strong> 75 minutes (Part A case study 30 min, Part B
 hands-on 35 min, worksheet 10 min).</p>
 <p><strong>Prerequisites:</strong> Lab 1 (Ubuntu VM with a snapshot),
 Lab 3 (sha256sum and OpenSSL basics).</p>
@@ -62,14 +62,9 @@ Lab 3 (sha256sum and OpenSSL basics).</p>
 <code>lab06_scenario.txt</code> (attached to this lesson) for the A5
 extension</td>
 </tr>
-<tr class="even">
-<td>Group size</td>
-<td>Part A in groups of 3; Part B individual</td>
-</tr>
 </tbody>
 </table></div>
-<h3 id="part-a--case-workshop-groups-30-min">Part A — Case workshop
-(groups, 30 min)</h3>
+<h3 id="part-a--case-study-30-min">Part A — Case study (30 min)</h3>
 <p><strong>Scenario: Al Noor Family Clinic (fictional), Abu Dhabi,
 UAE.</strong> A DoH-licensed outpatient clinic with 40 staff plans
 to:</p>
@@ -161,16 +156,20 @@ point 4: Does it meet the RPO? Does it support the RTO (what else would
 you need to know)? Does it follow 3-2-1? Does it comply with UAE
 health-data residency rules? Propose a corrected design in three bullet
 points.</p>
-<p><strong>A4. Group report-back</strong> (2 minutes per group).</p>
-<p><strong>A5. Extension: architecture sketch</strong> (10 minutes if
-time allows, otherwise as homework). Open
-<code>lab06_scenario.txt</code> (attached to this lesson). It describes
-a different fictional organisation, Al Noor Health (not the Al Noor
-Family Clinic in this lab), a DoH-licensed healthcare provider in Abu
-Dhabi, UAE, so UAE health-data rules apply. Its patient portal spans an
-on-premises data centre and a public cloud tenant, with a DMZ reverse
-proxy, an application tier, a database tier and a management jump host
-(all on documentation IP addresses). On your worksheet:</p>
+<p><strong>A4. Self-check</strong> (5 minutes). Compare your A1 table
+and A2 labels with Sections 6.3 and 6.6 of the Session 06 notes. Then
+check your A3 review against Sections 6.8 (residency), 6.10 (3-2-1) and
+6.11 (RPO and RTO), make sure your design fixes every weakness, and
+correct your answers before you go on.</p>
+<p><strong>A5. Extension: architecture sketch</strong> (optional, 10
+minutes). Open <code>lab06_scenario.txt</code> (attached to this
+lesson). It describes a different fictional organisation, Al Noor Health
+(not the Al Noor Family Clinic in this lab), a DoH-licensed healthcare
+provider in Abu Dhabi, UAE, so UAE health-data rules apply. Its patient
+portal spans an on-premises data centre and a public cloud tenant, with
+a DMZ reverse proxy, an application tier, a database tier and a
+management jump host (all on documentation IP addresses). On your
+worksheet:</p>
 <ol type="1">
 <li>Draw the trust zones and the allowed flows between them (who may
 talk to whom, on which service).</li>
@@ -182,9 +181,8 @@ position.</li>
 and one for failover. Say where the copies live and why that location is
 permitted for health data.</li>
 </ol>
-<h3
-id="part-b--backup-damage-and-restore-on-ubuntu-individual-35-min">Part
-B — Backup, damage and restore on Ubuntu (individual, 35 min)</h3>
+<h3 id="part-b--backup-damage-and-restore-on-ubuntu-35-min">Part B —
+Backup, damage and restore on Ubuntu (35 min)</h3>
 <p><strong>B1. Snapshot and prepare.</strong> Take a VirtualBox snapshot
 of the Ubuntu VM named <code>Before-Lab6</code>. Then in a terminal:</p>
 <pre class="bash"><code>sudo apt update &amp;&amp; sudo apt install -y rsync
@@ -220,7 +218,7 @@ verbose, <code>-f</code> file name.</p>
 sha256sum -c backups/clinic-full.sha256</code></pre>
 <p>Expected: a 64-character hash followed by the file name, then
 <code>backups/clinic-full.tar.gz: OK</code>. Your hash value will differ
-from your neighbour's because tar records file timestamps and
+from another learner's because tar records file timestamps and
 ownership.</p>
 <p><strong>B5. List the archive without extracting.</strong></p>
 <pre class="bash"><code>tar -tzvf backups/clinic-full.tar.gz</code></pre>
@@ -332,8 +330,7 @@ use <code>crontab -e</code> to delete just the lab line). Keep the
 <ul>
 <li>Worksheet with answers to checkpoint questions 1–9, including your
 completed A1 table and A2 classifications.</li>
-<li>Your group's corrected backup design from A3 (three bullet
-points).</li>
+<li>Your corrected backup design from A3 (three bullet points).</li>
 <li>The output of steps B4 (<code>sha256sum -c</code> output), B9
 (restored CSV), B10 (<code>diff</code> output) and B11 (dry-run
 deletion), pasted as text <strong>before</strong> the B12 snapshot

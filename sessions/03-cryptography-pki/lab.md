@@ -126,7 +126,7 @@ Expected output: `Verified OK`.
 
 ### Part D — Hybrid intuition (6 min)
 
-Discuss, with your instructor, why real systems do not RSA-encrypt large files directly. Time a thought experiment: AES handles gigabytes per second; RSA handles only small inputs and is far slower.
+Think about why real systems do not RSA-encrypt large files directly, and note your reasons before you answer Q4. A thought experiment: AES handles gigabytes per second; RSA handles only small inputs and is far slower.
 
 > **Checkpoint Q4:** In one sentence, describe how TLS uses asymmetric cryptography *once* and symmetric cryptography for the *rest* of the session.
 
@@ -167,11 +167,11 @@ Observe that `issuer` and `subject` are identical — there is no external CA, s
 cd ~ && rm -rf ~/lab3
 ```
 
-Confirm removal with `ls ~/lab3` (expected: "No such file or directory"). Take a VM snapshot named `after-lab3` if your instructor directs.
+Confirm removal with `ls ~/lab3` (expected: "No such file or directory"). If you have the disk space, take a VM snapshot named `after-lab3`.
 
 ## No lab VM? Use the evidence pack
 
-If you cannot run the VM, you can still complete the integrity objective (3.2) offline with the provided synthetic evidence pack `lab03_files.json`. The pack covers Part A only: Parts B (AES), C (RSA signing), D (hybrid discussion) and E (live certificate chain) need OpenSSL on a VM, and there is no offline equivalent for them. If you take the pack route, submit Part A from the pack and complete Parts B–E when you have VM access; the practical is scored accordingly (see the deliverable checklist). It is fully synthetic and safe to open. It contains four small files — `message.txt`, `policy.txt`, `invoice.txt` and `tampered.txt` — each with its literal `content`. Your task is to hash each file's content with SHA-256, confirm the digests, and identify the tampered file by comparing against the clean baseline.
+If you cannot run the VM, you can still complete the integrity objective (3.2) offline with the provided synthetic evidence pack `lab03_files.json`. The pack covers Part A only: Parts B (AES), C (RSA signing), D (hybrid intuition) and E (live certificate chain) need OpenSSL on a VM, and there is no offline equivalent for them. If you take the pack route, submit Part A from the pack and complete Parts B–E when you have VM access; the practical is scored accordingly (see the deliverable checklist). It is fully synthetic and safe to open. It contains four small files — `message.txt`, `policy.txt`, `invoice.txt` and `tampered.txt` — each with its literal `content`. Your task is to hash each file's content with SHA-256, confirm the digests, and identify the tampered file by comparing against the clean baseline.
 
 **P1.** Hash every file's content and print the digest beside its name (any machine with Node.js, no VM needed):
 

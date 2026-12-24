@@ -21,9 +21,9 @@ By the end of the lab you will have:
 
 ## Real-tool procedure
 
-**Time:** 75 minutes, matching the lesson plan (briefing 10 min, Part A 20 min, Part B 30 min, Part C 15 min).
+**Time:** 75 minutes once Splunk is installed (reading and setup 10 min, Part A 20 min, Part B 30 min, Part C 15 min).
 
-**Prerequisites:** Lab 1 (Ubuntu VM and basic Linux CLI), Lab 3 (`sha256sum`), Session 2 (MITRE ATT&CK basics). **Splunk must be installed before the session** (pre-work sheet; installation takes 15–20 minutes and a splunk.com account is needed for the download).
+**Prerequisites:** Lab 1 (Ubuntu VM and basic Linux CLI), Lab 3 (`sha256sum`), Session 2 (MITRE ATT&CK basics). **Install Splunk Enterprise on your Ubuntu VM before you start Part B.** Follow Splunk's own installation instructions for the `.deb` package; you need a splunk.com account to download it, and the installation takes 15–20 minutes. Create an admin user when asked, then check that `http://localhost:8000` opens. If you cannot install it, use the evidence pack at the end of this lesson.
 
 **Environment**
 

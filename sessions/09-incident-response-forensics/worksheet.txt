@@ -23,14 +23,14 @@ Paste the contents of evidence_hashes.sha256 and the output of `sha256sum -c` be
 
 PART 4 — Checkpoint questions
 1. At which inject did the situation become a confirmed incident, and why?
-2. List the containment actions your team chose at Inject 3 and justify isolating rather than powering off (or vice versa).
+2. List the containment actions you chose at Inject 3 and justify isolating rather than powering off (or vice versa).
 3. Using the order of volatility, which evidence should be collected first from the ERP server, and why?
 4. After Inject 4, what were your realistic RTO and RPO for the ERP system? What should they have been, and what control would close the gap?
 5. Write the root cause of this incident using the 5 Whys (at least four "whys").
 6. What was the output of `sha256sum -c` before and after tampering? Explain what this proves.
 7. Identify two gaps in the handling of the FIN-WS-07 laptop before Inject 6 and how a chain-of-custody process fixes them.
 8. List five lessons-learned actions, each with an owner role and a target date.
-9. Map your team's actions to the CompTIA seven phases and to the CSF 2.0 Functions (one table).
+9. Map your actions to the CompTIA seven phases and to the CSF 2.0 Functions (one table).
 
 PART 5 — Stretch (optional)
 One-page ransomware playbook: trigger conditions, severity criteria, first five containment actions, evidence to collect, notification decision points (DPO, executive, law enforcement, customers), closure criteria.

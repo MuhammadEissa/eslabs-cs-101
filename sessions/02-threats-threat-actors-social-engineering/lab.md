@@ -27,7 +27,7 @@ The sample is a course-made file. It contains no malware, but treat it exactly a
 
 ### Time and prerequisites
 
-**Time:** 75 minutes (plus a 10-minute break at the instructor's discretion).
+**Time:** 75 minutes. Take a break whenever you need one.
 
 **Prerequisites**
 

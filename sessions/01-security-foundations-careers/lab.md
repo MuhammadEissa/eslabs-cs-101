@@ -28,13 +28,13 @@ If you plan to use a work laptop, get written approval from your employer's IT o
 
 ### Time and prerequisites
 
-**Time:** 75 minutes (plus a 10-minute break at the instructor's discretion).
+**Time:** 75 minutes, plus the downloads. Take a break whenever you need one.
 
 **Prerequisites**
 
 - Laptop with 16 GB RAM (8 GB minimum), 60 GB free disk, hardware virtualisation (Intel VT-x or AMD-V) enabled in BIOS/UEFI.
 - Administrator rights on your laptop to install software.
-- Pre-downloaded files (the instructor will email links before the session; downloads are large):
+- These files, downloaded from the official sites before you start (they are large, so allow time):
   - Oracle VirtualBox 7.2.x for your host operating system (Oracle, 2026).
   - Kali Linux pre-built **VirtualBox** image (.7z) from kali.org and its SHA256 checksum (OffSec, n.d.-a).
   - Ubuntu Desktop 24.04.x LTS ISO and the `SHA256SUMS` file from ubuntu.com (Canonical, n.d.).
@@ -54,7 +54,7 @@ A NAT Network lets the VMs reach each other and the internet (for updates) while
 
 ### Part A — Prepare the host (10 min)
 
-**Step 1. Confirm virtualisation is enabled.** On Windows, open Task Manager → Performance → CPU and check **Virtualization: Enabled**. On macOS with Apple silicon, note that the x86 images in this lab will not run; tell the instructor, who will give you an ARM alternative.
+**Step 1. Confirm virtualisation is enabled.** On Windows, open Task Manager → Performance → CPU and check **Virtualization: Enabled**. On macOS with Apple silicon, note that the x86 images in this lab will not run; ask your instructor for an ARM alternative in this lesson's discussion area before you download anything.
 
 **Step 2. Install VirtualBox 7.2.x** with default options. Accept the network driver prompts. Open VirtualBox and confirm the version: *Help → About VirtualBox*.
 

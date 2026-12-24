@@ -2,7 +2,7 @@
 
 ## Objectives
 
-Work in a small team to respond to a simulated ransomware incident at a fictional UAE company, make and justify decisions at each phase of the incident response process, build an incident timeline, complete a chain-of-custody form, and hash evidence files to prove integrity.
+Respond to a simulated ransomware incident at a fictional UAE company, taking each role in the response team in turn. Make and justify decisions at each phase of the incident response process, build an incident timeline, complete a chain-of-custody form, and hash evidence files to prove integrity.
 
 By the end of this lab you will have:
 
@@ -12,11 +12,11 @@ By the end of this lab you will have:
 - Hashed stand-in evidence files with `sha256sum` and shown that a single change is detected.
 - Written a root cause using the 5 Whys and a list of lessons-learned actions with owners.
 
-**Time:** 75 minutes (plus a 10-minute break at the instructor's discretion). **Prerequisites:** Sessions 3 (hashing) and 8 (logs). Ubuntu Desktop 24.04 LTS lab virtual machine (VM) from Lab 1. **Environment:** Ubuntu lab VM (terminal); printed or digital lab worksheet; the instructor's inject cards; teams of 4–6, each member taking a role card.
+**Time:** 75 minutes. Take a break whenever you need one, for example after Inject 4. **Prerequisites:** Sessions 3 (hashing) and 8 (logs). Ubuntu Desktop 24.04 LTS lab virtual machine (VM) from Lab 1. **Environment:** Ubuntu lab VM (terminal); the **Lab 09 deliverable** worksheet; the role cards and injects below.
 
 ## Safety
 
-- This is a **discussion-based exercise**. You will not touch any real system except your own isolated lab VM for the hashing task.
+- This is a **tabletop exercise** that you do on paper. You will not touch any real system except your own isolated lab VM for the hashing task.
 - Run the hashing commands only on your own lab VM, on the isolated lab network you built in Lab 1. Never on a work or university machine, and never on a system you do not own.
 - The company, people and events are **fictional**. Any resemblance to real organisations or people is coincidental. Do not replace the fictional names with your employer's name in your worksheet.
 - Never collect "evidence" from systems you are not authorised to access. In the UAE, unauthorised access to information systems is a criminal offence under Federal Decree-Law No. 34 of 2021 on Combatting Rumours and Cybercrimes (Clyde & Co, 2022).
@@ -44,7 +44,7 @@ Reference: Clyde & Co. (2022, March). *UAE updates cybercrime law*. [https://www
 
 ### Role cards
 
-Each team member takes one role (combine roles if your team is small). If you are working through this lab on your own, take each role in turn and answer that role's key question at every inject.
+You work through this exercise on your own and play the whole response team. At every inject, take each role in turn and answer that role's key question.
 
 | Role | You are responsible for | Your key question |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ Each team member takes one role (combine roles if your team is small). If you ar
 
 ### Injects
 
-The instructor releases one inject at a time. Times are scenario times in Gulf Standard Time (GST, UTC+4). Each inject has discussion questions; record decisions and times on the timeline template.
+Read one inject at a time, and write down your decisions before you read the next: in a real incident you would not know what comes later. Times are scenario times in Gulf Standard Time (GST, UTC+4). Each inject has questions to answer; record decisions and times on the timeline template.
 
 **Inject 1 — Thursday 19:40 GST (exercise minute 0–6).** The EDR console raises a "high" alert on workstation FIN-WS-07 (Finance): a PowerShell process launched from an Excel file downloaded from email attempted to contact an unknown external domain. The EDR blocked the process. The user, an accounts assistant, has already left for the weekend. *Questions:* Is this an incident yet? What would you check first? Which data sources (SY0-701 4.9) help? Who should be told now?
 
@@ -75,13 +75,13 @@ The instructor releases one inject at a time. Times are scenario times in Gulf S
 
 **Inject 8 — Monday 08:00 GST (minute 45–50).** ERP is restored from the week-old tape plus manual re-entry from email and paper records. Operations is running, slowly. The COO asks: "Can we close this incident now?" *Questions:* What criteria must be met before closing? What goes into the lessons-learned report? List at least five improvements with owners.
 
-### Step 1 — Form teams and assign roles (5 min)
+### Step 1 — Read the scenario and the roles (5 min)
 
-Read the scenario background and your role card. Appoint one note-taker for the timeline.
+Read the scenario background and all six role cards. Open your worksheet at the timeline, ready to take notes.
 
 ### Step 2 — Work through Injects 1–8 (50 min)
 
-For each inject, discuss for the allotted time, agree decisions, and record entries on the **timeline template**. The Incident Lead makes final calls; the Executive Sponsor makes business calls.
+For each inject, use the suggested minutes to answer the questions from each role's point of view, decide, and record entries on the **timeline template**. Where the roles disagree, the Incident Lead makes the final technical call and the Executive Sponsor makes the business call. Note which role made each decision.
 
 ### Step 3 — Evidence hashing task (10 min)
 
@@ -102,15 +102,15 @@ echo "tampered" >> fw_extract.log
 sha256sum -c ~/lab9/evidence/evidence_hashes.sha256
 ```
 
-`203.0.113.45` is from a documentation-only IP range (RFC 5737), not a real host. If your instructor provides the evidence files in the instructor pack, hash those instead of creating your own. Record the hashes on the chain-of-custody form.
+`203.0.113.45` is from a documentation-only IP range (RFC 5737), not a real host. Record the hashes on the chain-of-custody form.
 
 ### Step 4 — Complete the chain-of-custody form (5 min)
 
 Complete the form for two items: the FIN-WS-07 laptop and the ERP memory image file.
 
-### Step 5 — Team debrief (5 min)
+### Step 5 — Debrief (5 min)
 
-Each team presents its single most important decision and its top three lessons learned.
+Write down your single most important decision and your top three lessons learned. Use the lessons in checkpoint question 8. The decision is for your own review; you do not submit it.
 
 ### Timeline template
 
@@ -168,14 +168,14 @@ Record all times in GST (UTC+4) and also convert to UTC in the second column.
 ### Checkpoint questions (answer on your worksheet)
 
 1. At which inject did the situation become a confirmed incident, and why?
-2. List the containment actions your team chose at Inject 3 and justify isolating rather than powering off (or vice versa).
+2. List the containment actions you chose at Inject 3 and justify isolating rather than powering off (or vice versa).
 3. Using the order of volatility, which evidence should be collected first from the ERP server, and why?
 4. After Inject 4, what were your realistic RTO and RPO for the ERP system? What should they have been, and what control would close the gap?
 5. Write the root cause of this incident using the 5 Whys (at least four "whys").
 6. What was the output of `sha256sum -c` before and after tampering? Explain what this proves.
 7. Identify two gaps in the handling of the FIN-WS-07 laptop before Inject 6 and how a chain-of-custody process fixes them.
 8. List five lessons-learned actions, each with an owner role and a target date.
-9. Map your team's actions to the CompTIA seven phases and to the CSF 2.0 Functions (one table).
+9. Map your actions to the CompTIA seven phases and to the CSF 2.0 Functions (one table).
 
 ### Stretch task
 
@@ -186,7 +186,7 @@ Draft a one-page **ransomware playbook** for Dune Harbour Logistics covering: tr
 The resources for this lesson include a short, separate drill set at a different fictional organisation, Al Noor Health. It reuses evidence you analysed in Lab 2 (the phishing email) and Lab 8 (the SSH authentication log).
 
 - `lab09_injects.txt` — five timed injects (T+00 to T+30). For each one, record the detection source, the phase, your decision and the owner. Use the CompTIA phase names from the Session 9 notes for the phase column.
-- `lab09_roles.txt` — five team roles for the drill (Incident Commander, Technical Lead, Communications Lead, Scribe, Legal/Compliance).
+- `lab09_roles.txt` — five roles for the drill (Incident Commander, Technical Lead, Communications Lead, Scribe, Legal/Compliance).
 
 This drill is optional practice. Your Lab 9 deliverable is based on the Dune Harbour Logistics exercise above.
 
@@ -195,8 +195,6 @@ This drill is optional practice. Your Lab 9 deliverable is based on the Dune Har
 ```bash
 rm -rf ~/lab9
 ```
-
-Return printed inject cards to the instructor. Do not keep or share role cards outside the class.
 
 ## Deliverable checklist
 
