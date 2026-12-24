@@ -4,7 +4,7 @@ Start from zero. Build your own lab, break a weak hash, read real-looking logs a
 
 **[Open the course page](https://muhammadeissa.github.io/eslabs-cs-101/)** · **[Student handbook (PDF)](handbook/CS101-Student-Handbook.pdf)** · **[Course on ESLabs Academy](https://eslabs.academy/courses/cybersecurity-101)**
 
-> **Format:** This course is on demand and self-paced: text lessons and labs, with recorded videos being added. There are no live classes and no fixed dates.
+> **Format:** This course is on demand and self-paced: text lessons and labs, with a video for every lesson on ESLabs Academy. There are no live classes and no fixed dates.
 
 ## Sessions
 
