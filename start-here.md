@@ -2,7 +2,7 @@
 
 ## Welcome
 
-Cybersecurity 101 is a 40-hour, hands-on foundation course. It is on demand and self-paced: 10 sessions of text lessons and labs, with recorded videos being added. There are no live classes and no fixed dates. Each session combines concept notes, a real-world case study and an isolated lab. This lesson explains how the course works on the academy. Read it before Session 1.
+Cybersecurity 101 is a 40-hour, hands-on foundation course. It is on demand and self-paced: 10 sessions of text lessons and labs, with a video for every lesson. There are no live classes and no fixed dates. Each session combines concept notes, a real-world case study and an isolated lab. This lesson explains how the course works on the academy. Read it before Session 1.
 
 ## How the course is organised
 
@@ -80,7 +80,7 @@ The academy issues your ESLabs Academy certificate of completion when you have c
 
 ## Security+ and this course
 
-The course covers all five CompTIA Security+ SY0-701 domains at introductory depth. It is a foundation for Security+ study, not full exam preparation on its own. The certificate of completion is an ESLabs Academy certificate; it is not a CompTIA certification. CompTIA lists the next version of the exam, SY0-801, as launching on or around 17 November 2026. Check the [CompTIA Security+ page](https://www.comptia.org/en/certifications/security/v8/) before you book an exam.
+The course covers all five CompTIA Security+ SY0-701 domains at introductory depth. It is a foundation for Security+ study, not full exam preparation on its own. The certificate of completion is an ESLabs Academy certificate; it is not a CompTIA certification. A newer version, SY0-801, has a launch date of 17 November 2026, and the English SY0-701 exam retires on 11 June 2027 (CompTIA, checked 24 December 2026). Check the [CompTIA Security+ page](https://www.comptia.org/en/certifications/security/v8/) before you book an exam.
 
 ## Getting help
 

@@ -11,7 +11,7 @@ Add at least one row per inject (8 or more rows).
 ...
 
 PART 2 — Chain-of-custody forms
-Complete one form for item 1 (FIN-WS-07 laptop) and one for item 2 (ERP memory image file).
+Complete one form for item 1 (FIN-WS-07 laptop) and one for item 2 (ERP memory image file). Neither exists as a file in this exercise: fill in the hash fields as Step 4 of the lab describes.
 Case / incident number:
 Organisation: Dune Harbour Logistics LLC (fictional)
 Section A — Evidence item: item number; description (make, model, serial number, or file name); type; location collected from; collected by (name, role); date and time collected (with time zone); collection method / tool used; hash algorithm; hash value at collection; condition / notes (seals, damage, power state).

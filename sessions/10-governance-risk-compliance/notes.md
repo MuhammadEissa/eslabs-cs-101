@@ -278,7 +278,7 @@ Cybersecurity 101 covers every SY0-701 domain at foundation depth; it is not ful
 | 8 | Domain 5 (Program management) | Session 10; practise SLE/ALE calculations |
 | 9–10 | Practice and review | Timed practice exams; review every wrong answer against the objectives |
 
-**Which exam version?** SY0-701 (Security+ V7) is the live exam at the time of writing (CompTIA, 2023). CompTIA's Security+ V8 page states that the next version, SY0-801 (Security+ V8), "is expected to launch on or around November 17, 2026" (CompTIA, n.d.); earlier instructor-network updates had pointed to a preview around late October 2026, so treat any preview date as unconfirmed. When this course was checked on 12 October 2026, CompTIA's public pages did not yet state a retirement date for SY0-701, and unofficial sources currently disagree, so do not rely on them. Exam versions normally overlap for a period before the older one retires. **Check CompTIA's official Security+ page before booking to decide which version to sit, and use the matching objectives document.**
+**Which exam version?** Two versions overlap. CompTIA gives 17 November 2026 as the launch date of SY0-801 (Security+ V8) (CompTIA, n.d.-b). It says that SY0-701 (Security+ V7), the version this course follows, stays available until it retires: 11 June 2027 for the English exam and 13 August 2027 for translated exams (CompTIA, n.d.-a). These dates were checked on 24 December 2026 and can change. If you will not be ready before the retirement date, prepare for SY0-801. **Check CompTIA's official Security+ page before booking to decide which version to sit, and use the matching objectives document.**
 
 ## 10.17 Career paths and the NICE Framework
 
@@ -325,7 +325,9 @@ Clyde & Co. (2022, March). *UAE updates cybercrime law*. [https://www.clydeco.co
 
 CompTIA. (2023). *CompTIA Security+ SY0-701 certification exam objectives* (Version 5.0). [https://www.comptia.org/certifications/security](https://www.comptia.org/certifications/security)
 
-CompTIA. (n.d.). *CompTIA Security+ V8*. [https://www.comptia.org/en/certifications/security/v8/](https://www.comptia.org/en/certifications/security/v8/)
+CompTIA. (n.d.-a). *Security+ certification*. Retrieved December 24, 2026, from [https://www.comptia.org/en-us/certifications/security/](https://www.comptia.org/en-us/certifications/security/)
+
+CompTIA. (n.d.-b). *CompTIA Security+ V8*. [https://www.comptia.org/en/certifications/security/v8/](https://www.comptia.org/en/certifications/security/v8/)
 
 Department of Health – Abu Dhabi. (2019). *Department of Health launches Abu Dhabi Healthcare Information and Cyber Security Standard*. [https://www.doh.gov.ae/en/news/department-of-health-launches-abu-dhabi-healthcare-information-and-cyber-security](https://www.doh.gov.ae/en/news/department-of-health-launches-abu-dhabi-healthcare-information-and-cyber-security)
 

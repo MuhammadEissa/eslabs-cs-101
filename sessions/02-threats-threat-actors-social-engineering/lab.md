@@ -242,7 +242,7 @@ Do this part in the **host** browser.
 ```text
 Title: Phishing / BEC attempt - INV-2026-0418
 Analyst: <name>      Date/time: <now>
-Verdict: Malicious (credential phishing + BEC payment redirection)
+Verdict:
 Summary (2-3 sentences):
 Evidence: (headers, auth results, red flags)
 IOCs (defanged): sender domains, IPs, URLs, attachment SHA256

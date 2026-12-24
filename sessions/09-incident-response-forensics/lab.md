@@ -102,11 +102,18 @@ echo "tampered" >> fw_extract.log
 sha256sum -c ~/lab9/evidence/evidence_hashes.sha256
 ```
 
-`203.0.113.45` is from a documentation-only IP range (RFC 5737), not a real host. Record the hashes on the chain-of-custody form.
+`203.0.113.45` is from a documentation-only IP range (RFC 5737), not a real host. Record these hashes in Part 3 of your worksheet: they belong to the two stand-in files, not to the items on the chain-of-custody form.
 
 ### Step 4 — Complete the chain-of-custody form (5 min)
 
 Complete the form for two items: the FIN-WS-07 laptop and the ERP memory image file.
+
+Neither item exists as a file in this exercise, so you have no hash value to record for them. In Section A, fill in "Hash algorithm" and "Hash value at collection" like this:
+
+- **Item 1, the laptop:** write "not applicable: physical device" in both. You hash a file or a disk image, not a device.
+- **Item 2, the memory image:** write "SHA-256" as the algorithm and "no file in this exercise" as the value. In a real case you would hash the image as soon as it is captured.
+
+In Section B, under "Hash verified?", write "N, not applicable: physical device" for item 1 and "N, no file in this exercise" for item 2.
 
 ### Step 5 — Debrief (5 min)
 
@@ -201,7 +208,7 @@ rm -rf ~/lab9
 Submit one worksheet through the **Lab 09 deliverable** practical. Include:
 
 - Completed timeline: at least one entry per inject, with times in GST and UTC, source, decision, role and IR phase.
-- Completed chain-of-custody forms (Sections A–C) for the FIN-WS-07 laptop and the ERP memory image, with hash algorithm and values.
+- Completed chain-of-custody forms (Sections A–C) for the FIN-WS-07 laptop and the ERP memory image, with the hash fields filled in as Step 4 describes.
 - Your `evidence_hashes.sha256` contents and the `sha256sum -c` output before and after tampering (pasted as text from your own lab VM).
 - Answers to checkpoint questions 1–9, including the 5 Whys root cause and the phase-to-Function mapping table.
 - Five lessons-learned actions, each with an owner role and a target date.

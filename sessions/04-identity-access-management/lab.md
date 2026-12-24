@@ -2,7 +2,7 @@
 
 ## Objectives
 
-Configure identities and access on a Linux system — create users and groups, apply file permissions and `sudo`, and set a password policy — then demonstrate *defensively*, against a provided lab hash file of deliberately weak test passwords only, why weak passwords fall quickly even when every hash is salted, and why length, blocklists, slow hashing and MFA are required. This proves objectives 4.6 and 4.7.
+Configure identities and access on a Linux system — create users and groups, apply file permissions and `sudo`, and set a password policy — then demonstrate *defensively*, against a provided lab hash file of deliberately weak test passwords only, why weak passwords fall quickly even when every hash is salted, and work out which controls would protect a real password store. This proves objectives 4.6 and 4.7.
 
 - Create users and a group, and verify membership (`useradd`, `usermod`, `getent`).
 - Apply least-privilege file permissions (`chown`, `chmod`) and interpret the mode.
@@ -113,6 +113,12 @@ Expected: lines referencing `pam_pwquality.so` and/or `pam_unix.so` (the modules
 
 This part uses **only the provided `lab04_vm_md5crypt.txt`** — fake, deliberately weak test passwords. Check that you have downloaded that file from this lesson before you continue.
 
+If John the Ripper is not on your VM yet, install it now (the VM needs internet access for this):
+
+```text
+sudo apt update && sudo apt install -y john
+```
+
 **E1.** Look at the provided file (six fake accounts, each a username and an md5crypt `$1$` hash of a deliberately weak test password):
 
 ```text
@@ -137,7 +143,13 @@ john --show lab04_vm_md5crypt.txt
 
 Expected: a list pairing each test account with its (deliberately weak) recovered password, and the line `6 password hashes cracked, 0 left`.
 
-**E4.** **Now the defensive point.** Notice that every md5crypt line already carries its own per-user salt (the field between the second and third `$`) — and the file still fell in seconds. Salting stops precomputed (rainbow) tables and hides when two users share a password, but it does nothing against a dictionary attack on a weak password: the attacker simply hashes each candidate word with that account's salt. Think about what would actually have helped, and note your answer: (a) a long (15+ character), unique password checked against a blocklist would not be in any dictionary, and (b) a **slow, cost-tuned** hash (ideally memory-hard, e.g. Argon2 or scrypt; bcrypt is slow but not memory-hard) would make each guess thousands of times more expensive than fast md5crypt, turning "seconds" into "infeasible." Multi-factor authentication would make even a cracked password insufficient on its own.
+**E4.** **Now the defensive point.** Look at the hash lines again. Every line already has its own salt (the field between the second and third `$`), and the file still fell in seconds. Work through these questions and note your reasoning before you answer Q5. Sections 3, 8 and 9 of the Session 04 notes cover the ideas.
+
+- An attacker can calculate the hashes of common passwords before stealing any file. Why does a different salt for each account make that work useless? If two users chose the same password, what would a person reading the file be unable to tell?
+- To test one word against all six accounts, how many hashes did John have to calculate? Why did the salt not stop John from doing this?
+- What kind of password would this method not have found?
+- Why could John test its guesses so quickly, and what kind of hash would slow it down?
+- If an attacker finds the correct password, what else could stop them from signing in?
 
 > **Checkpoint Q5:** These hashes were already salted per user, yet they fell almost immediately. Explain what the salt did and did not protect against, name the policy change and the storage change that would have stopped them falling so quickly, and state which single additional control would make a cracked password useless to an attacker.
 
@@ -175,17 +187,17 @@ For example, for `analyst1` with salt `8ed767c3` and candidate `dragon`, run `ec
 
 - List the six recovered weak passwords (the offline form of Part E's result).
 - Q5 offline: every line in `lab04_hashes.txt` is already salted per user, yet all six fell. Explain what the salt did and did not protect against, name the policy change and the storage change that would have stopped these falling so quickly, and state the single additional control that makes a cracked password useless.
-- Explain why the per-user salt means an attacker cannot reuse one precomputed table across all six accounts, and why it still did not stop your wordlist attack.
+- To test one word against all six accounts, how many hashes must you calculate, and why? Why did this extra work not stop your wordlist attack?
 
-The teaching point is identical to the real-tool lab: salting is necessary but not sufficient — weak passwords fall quickly to a wordlist even when salted, so length and blocklists, slow hashing and MFA are what protect a real store.
+The questions in step E4 apply to this route too. In your file the salt is the second field, and where a question says "John", think of your own wordlist test. Work through them before you answer Q5.
 
 ## Deliverable checklist
 
 Submit the Lab 4 worksheet (`Lab 04 deliverable` in the practical) with:
 
 - Evidence that `alice` and `bob` were created and `alice` is in `analysts` (Part A), and the Q1 answer.
-- The `ls -l report.txt` mode after `chmod 660`, with the Q2 answer (no access for others; DAC).
-- Confirmation `alice` has `sudo` and `bob` does not, with the Q3 answer (least privilege + audit).
-- The `chage -l` output showing the policy change, with the Q4 answer (length + blocklist).
+- The `ls -l report.txt` mode after `chmod 660`, with the Q2 answer.
+- Confirmation `alice` has `sudo` and `bob` does not, with the Q3 answer.
+- The `chage -l` output showing the policy change, with the Q4 answer.
 - For Part E (on the VM, or Part P on the evidence pack): the six recovered test passwords and your Q5 answer.
 - Confirmation that cleanup was run and all accounts, the group and the hash/pot files were removed.
