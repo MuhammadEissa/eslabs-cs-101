@@ -31,7 +31,7 @@ resources into your VM home directory before Part E.</p>
 password-cracking step uses <strong>only the provided
 <code>lab04_vm_md5crypt.txt</code> file (or, on the offline route,
 <code>lab04_hashes.txt</code>) of fake, deliberately weak test passwords
-created for this class</strong> — never a real system's hashes, never
+created for this course</strong> — never a real system's hashes, never
 another person's credentials, and never a file you were not given for
 this purpose. The purpose is defensive: to understand why strong policy
 and hashing matter. Unauthorised access to accounts or credentials is a
@@ -97,15 +97,15 @@ groups alice
 groups bob</code></pre>
 <p>Expected: <code>alice</code> lists <code>sudo</code>;
 <code>bob</code> does not.</p>
-<p><strong>C2.</strong> Discuss: membership of the <code>sudo</code>
-group is still <em>standing</em> privilege — <code>alice</code> keeps
-admin rights until someone removes her. Contrast it with
-<em>just-in-time</em> elevation, where rights are granted for a limited
-window and then revoked automatically, and with logging in directly as
-root. Explain why direct root login is usually disabled, and what
-<code>sudo</code> already gains over a shared root password (every
-elevated command runs under, and is logged against, her own
-identity).</p>
+<p><strong>C2.</strong> Think about this and note your answer:
+membership of the <code>sudo</code> group is still <em>standing</em>
+privilege — <code>alice</code> keeps admin rights until someone removes
+her. Contrast it with <em>just-in-time</em> elevation, where rights are
+granted for a limited window and then revoked automatically, and with
+logging in directly as root. Explain why direct root login is usually
+disabled, and what <code>sudo</code> already gains over a shared root
+password (every elevated command runs under, and is logged against, her
+own identity).</p>
 <blockquote>
 <p><strong>Checkpoint Q3:</strong> Why is adding a user to
 <code>sudo</code> preferable to sharing the root password? Reference
@@ -137,8 +137,8 @@ id="part-e--why-weak-hashes-fail-defensive-demonstration-24-min">Part E
 — Why weak hashes fail (defensive demonstration, 24 min)</h3>
 <p>This part uses <strong>only the provided
 <code>lab04_vm_md5crypt.txt</code></strong> — fake, deliberately weak
-test passwords. Confirm with your instructor you have that file before
-proceeding.</p>
+test passwords. Check that you have downloaded that file from this
+lesson before you continue.</p>
 <p><strong>E1.</strong> Look at the provided file (six fake accounts,
 each a username and an md5crypt <code>$1$</code> hash of a deliberately
 weak test password):</p>
@@ -166,14 +166,14 @@ field between the second and third <code>$</code>) — and the file still
 fell in seconds. Salting stops precomputed (rainbow) tables and hides
 when two users share a password, but it does nothing against a
 dictionary attack on a weak password: the attacker simply hashes each
-candidate word with that account's salt. Discuss what would actually
-have helped: (a) a long (15+ character), unique password checked against
-a blocklist would not be in any dictionary, and (b) a <strong>slow,
-cost-tuned</strong> hash (ideally memory-hard, e.g. Argon2 or scrypt;
-bcrypt is slow but not memory-hard) would make each guess thousands of
-times more expensive than fast md5crypt, turning "seconds" into
-"infeasible." Multi-factor authentication would make even a cracked
-password insufficient on its own.</p>
+candidate word with that account's salt. Think about what would actually
+have helped, and note your answer: (a) a long (15+ character), unique
+password checked against a blocklist would not be in any dictionary, and
+(b) a <strong>slow, cost-tuned</strong> hash (ideally memory-hard, e.g.
+Argon2 or scrypt; bcrypt is slow but not memory-hard) would make each
+guess thousands of times more expensive than fast md5crypt, turning
+"seconds" into "infeasible." Multi-factor authentication would make even
+a cracked password insufficient on its own.</p>
 <blockquote>
 <p><strong>Checkpoint Q5:</strong> These hashes were already salted per
 user, yet they fell almost immediately. Explain what the salt did and
@@ -198,8 +198,8 @@ sudo groupdel analysts
 sudo rm -rf /srv/analysts
 rm -f ~/lab04_vm_md5crypt.txt ~/.john/john.pot 2&gt;/dev/null; sudo rm -f /root/.john/john.pot 2&gt;/dev/null</code></pre>
 <p>Confirm with <code>id alice</code> (expected:
-<code>no such user</code>). Take a VM snapshot named
-<code>after-lab4</code> if your instructor directs.</p>
+<code>no such user</code>). If you have the disk space, take a VM
+snapshot named <code>after-lab4</code>.</p>
 <h2 id="no-lab-vm-use-the-evidence-pack">No lab VM? Use the evidence
 pack</h2>
 <p>If you cannot run the VM, you can still complete the defensive

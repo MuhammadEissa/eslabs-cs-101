@@ -248,7 +248,7 @@ The most valuable employee behaviour is **reporting quickly**. One report in the
 >
 > **Regional lesson.** The UAE can be a base for cybercriminals as well as a target, and UAE law enforcement actively investigates and cooperates internationally. For defenders, BEC is a **process** problem as much as a technical one.
 >
-> **Discussion.** You are the finance manager of a UAE logistics company. Write three rules your team must follow before changing any supplier's bank details.
+> **Think about it.** You are the finance manager of a UAE logistics company. Write three rules your team must follow before changing any supplier's bank details.
 
 ## 12. Common mistakes
 

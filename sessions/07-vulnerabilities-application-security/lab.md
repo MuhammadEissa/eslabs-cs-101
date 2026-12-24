@@ -22,7 +22,7 @@ By the end of the lab you will have:
 
 ## Real-tool procedure
 
-**Time:** 75 minutes, matching the lesson plan (briefing 10 min, Part A 20 min with the image pre-pulled, Part B 25 min, Part C 20 min).
+**Time:** about 75 minutes (reading and setup 10 min, Part A 20 min, Part B 25 min, Part C 20 min), plus the time to download the Juice Shop image.
 
 **Prerequisites:** Lab 1 (Ubuntu VM with snapshot and NAT network adapter for internet access); Session 07 notes, Sections 7.3, 7.12 and 7.13.
 
@@ -35,7 +35,6 @@ By the end of the lab you will have:
 | Image | `bkimminich/juice-shop` (Docker Hub; Kimminich, n.d.-b), bound to `127.0.0.1:3000` |
 | Web resources | nvd.nist.gov, cisa.gov KEV catalog, first.org EPSS, owasp.org Top 10:2025 |
 | Worksheet | The **Lab 07 deliverable** in this course (tables for Parts A, B and C) |
-| Group size | Parts A and B individual; Part C in pairs |
 
 ### Part A — OWASP Juice Shop: categories, Top 10 and controls (20 min)
 
@@ -68,7 +67,7 @@ sudo ss -tlnp | grep 3000
 Expected: a listener on `127.0.0.1:3000`, not `0.0.0.0:3000`. Record this on the worksheet: it is a configuration control (A02).
 
 5. **Open the application.** In Firefox on the VM, browse to `http://localhost:3000`. Dismiss the welcome banner and cookie notice.
-6. **Open the Score Board.** Your instructor will give you the Score Board address for this lab (finding it is itself an optional challenge in Juice Shop). The Score Board lists every challenge with its **category**, **difficulty (stars)**, **description** and a **hint** link. The layout varies between Juice Shop versions.
+6. **Open the Score Board.** Browse to `http://localhost:3000/#/score-board`. (Finding this page is itself a Juice Shop challenge, so the menu may not show it at first. If the address does not work in your version, ask in this lesson's discussion area.) The Score Board lists every challenge with its **category**, **difficulty (stars)**, **description** and a **hint** link. The layout varies between Juice Shop versions.
 7. **Filter by category.** Using only the Score Board's challenge descriptions and built-in hints (and the Juice Shop companion guide if linked), read the challenges in each of these five categories:
    - Injection
    - Cross Site Scripting (XSS)
@@ -105,12 +104,12 @@ The table gives NVD CVSS v3.1 base scores (NIST, n.d.-a, n.d.-b, n.d.-c, n.d.-d,
 12. **Compare pairs.** Answer on the worksheet: a. Log4Shell and MOVEit differ by one metric. Which one, and what does it mean? b. EternalBlue scores 8.8, not 9.8. Which metric lowers it? c. Heartbleed has "High" confidentiality impact but scores only 7.5. Why?
 13. **Two scores, one CVE.** Open the NVD page for CVE-2023-4966. Find both the NIST and the CNA (Citrix) scores. Identify the metrics that differ and explain in two or three sentences why a vendor and NVD might score the same flaw differently, and which you would use for prioritisation.
 14. **KEV lookup.** Open the CISA KEV catalog (`https://www.cisa.gov/known-exploited-vulnerabilities-catalog`) and search for each CVE ID, or read the KEV notice on each NVD page. Record for each: listed (yes/no), date added and the required action.
-15. **EPSS lookup.** For each CVE, open in a browser: `https://api.first.org/data/v1/epss?cve=<CVE-ID>` (for example `https://api.first.org/data/v1/epss?cve=CVE-2014-0160`). Firefox shows the JSON response; record the `epss` value, `percentile` and `date`. Do not copy values from a classmate or the internet; use today's values.
+15. **EPSS lookup.** For each CVE, open in a browser: `https://api.first.org/data/v1/epss?cve=<CVE-ID>` (for example `https://api.first.org/data/v1/epss?cve=CVE-2014-0160`). Firefox shows the JSON response; record the `epss` value, `percentile` and `date`. Do not copy values from another learner or an article; use today's values.
 16. **Reflect.** Rank the six CVEs by (a) CVSS only and (b) KEV plus EPSS. Did the order change? Write two sentences on what each input adds.
 17. **Score a vector yourself.** `lab07_findings.json` also holds a seventh, fictional finding, `LAB-TLS-DEV`: an analyst's vector for legacy TLS on the developer test server, `CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N`. Write each metric in words, then enter the vector in the FIRST CVSS v3.1 calculator ([first.org/cvss/calculator/3.1](https://www.first.org/cvss/calculator/3.1)) and record the base score and severity. Part C lists the same weakness (F10) with a scanner-assigned 5.3. In two sentences, explain why an analyst who knows the environment might score it so differently from a scanner.
 
 
-### Part C — Prioritised remediation plan (pairs, 20 min)
+### Part C — Prioritised remediation plan (20 min)
 
 **Scenario: Falcon Freight Logistics LLC (fictional), Dubai.** A 600-employee logistics company exchanges shipping documents with customers online. The quarterly authenticated vulnerability scan produced the findings below. CVE-based rows use real NVD scores and real KEV status; rows without a CVE (F7–F10) carry fictional scanner-assigned scores.
 
@@ -142,7 +141,7 @@ Within a tier, order by asset criticality, then EPSS (from Part B where availabl
 19. **Write the plan.** For each finding, state the remediation action (patch/upgrade, configuration change, decommission) and the owner role (e.g., network team, application owner).
 20. **Actively exploited items.** For the P1 items, add the extra step required beyond patching (hint: Section 7.11 lesson 2, and what leaked session tokens mean for F3).
 21. **Exception.** One finding cannot be patched. Write an exception request (5–7 lines) with: finding, business reason, risk owner, compensating controls (at least three, from Section 7.14), expiry date and the long-term fix.
-22. **Report-back.** Each pair presents its top three and its exception in 60 seconds.
+22. **Self-check.** Explain your top three and your exception aloud in 60 seconds, as if to a manager. Then check that every P1 item meets both P1 conditions, and that your exception has all six parts listed in step 21.
 
 ### Checkpoint questions (answer on the worksheet)
 
@@ -171,7 +170,7 @@ sudo docker image rm bkimminich/juice-shop
 sudo docker ps -a
 ```
 
-Expected: the final command prints only the header line and lists no `juice-shop` container. Alternatively, restore the `Before-Lab7` snapshot. Keep Docker installed only if your instructor says it is needed for later sessions; otherwise `sudo apt remove -y docker.io`.
+Expected: the final command prints only the header line and lists no `juice-shop` container. Alternatively, restore the `Before-Lab7` snapshot. Later labs do not use Docker, so you can also remove it: `sudo apt remove -y docker.io`.
 
 ## No lab VM? Use the evidence pack
 

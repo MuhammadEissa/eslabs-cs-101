@@ -13,7 +13,7 @@ Configure identities and access on a Linux system — create users and groups, a
 
 ## Safety
 
-You work **only on your own isolated lab VM**. The password-cracking step uses **only the provided `lab04_vm_md5crypt.txt` file (or, on the offline route, `lab04_hashes.txt`) of fake, deliberately weak test passwords created for this class** — never a real system's hashes, never another person's credentials, and never a file you were not given for this purpose. The purpose is defensive: to understand why strong policy and hashing matter. Unauthorised access to accounts or credentials is a criminal offence in the UAE under Federal Decree-Law No. 34 of 2021 on combatting rumours and cybercrimes. Do not attempt these techniques on any account that is not a lab test account. Take a VM snapshot before you start.
+You work **only on your own isolated lab VM**. The password-cracking step uses **only the provided `lab04_vm_md5crypt.txt` file (or, on the offline route, `lab04_hashes.txt`) of fake, deliberately weak test passwords created for this course** — never a real system's hashes, never another person's credentials, and never a file you were not given for this purpose. The purpose is defensive: to understand why strong policy and hashing matter. Unauthorised access to accounts or credentials is a criminal offence in the UAE under Federal Decree-Law No. 34 of 2021 on combatting rumours and cybercrimes. Do not attempt these techniques on any account that is not a lab test account. Take a VM snapshot before you start.
 
 ## Real-tool procedure
 
@@ -83,7 +83,7 @@ groups bob
 
 Expected: `alice` lists `sudo`; `bob` does not.
 
-**C2.** Discuss: membership of the `sudo` group is still *standing* privilege — `alice` keeps admin rights until someone removes her. Contrast it with *just-in-time* elevation, where rights are granted for a limited window and then revoked automatically, and with logging in directly as root. Explain why direct root login is usually disabled, and what `sudo` already gains over a shared root password (every elevated command runs under, and is logged against, her own identity).
+**C2.** Think about this and note your answer: membership of the `sudo` group is still *standing* privilege — `alice` keeps admin rights until someone removes her. Contrast it with *just-in-time* elevation, where rights are granted for a limited window and then revoked automatically, and with logging in directly as root. Explain why direct root login is usually disabled, and what `sudo` already gains over a shared root password (every elevated command runs under, and is logged against, her own identity).
 
 > **Checkpoint Q3:** Why is adding a user to `sudo` preferable to sharing the root password? Reference least privilege and accounting (audit) in your answer.
 
@@ -111,7 +111,7 @@ Expected: lines referencing `pam_pwquality.so` and/or `pam_unix.so` (the modules
 
 ### Part E — Why weak hashes fail (defensive demonstration, 24 min)
 
-This part uses **only the provided `lab04_vm_md5crypt.txt`** — fake, deliberately weak test passwords. Confirm with your instructor you have that file before proceeding.
+This part uses **only the provided `lab04_vm_md5crypt.txt`** — fake, deliberately weak test passwords. Check that you have downloaded that file from this lesson before you continue.
 
 **E1.** Look at the provided file (six fake accounts, each a username and an md5crypt `$1$` hash of a deliberately weak test password):
 
@@ -137,7 +137,7 @@ john --show lab04_vm_md5crypt.txt
 
 Expected: a list pairing each test account with its (deliberately weak) recovered password, and the line `6 password hashes cracked, 0 left`.
 
-**E4.** **Now the defensive point.** Notice that every md5crypt line already carries its own per-user salt (the field between the second and third `$`) — and the file still fell in seconds. Salting stops precomputed (rainbow) tables and hides when two users share a password, but it does nothing against a dictionary attack on a weak password: the attacker simply hashes each candidate word with that account's salt. Discuss what would actually have helped: (a) a long (15+ character), unique password checked against a blocklist would not be in any dictionary, and (b) a **slow, cost-tuned** hash (ideally memory-hard, e.g. Argon2 or scrypt; bcrypt is slow but not memory-hard) would make each guess thousands of times more expensive than fast md5crypt, turning "seconds" into "infeasible." Multi-factor authentication would make even a cracked password insufficient on its own.
+**E4.** **Now the defensive point.** Notice that every md5crypt line already carries its own per-user salt (the field between the second and third `$`) — and the file still fell in seconds. Salting stops precomputed (rainbow) tables and hides when two users share a password, but it does nothing against a dictionary attack on a weak password: the attacker simply hashes each candidate word with that account's salt. Think about what would actually have helped, and note your answer: (a) a long (15+ character), unique password checked against a blocklist would not be in any dictionary, and (b) a **slow, cost-tuned** hash (ideally memory-hard, e.g. Argon2 or scrypt; bcrypt is slow but not memory-hard) would make each guess thousands of times more expensive than fast md5crypt, turning "seconds" into "infeasible." Multi-factor authentication would make even a cracked password insufficient on its own.
 
 > **Checkpoint Q5:** These hashes were already salted per user, yet they fell almost immediately. Explain what the salt did and did not protect against, name the policy change and the storage change that would have stopped them falling so quickly, and state which single additional control would make a cracked password useless to an attacker.
 
@@ -153,7 +153,7 @@ sudo rm -rf /srv/analysts
 rm -f ~/lab04_vm_md5crypt.txt ~/.john/john.pot 2>/dev/null; sudo rm -f /root/.john/john.pot 2>/dev/null
 ```
 
-Confirm with `id alice` (expected: `no such user`). Take a VM snapshot named `after-lab4` if your instructor directs.
+Confirm with `id alice` (expected: `no such user`). If you have the disk space, take a VM snapshot named `after-lab4`.
 
 ## No lab VM? Use the evidence pack
 

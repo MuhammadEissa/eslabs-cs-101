@@ -19,7 +19,7 @@ Assign cloud security responsibilities and classifications for a fictional UAE c
 
 ## Real-tool procedure
 
-**Time:** 75 minutes (Part A workshop 30 min, Part B hands-on 35 min, worksheet 10 min).
+**Time:** 75 minutes (Part A case study 30 min, Part B hands-on 35 min, worksheet 10 min).
 
 **Prerequisites:** Lab 1 (Ubuntu VM with a snapshot), Lab 3 (sha256sum and OpenSSL basics).
 
@@ -30,9 +30,8 @@ Assign cloud security responsibilities and classifications for a fictional UAE c
 | Ubuntu Desktop 24.04 LTS VM | All Part B commands |
 | Tools | `tar`, `sha256sum` (preinstalled), `rsync` (install in step B1 if missing), `openssl` (stretch task) |
 | Case files | The Al Noor Family Clinic scenario below; `lab06_scenario.txt` (attached to this lesson) for the A5 extension |
-| Group size | Part A in groups of 3; Part B individual |
 
-### Part A — Case workshop (groups, 30 min)
+### Part A — Case study (30 min)
 
 **Scenario: Al Noor Family Clinic (fictional), Abu Dhabi, UAE.** A DoH-licensed outpatient clinic with 40 staff plans to:
 
@@ -60,16 +59,16 @@ The clinic's business-impact analysis states: EMR RPO = **1 hour**, RTO = **4 ho
 
 **A3. Backup design review.** For the EMR backup plan in point 4: Does it meet the RPO? Does it support the RTO (what else would you need to know)? Does it follow 3-2-1? Does it comply with UAE health-data residency rules? Propose a corrected design in three bullet points.
 
-**A4. Group report-back** (2 minutes per group).
+**A4. Self-check** (5 minutes). Compare your A1 table and A2 labels with Sections 6.3 and 6.6 of the Session 06 notes. Then check your A3 review against Sections 6.8 (residency), 6.10 (3-2-1) and 6.11 (RPO and RTO), make sure your design fixes every weakness, and correct your answers before you go on.
 
-**A5. Extension: architecture sketch** (10 minutes if time allows, otherwise as homework). Open `lab06_scenario.txt` (attached to this lesson). It describes a different fictional organisation, Al Noor Health (not the Al Noor Family Clinic in this lab), a DoH-licensed healthcare provider in Abu Dhabi, UAE, so UAE health-data rules apply. Its patient portal spans an on-premises data centre and a public cloud tenant, with a DMZ reverse proxy, an application tier, a database tier and a management jump host (all on documentation IP addresses). On your worksheet:
+**A5. Extension: architecture sketch** (optional, 10 minutes). Open `lab06_scenario.txt` (attached to this lesson). It describes a different fictional organisation, Al Noor Health (not the Al Noor Family Clinic in this lab), a DoH-licensed healthcare provider in Abu Dhabi, UAE, so UAE health-data rules apply. Its patient portal spans an on-premises data centre and a public cloud tenant, with a DMZ reverse proxy, an application tier, a database tier and a management jump host (all on documentation IP addresses). On your worksheet:
 
 1. Draw the trust zones and the allowed flows between them (who may talk to whom, on which service).
 2. Mark where TLS terminates, and say whether traffic is re-encrypted behind that point.
 3. Place the WAF (web application firewall) and justify the position.
 4. List two resilience controls for the database tier: one for backup and one for failover. Say where the copies live and why that location is permitted for health data.
 
-### Part B — Backup, damage and restore on Ubuntu (individual, 35 min)
+### Part B — Backup, damage and restore on Ubuntu (35 min)
 
 **B1. Snapshot and prepare.** Take a VirtualBox snapshot of the Ubuntu VM named `Before-Lab6`. Then in a terminal:
 
@@ -121,7 +120,7 @@ sha256sum backups/clinic-full.tar.gz | tee backups/clinic-full.sha256
 sha256sum -c backups/clinic-full.sha256
 ```
 
-Expected: a 64-character hash followed by the file name, then `backups/clinic-full.tar.gz: OK`. Your hash value will differ from your neighbour's because tar records file timestamps and ownership.
+Expected: a 64-character hash followed by the file name, then `backups/clinic-full.tar.gz: OK`. Your hash value will differ from another learner's because tar records file timestamps and ownership.
 
 **B5. List the archive without extracting.**
 
@@ -239,7 +238,7 @@ Expected: two passphrase prompts on encryption, one on decryption, then `identic
 ## Deliverable checklist
 
 - Worksheet with answers to checkpoint questions 1–9, including your completed A1 table and A2 classifications.
-- Your group's corrected backup design from A3 (three bullet points).
+- Your corrected backup design from A3 (three bullet points).
 - The output of steps B4 (`sha256sum -c` output), B9 (restored CSV), B10 (`diff` output) and B11 (dry-run deletion), pasted as text **before** the B12 snapshot restore.
 - The time your B12 snapshot restore took.
 - Optional: your A5 architecture sketch and the stretch-task output (`identical`).

@@ -16,8 +16,8 @@ controls), CLO5 (analyse network traffic).</li>
 <ul>
 <li>You may scan <strong>only</strong> your own Ubuntu Desktop 24.04 LTS
 lab VM on the VirtualBox <strong>host-only</strong> network. Do not scan
-the classroom network, your home router, your employer's systems or any
-internet host, not even "just to test".</li>
+your home network or router, your employer's systems or any internet
+host, not even "just to test".</li>
 <li>The packet captures used are public educational samples published by
 the Wireshark project. Do not capture traffic on any network you do not
 own.</li>
@@ -92,8 +92,9 @@ project)</strong></p>
 <p>Both files are listed on the Wireshark SampleCaptures wiki page
 (Wireshark Foundation, n.d.-a): <a
 href="https://wiki.wireshark.org/SampleCaptures"><span>https://wiki.wireshark.org/SampleCaptures</span></a>.
-The instructor also provides them on the course USB/LMS in case the wiki
-is unreachable.</p>
+If the wiki is unreachable, try again later. If you still cannot
+download the files, do the whole lab with the evidence pack at the end
+of this lesson and answer its questions instead.</p>
 <h3 id="part-a--wireshark-analysis-kali-vm">Part A — Wireshark analysis
 (Kali VM)</h3>
 <p><strong>A1. Take a snapshot.</strong> In VirtualBox, snapshot both
@@ -106,9 +107,9 @@ sha256sum telnet-cooked.pcap http.cap</code></pre>
 <p>Expected output (hash values must match the table above):</p>
 <pre class="text"><code>ae870805f1e5f6a2621b1f6e1e0229b47cc96d917f42c215acbcfcd46f9d72fc  telnet-cooked.pcap
 25a72bdf10339f2c29916920c8b9501d294923108de8f29b19aba7cc001ab60d  http.cap</code></pre>
-<p>(If your Kali VM has no internet access, copy the files from the
-instructor share instead and still verify the hashes. You practised this
-integrity check in Lab 3.)</p>
+<p>(If your Kali VM has no internet access, download the files on your
+host, copy them into the VM and still verify the hashes. You practised
+this integrity check in Lab 3.)</p>
 <p><strong>A3. Open the Telnet capture.</strong></p>
 <pre class="bash"><code>wireshark ~/lab5/telnet-cooked.pcap &amp;</code></pre>
 <p>The status bar should show <strong>Packets: 92</strong>.</p>

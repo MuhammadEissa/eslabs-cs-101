@@ -10,9 +10,9 @@ By the end of this lab you will have:
 - Calculated single loss expectancy (SLE), annualised loss expectancy (ALE) before and after a control, and the value of the safeguard for R1–R4.
 - Chosen a treatment (avoid, transfer, mitigate, accept), a control, an owner and a residual score for each risk.
 - Linked three risks to a regulatory requirement area (ADHICS V2 domain or PDPL obligation) and the evidence an auditor would ask for.
-- Drafted a personal career and Security+ study plan (homework).
+- Drafted a personal career and Security+ study plan.
 
-**Time:** 75 minutes in the standard design; delivered as 45 minutes in the live Session 10 to make room for the final exam. Steps marked (\*) can be completed as homework. On the academy the final exam is the separate **Final exam** module, so you can take the full 75 minutes here. **Prerequisites:** Session 10 notes 10.4–10.7; a calculator (phone or spreadsheet). **Environment:** lab worksheet (printed or spreadsheet); optional LibreOffice Calc or Excel to compute values. No virtual machines are used in this lab.
+**Time:** 75 minutes: about 45 for steps 1–5, and the rest for the career plan (step 7) and the checkpoint questions. The final exam is not part of this lab: it is the separate **Final exam** module. **Prerequisites:** Session 10 notes 10.4–10.7; a calculator (phone or spreadsheet). **Environment:** lab worksheet (text or spreadsheet); optional LibreOffice Calc or Excel to compute values. No virtual machines are used in this lab.
 
 ## Safety
 
@@ -75,13 +75,13 @@ Note: R2 EF after = 0.04 because, with encryption, only the hardware (AED 6,000 
 
 ### Steps
 
-1. **(5 min) Read** the scenario, asset list and threat list. Clarify questions with the instructor.
+1. **(5 min) Read** the scenario, asset list and threat list. If something is unclear, ask in this lesson's discussion area.
 2. **(10 min) Qualitative rating.** For R1–R7, rate likelihood (1–5) and impact (1–5) using the heat map in Student Notes 10.5. Record the inherent score and band in the risk register.
 3. **(15 min) Quantitative calculation.** For R1–R4 calculate: SLE(before), ALE(before), SLE(after), ALE(after), and value of safeguard = ALE(before) − ALE(after) − annual control cost. Show your working.
 4. **(10 min) Treatment.** For each risk choose avoid, transfer, mitigate or accept; propose at least one control; assign an owner; estimate residual score.
 5. **(5 min) Regulatory link.** For three risks, note which requirement area applies (ADHICS V2 domain or PDPL obligation) and what evidence an auditor would request.
-6. *(\*) Stretch / homework: see the stretch task below.*
-7. *(\*) Career plan (homework, submitted with the lab worksheet).* Choose one target NICE work role from Student Notes 10.17, list two skills from this course that support it and one gap, and adapt the 10-week Security+ roadmap in 10.16 into a dated weekly plan that fits your own schedule.
+6. *Optional: see the stretch task below.*
+7. **Career plan** (submitted with the lab worksheet). Choose one target NICE work role from Student Notes 10.17, list two skills from this course that support it and one gap, and adapt the 10-week Security+ roadmap in 10.16 into a dated weekly plan that fits your own schedule.
 
 ### Risk register template
 
@@ -108,7 +108,7 @@ Note: R2 EF after = 0.04 because, with encryption, only the hardware (AED 6,000 
 
 ### Stretch task
 
-(\*) Add the outsourced IT company to a **third-party risk** entry: list five contract clauses you would add (for example MFA for remote access, breach notification within an agreed time, right to audit, data location in the UAE, return/deletion of data at contract end) and the vendor evidence you would request annually.
+Add the outsourced IT company to a **third-party risk** entry: list five contract clauses you would add (for example MFA for remote access, breach notification within an agreed time, right to audit, data location in the UAE, return/deletion of data at contract end) and the vendor evidence you would request annually.
 
 ### Extra practice (optional): treatment-plan drill
 
@@ -121,7 +121,7 @@ This drill is optional practice. Your Lab 10 deliverable is based on the Ghaf Gr
 
 ### Cleanup
 
-Paste your worksheet as text into the **Lab 10 deliverable** practical, with the risk register as a pasted table or CSV lines (one row per risk). Delete any local copies containing other learners' work.
+Paste your worksheet as text into the **Lab 10 deliverable** practical, with the risk register as a pasted table or CSV lines (one row per risk).
 
 ## Deliverable checklist
 
@@ -132,5 +132,5 @@ Submit one worksheet through the **Lab 10 deliverable** practical. Include:
 - A completed risk register: treatment, planned controls, owner (a business role, not "IT"), due date, residual score and status for every risk; a review date for any accepted risk.
 - The regulatory link for three risks, with the evidence an auditor would request.
 - Answers to checkpoint questions 1–8.
-- Homework: your career plan (one NICE work role, two supporting skills, one gap, a dated weekly Security+ plan).
+- Your career plan (one NICE work role, two supporting skills, one gap, a dated weekly Security+ plan).
 - Optional: the stretch-task third-party risk entry with five contract clauses and the annual vendor evidence.

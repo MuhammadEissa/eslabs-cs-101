@@ -106,9 +106,10 @@ demonstrates.</p>
 </blockquote>
 <h3 id="part-d--hybrid-intuition-6-min">Part D — Hybrid intuition (6
 min)</h3>
-<p>Discuss, with your instructor, why real systems do not RSA-encrypt
-large files directly. Time a thought experiment: AES handles gigabytes
-per second; RSA handles only small inputs and is far slower.</p>
+<p>Think about why real systems do not RSA-encrypt large files directly,
+and note your reasons before you answer Q4. A thought experiment: AES
+handles gigabytes per second; RSA handles only small inputs and is far
+slower.</p>
 <blockquote>
 <p><strong>Checkpoint Q4:</strong> In one sentence, describe how TLS
 uses asymmetric cryptography <em>once</em> and symmetric cryptography
@@ -148,14 +149,14 @@ identical — there is no external CA, so no chain of trust exists.</p>
 files:</p>
 <pre class="text"><code>cd ~ &amp;&amp; rm -rf ~/lab3</code></pre>
 <p>Confirm removal with <code>ls ~/lab3</code> (expected: "No such file
-or directory"). Take a VM snapshot named <code>after-lab3</code> if your
-instructor directs.</p>
+or directory"). If you have the disk space, take a VM snapshot named
+<code>after-lab3</code>.</p>
 <h2 id="no-lab-vm-use-the-evidence-pack">No lab VM? Use the evidence
 pack</h2>
 <p>If you cannot run the VM, you can still complete the integrity
 objective (3.2) offline with the provided synthetic evidence pack
 <code>lab03_files.json</code>. The pack covers Part A only: Parts B
-(AES), C (RSA signing), D (hybrid discussion) and E (live certificate
+(AES), C (RSA signing), D (hybrid intuition) and E (live certificate
 chain) need OpenSSL on a VM, and there is no offline equivalent for
 them. If you take the pack route, submit Part A from the pack and
 complete Parts B–E when you have VM access; the practical is scored
